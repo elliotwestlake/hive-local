@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from .schedule import HEAT_MAX, HEAT_MIN  # 1 °C = "off" in a schedule
+from .schedule import HEAT_MAX, HEAT_MIN, WATER_OFF, WATER_ON  # 1 °C = "off" in a schedule
 
 DOMAIN = "hive_local"
 
@@ -49,11 +49,8 @@ FROST_MIN = 5.0
 FROST_MAX = 16.0
 DEFAULT_FROST_TEMP = 12.0
 
-# UNVERIFIED: values the receiver uses for hot water on/off in a schedule.
-# Z2M reports occupied_heating_setpoint_water as always 22.
-# Read your existing water schedule first and adjust these to match.
-WATER_ON = 22.0
-WATER_OFF = 1.0
+# Hot water on/off in a schedule, as the panel sees them: WATER_ON / WATER_OFF, from
+# schedule.py. The receiver holds 99 / 0 and the transports translate (issue #48).
 
 # How long to collect getWeeklySchedule replies (one per day).
 READ_TIMEOUT = 4.0

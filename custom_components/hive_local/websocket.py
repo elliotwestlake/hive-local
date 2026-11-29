@@ -77,7 +77,7 @@ from . import valve_schedule
 from .room_manager import DATA_ROOMS, SIGNAL_ROOMS, RoomManager
 from .valve_sensor_controller import SIGNAL_VALVE_SENSORS
 from .settings import DATA_SETTINGS, HouseSettings, SettingsError
-from .schedule import ScheduleError, validate
+from .schedule import ScheduleError, split_rewrite, validate
 from .history import async_outdoor, async_samples, channel_entity_id
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
 from .stats import summarise
@@ -240,8 +240,10 @@ def ws_subscribe(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 async def ws_get(hass: HomeAssistant, connection, msg: dict[str, Any], entry: HiveConfigEntry) -> None:
     with _reading(hass, ("receiver", entry.entry_id, msg["channel"])):
         schedule, complete = await entry.runtime_data.transport.async_read(msg["channel"])
+    # Hot water days written before 0.11.2 (22 / 1, not Hive's 99 / 0): the panel offers to save them again.
+    schedule, rewrite = split_rewrite(schedule)
     entry.runtime_data.preheat.schedule_seen(msg["channel"], schedule)
-    connection.send_result(msg["id"], {"schedule": schedule, "complete": complete})
+    connection.send_result(msg["id"], {"schedule": schedule, "complete": complete, "rewrite": rewrite})
 
 
 @websocket_api.websocket_command(

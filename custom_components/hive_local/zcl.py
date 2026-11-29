@@ -18,7 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from .const import CHANNEL_HEAT, CHANNEL_WATER, ZHA_EP_HEAT, ZHA_EP_WATER
-from .schedule import DAYS, hhmm_to_minutes, minutes_to_hhmm, per_day, tidy_transitions, valid_minutes
+from .schedule import DAYS, hhmm_to_minutes, minutes_to_hhmm, per_day, tidy_transitions, valid_minutes, water_to_wire
 from .z2m import BOOST_MAX_MINUTES, MODE_BOOST, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
 
 SYSTEM_MODE_OFF = 0x00
@@ -197,8 +197,13 @@ def day_bits(days: list[str]) -> int:
     return bits
 
 
-def schedule_commands(schedule: dict[str, list[dict[str, Any]]], pad: bool = True) -> list[dict[str, Any]]:
-    """Keyword args for `cluster.set_weekly_schedule`, one per day (see schedule.per_day for `pad`)."""
+def schedule_commands(
+    schedule: dict[str, list[dict[str, Any]]], pad: bool = True, *, water: bool = False
+) -> list[dict[str, Any]]:
+    """Keyword args for `cluster.set_weekly_schedule`, one per day (see schedule.per_day for `pad`;
+    `water`: hot water, see schedule.water_to_wire)."""
+    if water:
+        schedule = water_to_wire(schedule)
     commands = []
     for days, transitions in per_day(schedule, pad):
         values: list[int] = []
@@ -216,7 +221,7 @@ def schedule_commands(schedule: dict[str, list[dict[str, Any]]], pad: bool = Tru
 
 
 def parse_schedule_response(
-    days: int, mode: int, values: list[int]
+    days: int, mode: int, values: list[int], *, water: bool = False
 ) -> dict[str, list[dict[str, Any]]]:
     """Turn one get_weekly_schedule_response into {day: transitions}.
 
@@ -231,6 +236,7 @@ def parse_schedule_response(
             {"time": minutes_to_hhmm(values[i]), "setpoint": float(_celsius(values[i + 1]))}
             for i in range(0, len(values) - step + 1, step)
             if values[i + 1] != TEMP_INVALID and valid_minutes(values[i])
-        ]
+        ],
+        water=water,
     )
     return {day: list(transitions) for day in DAYS if int(days) & DAY_BITS[day]}

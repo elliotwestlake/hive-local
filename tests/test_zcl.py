@@ -143,3 +143,12 @@ def test_reporting_accepted_zigpy_2x_dict():
 def test_reporting_accepted_response_with_status_records():
     rsp = types.SimpleNamespace(status_records=[_Record(0), _Record(0)])
     assert z.reporting_accepted(rsp)
+
+
+def test_water_schedule_commands_and_reply():  # #48: hot water is 99 on / 0 off on the receiver
+    [cmd] = z.schedule_commands({"monday": [{"time": "06:30", "setpoint": 22.0}, {"time": "08:30", "setpoint": 1.0}]}, water=True)
+    assert cmd["values"][:4] == [390, 9900, 510, 0]
+    out = z.parse_schedule_response(0x02, z.SEQ_MODE_HEAT, [390, 9900, 510, 0, 510, 0], water=True)
+    assert out == {"monday": [{"time": "06:30", "setpoint": 22.0}, {"time": "08:30", "setpoint": 1.0}]}
+    old = z.parse_schedule_response(0x02, z.SEQ_MODE_HEAT, [390, 2200, 510, 100], water=True)
+    assert [t.get("rewrite") for t in old["monday"]] == [True, True]

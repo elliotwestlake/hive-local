@@ -247,3 +247,48 @@ async def test_multi_endpoint(hass: HomeAssistant, mqtt_mock, hass_ws_client) ->
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_water_schedule(hass: HomeAssistant, mqtt_mock, hass_ws_client) -> None:
+    """Hot water is 99 for on and 0 for off on the receiver, 22 / 1 in the panel (#48)."""
+    entry = await _setup(hass, "slr2", "SLR2c")
+    async_fire_mqtt_message(hass, TOPIC, json.dumps(DUAL))
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+
+    # Read: Hive's own values, except Monday, written by an older Hive Local (22 / 1).
+    mqtt_mock.async_publish.reset_mock()
+    await client.send_json({"id": 1, "type": "hive_local/get", "entry_id": entry.entry_id, "channel": "water"})
+    for _ in range(100):
+        if gets(mqtt_mock):
+            break
+        await asyncio.sleep(0.01)
+    assert gets(mqtt_mock) == [{"weekly_schedule_water": ""}]
+    hive = [{"time": 390, "heating_setpoint": 99}, {"time": 510, "heating_setpoint": 0}] + \
+        [{"time": 510, "heating_setpoint": 0}] * 4
+    old = [{"time": 390, "heating_setpoint": 22}, {"time": 510, "heating_setpoint": 1}] + \
+        [{"time": 510, "heating_setpoint": 1}] * 4
+    for day in DAYS:
+        async_fire_mqtt_message(hass, TOPIC, json.dumps(
+            {**DUAL, "weekly_schedule_water": {"days": [day], "transitions": old if day == "monday" else hive}}))
+        await hass.async_block_till_done()
+    msg = await client.receive_json()
+    assert msg["success"], msg
+    day = [{"time": "06:30", "setpoint": 22.0}, {"time": "08:30", "setpoint": 1.0}]
+    assert msg["result"]["schedule"] == {d: day for d in DAYS}
+    assert msg["result"]["rewrite"] == ["monday"]
+
+    # Write: on goes as 99, off as 0, padded as usual.
+    mqtt_mock.async_publish.reset_mock()
+    with patch("custom_components.hive_local.transports.z2m.asyncio.sleep"):
+        await client.send_json({"id": 2, "type": "hive_local/set", "entry_id": entry.entry_id, "channel": "water",
+                                "schedule": {"monday": day}})
+        msg = await client.receive_json()
+    assert msg["success"], msg
+    assert sets(mqtt_mock) == [{"weekly_schedule_water": {"dayofweek": ["monday"], "transitions": [
+        {"heatSetpoint": 99.0, "transitionTime": "06:30"}] + [{"heatSetpoint": 0.0, "transitionTime": "08:30"}] * 5}}]
+    # The panel still gets its own values back.
+    assert msg["result"]["schedule"] == {"monday": day}
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()

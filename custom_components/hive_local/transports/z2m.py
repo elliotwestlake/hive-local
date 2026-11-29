@@ -117,7 +117,7 @@ class Z2MTransport(Transport):
             # Z2M republishes the *last* reply on every state update, so merging by
             # day is safe; each getWeeklySchedule response covers one day group.
             raw.append(payload[key])
-            collected.update(parse_z2m_reply(payload[key]))
+            collected.update(parse_z2m_reply(payload[key], water=channel == CHANNEL_WATER))
             _LOGGER.debug("weekly_schedule reply: %s", payload[key])
             if all(day in collected for day in DAYS):
                 all_days.set()
@@ -145,7 +145,7 @@ class Z2MTransport(Transport):
         }
 
     async def async_write(self, channel: str, schedule: Schedule) -> int:
-        payloads = to_z2m_payloads(schedule, self._ep(channel))
+        payloads = to_z2m_payloads(schedule, self._ep(channel), water=channel == CHANNEL_WATER)
         for payload in payloads:
             await self._publish("set", payload)
             # Give the receiver a moment between commands; it's a sleepy-ish device.
