@@ -6860,18 +6860,18 @@ function ue({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 				type: "hive_local/get",
 				entry_id: C,
 				channel: n
-			});
-			l(t.edited ?? t.schedule), m(t.schedule);
-			let r = Object.keys(t.schedule).length;
+			}), r = t.rewrite ?? [], i = r.length ? Object.fromEntries(Object.entries(t.schedule).filter(([e]) => !r.includes(e))) : t.schedule;
+			r.length && !t.note && (t.note = `${r.map(ce).join(", ")} ${r.length === 1 ? "was" : "were"} written by an older Hive Local in a way the receiver doesn't take as off, so the water may come on in an off slot. Save to write ${r.length === 1 ? "it" : "them"} again.`), l(t.edited ?? t.schedule), m(t.edited ? t.schedule : i);
+			let a = Object.keys(t.schedule).length;
 			y(t.complete && t.note ? {
 				kind: "ok",
 				text: t.note
 			} : t.complete ? {
 				kind: "ok",
 				text: `Schedule read from the ${E}`
-			} : r ? {
+			} : a ? {
 				kind: "error",
-				text: `Only got ${r}/7 days — try reading again`
+				text: `Only got ${a}/7 days — try reading again`
 			} : {
 				kind: "error",
 				text: s ? `No reply from the ${E}. They sleep between check-ins: press a valve's dial to wake it and try again.` : "No reply. On Zigbee2MQTT, check the receiver's friendly name; on ZHA, check the receiver is online."

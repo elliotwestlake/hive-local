@@ -27,6 +27,8 @@ Each row is one stretch of the day, like `07:00 – 12:00`, with its temperature
 
 On hot water, each time is on or off.
 
+If you saved a hot water schedule with Hive Local 0.11.1 or earlier, the receiver may heat the water in the off slots. Those versions wrote the off slots in a form the receiver doesn't treat as off. When you open the hot water schedule, those days show as unsaved changes. Press **Save** once to write them again in Hive's own format.
+
 ## Saving
 
 While anything's unsaved, a bar along the bottom says **Unsaved changes**, with **Undo** and **Save**. Save writes to the receiver.

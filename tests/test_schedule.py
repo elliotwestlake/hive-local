@@ -93,3 +93,39 @@ def test_validate_error_names_day_and_time():
     with pytest.raises(s.ScheduleError, match=r"Monday 08:30: 0 °C is outside 1–32 °C"):
         s.validate({"monday": [{"time": "08:30", "setpoint": 0}]}, max_transitions=6,
                    min_setpoint=1.0, max_setpoint=32.0)
+
+
+# Hot water (#48): the receiver holds 99 for on and 0 for off; the panel uses 22 / 1.
+
+def test_water_reply_from_hive():
+    # As an SLR2 reported it to Z2M (Koenkk/zigbee2mqtt#7232).
+    out = s.parse_z2m_reply({"days": ["saturday"], "transitions": [
+        {"heating_setpoint": 99, "time": 390}, {"heating_setpoint": 0, "time": 510},
+        {"heating_setpoint": 0, "time": 720}, {"heating_setpoint": 0, "time": 840},
+        {"heating_setpoint": 0, "time": 960}, {"heating_setpoint": 0, "time": 1290}]}, water=True)
+    assert out["saturday"] == [
+        {"time": "06:30", "setpoint": s.WATER_ON}, {"time": "08:30", "setpoint": s.WATER_OFF},
+        {"time": "12:00", "setpoint": s.WATER_OFF}, {"time": "14:00", "setpoint": s.WATER_OFF},
+        {"time": "16:00", "setpoint": s.WATER_OFF}, {"time": "21:30", "setpoint": s.WATER_OFF}]
+    assert s.split_rewrite(out) == (out, [])
+
+def test_water_reply_written_by_old_hive_local_is_marked():
+    out = s.parse_z2m_reply({"days": ["monday"], "transitions": [
+        {"heating_setpoint": 22, "time": 390}, {"heating_setpoint": 1, "time": 510},
+        {"heating_setpoint": 1, "time": 510}]}, water=True)
+    clean, days = s.split_rewrite(out | {"tuesday": [{"time": "06:00", "setpoint": s.WATER_ON}]})
+    assert days == ["monday"]
+    assert clean["monday"] == [{"time": "06:30", "setpoint": s.WATER_ON}, {"time": "08:30", "setpoint": s.WATER_OFF}]
+
+def test_heating_reply_unchanged_by_water_rules():
+    out = s.parse_z2m_reply({"days": ["monday"], "transitions": [{"heating_setpoint": 0, "time": 390}]})
+    assert out["monday"] == [{"time": "06:30", "setpoint": 1.0}]
+
+def test_water_payloads_use_hive_values():
+    sched = {"monday": [{"time": "06:30", "setpoint": s.WATER_ON}, {"time": "08:30", "setpoint": s.WATER_OFF}]}
+    [payload] = s.to_z2m_payloads(sched, "water", water=True)
+    setpoints = [t["heatSetpoint"] for t in payload["weekly_schedule_water"]["transitions"]]
+    assert setpoints == [99.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    # Heating still goes as it is.
+    [heat] = s.to_z2m_payloads(sched, "heat")
+    assert heat["weekly_schedule_heat"]["transitions"][1]["heatSetpoint"] == s.WATER_OFF

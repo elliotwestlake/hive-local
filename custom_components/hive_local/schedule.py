@@ -40,6 +40,19 @@ _LOGGER = logging.getLogger(__name__)
 HEAT_MIN = 1.0
 HEAT_MAX = 32.0
 
+# Hot water schedules (issue #48). In the panel and between the panel and the backend a
+# hot water slot is "on" at WATER_ON and "off" at WATER_OFF, so it passes the same
+# validation as heating. On the receiver, hot water is 99 for on and 0 for off (as
+# Z2M has shown an SLR2 report, and as Hive Local Thermostat writes); the transports
+# translate. Before 0.11.2 we wrote 22 / 1, and the receiver heated the water in the
+# "off" slots, so slots read back at any other value are marked to be written again.
+WATER_ON = 22.0
+WATER_OFF = 1.0
+WATER_WIRE_ON = 99.0
+WATER_WIRE_OFF = 0.0
+# A transition read from the hot water channel that isn't Hive's own 99 / 0.
+REWRITE = "rewrite"
+
 # A Hive receiver keeps exactly 6 transitions per day. Writes are padded to this.
 TRANSITIONS_PER_DAY = 6
 MINUTES_PER_DAY = 1440
@@ -89,8 +102,48 @@ def schedule_key(channel: str | None) -> str:
     return f"weekly_schedule_{channel}" if channel else "weekly_schedule"
 
 
-def tidy_transitions(transitions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def water_from_wire(setpoint: float) -> tuple[float, bool]:
+    """A hot water setpoint as the receiver holds it → (WATER_ON or WATER_OFF, needs rewriting).
+
+    99 is on and 0 is off. Anything else was written by Hive Local before 0.11.2
+    (22 for on, 1 for off): it's read as what was meant, and marked to be written
+    again, since the receiver doesn't take 1 as off.
+    """
+    if setpoint == WATER_WIRE_ON:
+        return WATER_ON, False
+    if setpoint == WATER_WIRE_OFF:
+        return WATER_OFF, False
+    return (WATER_ON if setpoint >= WATER_ON else WATER_OFF), True
+
+
+def water_to_wire(schedule: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
+    """A hot water schedule from the panel (on at WATER_ON, below that off) as the receiver takes it."""
+    return {
+        day: [
+            {**t, "setpoint": WATER_WIRE_ON if t["setpoint"] >= WATER_ON else WATER_WIRE_OFF}
+            for t in transitions
+        ]
+        for day, transitions in schedule.items()
+    }
+
+
+def split_rewrite(
+    schedule: dict[str, list[dict[str, Any]]],
+) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
+    """Take the REWRITE marks off a schedule read: (the schedule, the days that had any)."""
+    days = [day for day in DAYS if any(t.get(REWRITE) for t in schedule.get(day, []))]
+    clean = {
+        day: [{k: v for k, v in t.items() if k != REWRITE} for t in transitions]
+        for day, transitions in schedule.items()
+    }
+    return clean, days
+
+
+def tidy_transitions(transitions: list[dict[str, Any]], *, water: bool = False) -> list[dict[str, Any]]:
     """Make a day read from the receiver safe to show and write back.
+
+    With `water`, setpoints are hot water's 99 / 0 first (`water_from_wire`), and
+    any that aren't carry REWRITE.
 
     Setpoints below HEAT_MIN are "off" (the receiver can report 0 °C), so they
     become HEAT_MIN. Ones above HEAT_MAX aren't real Hive setpoints and are
@@ -106,6 +159,9 @@ def tidy_transitions(transitions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     seen: set[str] = set()
     out = []
     for t in transitions:
+        if water:
+            setpoint, rewrite = water_from_wire(t["setpoint"])
+            t = {**t, "setpoint": setpoint} | ({REWRITE: True} if rewrite else {})
         if t["setpoint"] > HEAT_MAX:
             _LOGGER.warning("Ignoring %s °C at %s from the receiver (not a Hive setpoint)", t["setpoint"], t["time"])
             continue
@@ -117,8 +173,8 @@ def tidy_transitions(transitions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(out, key=lambda t: t["time"])
 
 
-def parse_z2m_reply(value: Any) -> dict[str, list[dict[str, Any]]]:
-    """Turn one Z2M weekly_schedule reply into {day: transitions}."""
+def parse_z2m_reply(value: Any, *, water: bool = False) -> dict[str, list[dict[str, Any]]]:
+    """Turn one Z2M weekly_schedule reply into {day: transitions} (`water`: see tidy_transitions)."""
     if not isinstance(value, dict):
         return {}
     days = value.get("days") or []
@@ -132,7 +188,7 @@ def parse_z2m_reply(value: Any) -> dict[str, list[dict[str, Any]]]:
         transitions.append(
             {"time": minutes_to_hhmm(item["time"]), "setpoint": float(setpoint)}
         )
-    transitions = tidy_transitions(transitions)
+    transitions = tidy_transitions(transitions, water=water)
     return {day: list(transitions) for day in days if day in DAYS}
 
 
@@ -194,10 +250,12 @@ def per_day(
 
 
 def to_z2m_payloads(
-    schedule: dict[str, list[dict[str, Any]]], channel: str | None
+    schedule: dict[str, list[dict[str, Any]]], channel: str | None, *, water: bool = False
 ) -> list[dict[str, Any]]:
-    """Build the list of /set payloads, one per day."""
+    """Build the list of /set payloads, one per day (`water`: hot water, see water_to_wire)."""
     key = schedule_key(channel)
+    if water:
+        schedule = water_to_wire(schedule)
     return [
         {
             key: {

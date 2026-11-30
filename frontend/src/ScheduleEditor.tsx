@@ -80,15 +80,23 @@ export function ScheduleEditor({
     setReading(true);
     source?.onReading?.(true);
     try {
-      const r: { schedule: Schedule; complete: boolean; edited?: Schedule; note?: string } = source
+      const r: { schedule: Schedule; complete: boolean; edited?: Schedule; note?: string; rewrite?: Day[] } = source
         ? await source.read()
-        : await getHass().callWS<{ schedule: Schedule; complete: boolean }>({
+        : await getHass().callWS<{ schedule: Schedule; complete: boolean; rewrite?: Day[] }>({
             type: "hive_local/get",
             entry_id: entryId,
             channel,
           });
+      // Hot water days written before 0.11.2 hold 22 / 1, which the receiver doesn't take as
+      // on / off (#48): show them as unsaved changes, so one Save writes Hive's own values.
+      const rewrite = r.rewrite ?? [];
+      const loadedNow = rewrite.length
+        ? (Object.fromEntries(Object.entries(r.schedule).filter(([d]) => !rewrite.includes(d as Day))) as Schedule)
+        : r.schedule;
+      if (rewrite.length && !r.note)
+        r.note = `${rewrite.map(label).join(", ")} ${rewrite.length === 1 ? "was" : "were"} written by an older Hive Local in a way the receiver doesn't take as off, so the water may come on in an off slot. Save to write ${rewrite.length === 1 ? "it" : "them"} again.`;
       setSchedule(r.edited ?? r.schedule);
-      setLoaded(r.schedule);
+      setLoaded(r.edited ? r.schedule : loadedNow);
       const n = Object.keys(r.schedule).length;
       setStatus(
         r.complete && r.note

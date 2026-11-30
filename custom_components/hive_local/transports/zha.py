@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import (
     BOOST_POLL_INTERVAL,
+    CHANNEL_WATER,
     DOMAIN,
     READ_TIMEOUT,
     THERMOSTAT_REPORTING_REFRESH,
@@ -91,7 +92,8 @@ def find_receiver(hass: HomeAssistant, device_id: str) -> tuple[Any, dict[str, C
 class _ScheduleListener:
     """Legacy zigpy cluster listener: catches get_weekly_schedule_response commands."""
 
-    def __init__(self) -> None:
+    def __init__(self, water: bool = False) -> None:
+        self.water = water
         self.collected: Schedule = {}
         self.raw: list[dict[str, Any]] = []
         self.all_days = asyncio.Event()
@@ -109,7 +111,7 @@ class _ScheduleListener:
         )
         self.collected.update(
             parse_schedule_response(
-                args.day_of_week_for_sequence, args.mode_for_sequence, list(args.values)
+                args.day_of_week_for_sequence, args.mode_for_sequence, list(args.values), water=self.water
             )
         )
         if all(day in self.collected for day in DAYS):
@@ -138,15 +140,16 @@ async def send_when_awake(request: Any, *args: Any, wake_wait: float = 0, label:
 
 
 async def read_weekly_schedule(
-    cluster: Cluster, timeout: float, *, wake_wait: float = 0, label: str = ""
+    cluster: Cluster, timeout: float, *, wake_wait: float = 0, label: str = "", water: bool = False
 ) -> tuple[Schedule, list[dict[str, Any]]]:
     """Ask a Thermostat cluster for its whole week: (days that came back, raw replies).
 
     Hive receivers and valves answer with one response per day, all with our TSN. With
     expect_reply zigpy would swallow the first as the request's reply, so don't wait for
-    one and collect them all through a legacy listener instead.
+    one and collect them all through a legacy listener instead. `water`: the hot water
+    channel, whose setpoints are 99 / 0 (schedule.water_from_wire).
     """
-    listener = _ScheduleListener()
+    listener = _ScheduleListener(water)
     cluster.add_listener(listener)
     try:
         await send_when_awake(
@@ -169,7 +172,14 @@ async def read_weekly_schedule(
 
 
 async def write_weekly_schedule(
-    cluster: Cluster, schedule: Schedule, *, label: str, confirm: bool = False, pad: bool = True, wake_wait: float = 0
+    cluster: Cluster,
+    schedule: Schedule,
+    *,
+    label: str,
+    confirm: bool = False,
+    pad: bool = True,
+    wake_wait: float = 0,
+    water: bool = False,
 ) -> int:
     """One set_weekly_schedule per day (schedule.per_day), half a second apart.
 
@@ -177,7 +187,7 @@ async def write_weekly_schedule(
     awaited (as for the receivers); with it, each day waits for the default response
     and a refusal raises.
     """
-    commands = schedule_commands(schedule, pad)
+    commands = schedule_commands(schedule, pad, water=water)
     for command in commands:
         _LOGGER.debug("%s set_weekly_schedule: %s", label, command)
         try:
@@ -494,7 +504,9 @@ class ZHATransport(Transport):
         await self._write(channel, boost_attributes(minutes, setpoint))
 
     async def async_read(self, channel: str) -> tuple[Schedule, bool]:
-        schedule, raw = await read_weekly_schedule(self._cluster(channel), READ_TIMEOUT)
+        schedule, raw = await read_weekly_schedule(
+            self._cluster(channel), READ_TIMEOUT, water=channel == CHANNEL_WATER
+        )
         complete = len(schedule) == len(DAYS)
         self._record_read(channel, raw, schedule, complete)
         return schedule, complete
@@ -527,4 +539,6 @@ class ZHATransport(Transport):
         # Z2M sends every command to Hive receivers with "disable default response"
         # (meta.disableDefaultResponse), so don't wait for one either. Read the schedule
         # back to check it.
-        return await write_weekly_schedule(self._cluster(channel), schedule, label=channel)
+        return await write_weekly_schedule(
+            self._cluster(channel), schedule, label=channel, water=channel == CHANNEL_WATER
+        )
