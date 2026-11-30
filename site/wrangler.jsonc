@@ -9,6 +9,8 @@
   // so the site needs one too.
   "workers_dev": true,
   "preview_urls": true,
+  // `wrangler preview` (branch builds) refuses to run without this block; it can be empty.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Astro builds /docs/schedules/index.html: serve it at /docs/schedules/.
