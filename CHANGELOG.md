@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.2](https://github.com/elliotwestlake/hive-local/compare/v0.11.1...v0.11.2) (2026-11-30)
+
+
+### Fixed
+
+* **schedule:** write hot water schedules as hive's 99 on / 0 off ([#48](https://github.com/elliotwestlake/hive-local/issues/48)) ([#49](https://github.com/elliotwestlake/hive-local/issues/49)) ([1a91a3d](https://github.com/elliotwestlake/hive-local/commit/1a91a3d447ec0821e99f67f7b900913b4f8faa73))
+
 ## [0.11.1](https://github.com/elliotwestlake/hive-local/compare/v0.11.0...v0.11.1) (2026-11-27)
 
 
