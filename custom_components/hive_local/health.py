@@ -46,7 +46,7 @@ _LOGGER = logging.getLogger(__name__)
 
 RECEIVER_CHECK_INTERVAL = timedelta(minutes=1)
 VALVE_CHECK_INTERVAL = timedelta(minutes=5)
-TROUBLESHOOTING_URL = "https://github.com/elliotwestlake/hive-local/wiki/Troubleshooting"
+TROUBLESHOOTING_URL = "https://hivelocal.dev/docs/troubleshooting/"
 
 SEVERITY = {
     RECEIVER_SILENT: ir.IssueSeverity.ERROR,
