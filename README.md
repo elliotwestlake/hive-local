@@ -7,6 +7,8 @@
 
 Local control of Hive heating and hot water from Home Assistant, with no Hive cloud and no Hive hub. It adds a **Hive** sidebar panel and entities for boost and mode. Schedules are written to the receiver itself, so they keep running if HA is down.
 
+**Website and docs: [hivelocal.dev](https://hivelocal.dev)**
+
 ![The Hive panel on a desktop and a phone: heating following its schedule, and hot water on a boost.](https://raw.githubusercontent.com/elliotwestlake/hive-local/main/docs/screenshots/hero.png)
 
 Works with Hive receivers (SLR1, SLR1b/c/d, OTR1, SLR2, SLR2b/c/d) paired to **Zigbee2MQTT** or **ZHA**.
@@ -38,7 +40,7 @@ Hive Local is an independent community project. It isn't affiliated with, endors
 2. [![Add Hive Local.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=hive_local) and choose **Zigbee2MQTT** or **ZHA**, then your receiver (not the wall thermostat).
 3. Open **Hive** in the sidebar, then **Read** your schedule before changing it.
 
-Once it works, disable Zigbee2MQTT's or ZHA's own climate entities for the receiver. Full steps: [Installation](https://github.com/elliotwestlake/hive-local/wiki/Installation).
+Once it works, disable Zigbee2MQTT's or ZHA's own climate entities for the receiver. Full steps: [Installation](https://hivelocal.dev/docs/installation/).
 
 ## Screenshots
 
@@ -53,12 +55,12 @@ Once it works, disable Zigbee2MQTT's or ZHA's own climate entities for the recei
 
 ## Documentation
 
-The [wiki](https://github.com/elliotwestlake/hive-local/wiki) covers everything in detail:
+The docs at [hivelocal.dev](https://hivelocal.dev/docs/) cover everything in detail:
 
-- [Installation](https://github.com/elliotwestlake/hive-local/wiki/Installation) · [The Hive panel](https://github.com/elliotwestlake/hive-local/wiki/The-Hive-panel) · [Schedules](https://github.com/elliotwestlake/hive-local/wiki/Schedules)
-- [Rooms and radiator valves](https://github.com/elliotwestlake/hive-local/wiki/Rooms-and-radiator-valves) · [Stats and heating cost](https://github.com/elliotwestlake/hive-local/wiki/Stats-and-heating-cost)
-- [Pre-heat](https://github.com/elliotwestlake/hive-local/wiki/Pre-heat) · [Holiday](https://github.com/elliotwestlake/hive-local/wiki/Holiday) · [Entities and actions](https://github.com/elliotwestlake/hive-local/wiki/Entities-and-actions)
-- [Troubleshooting](https://github.com/elliotwestlake/hive-local/wiki/Troubleshooting) (including ZHA's "receiver goes red" fix) · [Development](https://github.com/elliotwestlake/hive-local/wiki/Development)
+- [Installation](https://hivelocal.dev/docs/installation/) · [Supported hardware](https://hivelocal.dev/docs/hardware/) · [The Hive panel](https://hivelocal.dev/docs/the-hive-panel/) · [Schedules](https://hivelocal.dev/docs/schedules/)
+- [Rooms and radiator valves](https://hivelocal.dev/docs/rooms/) · [Stats and heating cost](https://hivelocal.dev/docs/stats/)
+- [Pre-heat](https://hivelocal.dev/docs/pre-heat/) · [Holiday](https://hivelocal.dev/docs/holiday/) · [Entities and actions](https://hivelocal.dev/docs/entities-and-actions/)
+- [Troubleshooting](https://hivelocal.dev/docs/troubleshooting/) (including ZHA's "receiver goes red" fix) · [Development](https://hivelocal.dev/docs/development/)
 
 ## Acknowledgements
 
