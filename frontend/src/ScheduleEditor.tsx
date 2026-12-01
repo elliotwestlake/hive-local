@@ -12,6 +12,7 @@ import {
   type Transition,
 } from "./types";
 import { Icon } from "./Icon";
+import { ProfilesSheet, VersionsSheet, type LibraryKey } from "./ScheduleLibrary";
 
 type Status = { kind: "idle" | "busy" | "ok" | "error"; text?: string };
 
@@ -35,6 +36,8 @@ export interface ScheduleSource {
   embedded?: boolean;
   /** Told when a read starts and ends (so the dialog can hold its own controls). */
   onReading?: (reading: boolean) => void;
+  /** Where its earlier versions and profiles are kept (hive_local/schedules), e.g. `{room_id}`. */
+  library?: LibraryKey;
 }
 
 const toMin = (t: string) => {
@@ -187,6 +190,15 @@ export function ScheduleEditor({
   const today = DAYS[(new Date().getDay() + 6) % 7];
   const [editing, setEditing] = useState<number | null>(null);
   const [menu, setMenu] = useState(false);
+  const [sheet, setSheet] = useState<"versions" | "profiles" | null>(null);
+  const which: LibraryKey | null = source?.library ?? (entryId ? { entry_id: entryId, channel: channel ?? "heat" } : null);
+  // An earlier version or a profile goes into the editor as unsaved changes; Save writes the days that differ.
+  const load = (from: Schedule, what: string) => {
+    setSchedule((s) => ({ ...s, ...from }));
+    setEditing(null);
+    setSheet(null);
+    setStatus({ kind: "ok", text: `${what}. Check it, then Save to write it to the ${noun}.` });
+  };
   const changedDays = DAYS.filter((d) => JSON.stringify(schedule[d]) !== JSON.stringify(loaded[d]));
 
   // Each slot runs until the next one; the day's last runs until the next day's first.
@@ -205,7 +217,39 @@ export function ScheduleEditor({
 
   return (
     <div className={`sched ${source?.embedded ? "embedded" : ""}`}>
-      <p className="sched-status muted">{statusLine}</p>
+      <div className="sched-head">
+        <p className="sched-status muted">{statusLine}</p>
+        <div className="sched-tools">
+          <button className="sched-tool" title={`Read from the ${noun}`} aria-label={`Read from the ${noun}`} onClick={read} disabled={status.kind === "busy"}>
+            <Icon name="download" />
+          </button>
+          {which && (
+            <>
+              <button className="sched-tool" title="Earlier versions" aria-label="Earlier versions" onClick={() => setSheet("versions")} disabled={reading}>
+                <Icon name="history" />
+              </button>
+              <button className="sched-tool" title="Profiles" aria-label="Profiles" onClick={() => setSheet("profiles")} disabled={reading}>
+                <Icon name="bookmark-outline" />
+              </button>
+            </>
+          )}
+          <div className="sched-copy">
+            <button className="sched-tool" title={`Copy ${label(day)} to…`} aria-label={`Copy ${label(day)} to…`} aria-expanded={menu} onClick={() => setMenu(!menu)} disabled={reading || !transitions.length}>
+              <Icon name="content-copy" />
+            </button>
+            {menu && (
+              <>
+                <div className="sched-menu-backdrop" onClick={() => setMenu(false)} />
+                <div className="sched-menu" role="menu">
+                  <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKDAYS); }}>Copy {label(day)} to weekdays</button>
+                  <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKEND); }}>Copy {label(day)} to the weekend</button>
+                  <button role="menuitem" onClick={() => { setMenu(false); copyTo([...DAYS]); }}>Copy {label(day)} to every day</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
 
       <div className="sched-days" role="tablist" aria-label="Day">
         {DAYS.map((d) => (
@@ -262,30 +306,25 @@ export function ScheduleEditor({
         </div>
       )}
 
-      <div className={`fab-wrap ${dirty ? "raised" : ""}`}>
-        {menu && (
-          <>
-            <div className="fab-backdrop" onClick={() => setMenu(false)} />
-            <div className="fab-menu" role="menu">
-              <button role="menuitem" onClick={() => { setMenu(false); read(); }} disabled={status.kind === "busy"}>
-                <Icon name="download" /> Read from the {noun}
-              </button>
-              <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKDAYS); }} disabled={reading || !transitions.length}>
-                <Icon name="content-copy" /> Copy {label(day)} to weekdays
-              </button>
-              <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKEND); }} disabled={reading || !transitions.length}>
-                <Icon name="content-copy" /> Copy {label(day)} to the weekend
-              </button>
-              <button role="menuitem" onClick={() => { setMenu(false); copyTo([...DAYS]); }} disabled={reading || !transitions.length}>
-                <Icon name="content-copy" /> Copy {label(day)} to every day
-              </button>
-            </div>
-          </>
-        )}
-        <button className="fab" aria-label="More" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-          <Icon name={menu ? "close" : "dots-horizontal"} />
-        </button>
-      </div>
+      {which && sheet === "versions" && (
+        <VersionsSheet
+          getHass={getHass}
+          which={which}
+          noun={noun}
+          current={schedule}
+          onRestore={(v, when) => load(v.schedule, `Restored the version from ${when}`)}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {which && sheet === "profiles" && (
+        <ProfilesSheet
+          getHass={getHass}
+          which={which}
+          current={schedule}
+          onApply={(p) => load(p.schedule, `Applied ${p.name}`)}
+          onClose={() => setSheet(null)}
+        />
+      )}
 
       {editing != null && transitions[editing] && (
         <SlotSheet

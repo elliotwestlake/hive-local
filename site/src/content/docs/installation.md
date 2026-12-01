@@ -31,7 +31,7 @@ Got several receivers, for several heating zones? Add each one the same way.
 
 ## 4. Read your schedule
 
-Open **Hive** in the sidebar, tap the heating card, go to **Schedule** and choose **Read from the receiver** from the ⋯ menu. Do this before changing anything, so the panel starts from what the receiver really has.
+Open **Hive** in the sidebar, tap the heating card, go to **Schedule** and press **Read from the receiver** (the download arrow at the top right). Do this before changing anything, so the panel starts from what the receiver really has.
 
 ## 5. Tidy up
 
