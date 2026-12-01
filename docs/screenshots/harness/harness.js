@@ -315,6 +315,19 @@ const hass = {
       case "hive_local/get":
         return { schedule: SCHEDULES[msg.channel], complete: true };
       case "hive_local/rooms/schedule/get":
+        // Home Assistant's kept copy at once; ?valves=1 (or Check the valves): what the valves said.
+        if (!msg.refresh && params.get("valves") !== "1")
+          return {
+            schedule: Object.fromEntries(Object.entries(SCHEDULES.heat).map(([d, slots]) => [d, slots.map((t) => (t.setpoint <= 1 ? { ...t, setpoint: params.get("oldoff") === "1" ? 5 : 12 } : t))])),
+            complete: true,
+            stored: true,
+            differs: [],
+            limits: { max_transitions: 6, heat_min: 5, heat_max: 32, frost: 12 },
+            valves: [
+              { entity_id: "climate.lounge_bay", name: "Lounge bay valve", pending: [] },
+              { entity_id: "climate.lounge_door", name: "Lounge door valve", pending: params.get("pending") === "1" ? ["saturday"] : [] },
+            ],
+          };
         return {
           // The valves' Off is frost protection (12°); ?oldoff=1: days saved before that, at 5°.
           schedule: Object.fromEntries(Object.entries(SCHEDULES.heat).map(([d, slots]) => [d, slots.map((t) => (t.setpoint <= 1 ? { ...t, setpoint: params.get("oldoff") === "1" ? 5 : 12 } : t))])),
@@ -322,8 +335,8 @@ const hass = {
           differs: ["saturday"],
           limits: { max_transitions: 6, heat_min: 5, heat_max: 32, frost: 12 },
           valves: [
-            { entity_id: "climate.lounge_bay", name: "Lounge bay valve", transport: "zha", days: 7, complete: true, error: null, clock: { offset: -3600, ok: false, set: false }, schedule_mode: false },
-            { entity_id: "climate.lounge_door", name: "Lounge door valve", transport: "zha", days: 7, complete: true, error: null, clock: { offset: 12, ok: true, set: false }, schedule_mode: false },
+            { entity_id: "climate.lounge_bay", name: "Lounge bay valve", pending: [], transport: "zha", days: 7, complete: true, error: null, clock: { offset: -3600, ok: false, set: false }, schedule_mode: false },
+            { entity_id: "climate.lounge_door", name: "Lounge door valve", pending: [], transport: "zha", days: 7, complete: true, error: null, clock: { offset: 12, ok: true, set: false }, schedule_mode: false },
           ],
         };
       default:

@@ -3,14 +3,18 @@ import { Icon } from "./Icon";
 import { ScheduleEditor, type ScheduleSource } from "./ScheduleEditor";
 import { DAYS, type Hass, type Limits, type Room, type Schedule } from "./types";
 
-/** What hive_local/rooms/schedule/get says about each valve. */
+/**
+ * What hive_local/rooms/schedule/get says about each valve: always the days it hasn't
+ * been sent yet; after reading the valves, what it said too.
+ */
 interface ValveRead {
   entity_id: string;
   name: string;
-  transport: "zha" | "z2m" | null;
-  days: number;
-  complete: boolean;
-  error: string | null;
+  pending: string[];
+  transport?: "zha" | "z2m" | null;
+  days?: number;
+  complete?: boolean;
+  error?: string | null;
   clock?: { offset: number | null; ok: boolean; set: boolean; managed?: string; error?: string };
   schedule_mode?: boolean | null;
 }
@@ -20,6 +24,7 @@ interface ValveWrite {
   name: string;
   commands: number;
   error: string | null;
+  pending: string[];
   clock?: { offset: number | null; ok: boolean; set: boolean; was?: number | null };
 }
 
@@ -33,9 +38,10 @@ function clockText(offset: number | null) {
 }
 
 /**
- * A room's schedule, kept on each of its Hive valves (issue #5): the
- * receiver's schedule editor, reading from the valves and writing the changed days to
- * every one of them.
+ * A room's schedule (issue #5): kept by Home Assistant, since a Hive valve's can't be
+ * changed on the valve, and written to each valve, which runs it. The receiver's schedule
+ * editor: it opens on the kept copy, saving writes the changed days to every valve (one
+ * that misses them is sent them again later), and "Check the valves" reads them.
  */
 export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: () => Hass; room: Room; onClose?: () => void; page?: boolean }) {
   const [valves, setValves] = useState<ValveRead[]>([]);
@@ -51,16 +57,18 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
   const source = useMemo<ScheduleSource>(
     () => ({
       noun: "valves",
+      readLabel: "Check the valves",
       embedded: !page,
       // Like the heating's Schedule tab: whether it's in use, from the room's mode (its Control tab).
       statusLine:
         room.mode === "schedule"
-          ? "Your schedule is running. It's kept on each valve, so it runs without Home Assistant; saving writes the changed days to every valve."
+          ? "Your schedule is running. Home Assistant keeps it and each valve runs its own copy, so it carries on without Home Assistant."
           : `Your schedule isn't being used: the room is ${room.mode === "off" ? "off" : "on Manual"}. Choose Schedule on the Control tab to use it.`,
-      read: async () => {
-        const r = await getHass().callWS<{ schedule: Schedule; complete: boolean; differs: string[]; valves: ValveRead[]; limits: Partial<Limits> }>({
+      read: async (refresh) => {
+        const r = await getHass().callWS<{ schedule: Schedule; complete: boolean; stored?: boolean; differs: string[]; valves: ValveRead[]; limits: Partial<Limits> }>({
           type: "hive_local/rooms/schedule/get",
           room_id: room.id,
+          ...(refresh ? { refresh: true } : {}),
         });
         setValves(r.valves);
         setDiffers(r.differs);
@@ -89,10 +97,13 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
         const days = DAYS.filter((d) => d in r.schedule).map(short).join(", ");
         const clocks = r.valves.filter((v) => v.clock?.set).map((v) => v.name);
         const failed = r.valves.filter((v) => v.error);
+        setValves((before) => before.map((v) => ({ ...v, pending: r.valves.find((w) => w.entity_id === v.entity_id)?.pending ?? v.pending })));
         const parts = [
-          failed.length
-            ? `Wrote ${days} to ${r.valves.length - failed.length} of ${r.valves.length} valves. ${failed.map((v) => `${v.name}: ${v.error}`).join(" ")}`
-            : `Wrote ${days} to ${r.valves.length === 1 ? "the valve" : `all ${r.valves.length} valves`}. Read back to confirm they kept it.`,
+          !r.valves.length
+            ? `Saved ${days}.`
+            : failed.length
+            ? `Saved ${days} and wrote ${failed.length === r.valves.length ? "them to none" : `them to ${r.valves.length - failed.length} of ${r.valves.length}`} of the valves. ${failed.map((v) => `${v.name}: ${v.error}`).join(" ")} Home Assistant sends ${failed.length === 1 ? "it" : "them"} the schedule again every 10 minutes until it gets through.`
+            : `Saved ${days} and wrote ${r.valves.length === 1 ? "it to the valve" : `them to all ${r.valves.length} valves`}.`,
           clocks.length ? `Set the clock on ${clocks.join(", ")}.` : "",
         ];
         return { schedule: r.schedule, note: parts.filter(Boolean).join(" "), error: failed.length > 0 };
@@ -104,16 +115,21 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
   // Anything worth knowing about the valves, from the last read.
   const notes: string[] = [];
   for (const v of valves) {
+    // Only after reading the valves ("Check the valves", or the first time).
     if (v.error) notes.push(`${v.name} didn't answer: ${v.error}`);
-    else if (!v.complete) notes.push(`${v.name} sent ${v.days} of 7 days.`);
+    else if (v.days != null && !v.complete) notes.push(`${v.name} sent ${v.days} of 7 days.`);
     if (v.clock && !v.clock.ok && !v.error) notes.push(`${v.name}: ${clockText(v.clock.offset)}. It's set when you save.`);
+    if (v.pending?.length) {
+      notes.push(`${v.name} hasn't been sent ${v.pending.map(short).join(", ")} yet. Home Assistant tries again every 10 minutes; pressing its dial wakes it.`);
+    }
   }
   // On Schedule, a valve that didn't take the mode (asleep at the time) still holds its target.
   const notFollowing = room.mode === "schedule" ? valves.filter((v) => v.schedule_mode === false) : [];
   if (notFollowing.length) {
     notes.push(`${notFollowing.map((v) => v.name).join(", ")} ${notFollowing.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`);
   }
-  if (differs.length && valves.length > 1) {
+  // The first read, with nothing kept yet: the valves disagreed (a later check sends them the kept days instead).
+  if (differs.length && valves.length > 1 && !valves.some((v) => v.pending?.length)) {
     notes.push(`The valves have different times on ${differs.map(short).join(", ")}. This shows ${valves.find((v) => v.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
   }
 
@@ -139,7 +155,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
 
         <ScheduleEditor getHass={getHass} limits={limits} source={source} />
         <p className="muted small room-schedule-note">
-          The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times.
+          A valve's schedule can't be changed on the valve, so Home Assistant keeps it and opens it straight away. The valves sleep between check-ins, so saving or checking them can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times.
         </p>
     </>
   );

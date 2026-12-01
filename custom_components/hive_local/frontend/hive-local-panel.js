@@ -6850,28 +6850,28 @@ var oe = [
 	return t * 60 + n;
 };
 function ue({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor: a, demandFor: o, source: s }) {
-	let [c, l] = (0, u.useState)({}), [d, m] = (0, u.useState)({}), [h, _] = (0, u.useState)("monday"), [v, y] = (0, u.useState)({ kind: "idle" }), [x, S] = (0, u.useState)(!1), C = t?.entry_id, w = n === "water", T = JSON.stringify(c) !== JSON.stringify(d), E = s?.noun ?? "receiver", D = (0, u.useCallback)(async () => {
+	let [c, l] = (0, u.useState)({}), [d, m] = (0, u.useState)({}), [h, _] = (0, u.useState)("monday"), [v, y] = (0, u.useState)({ kind: "idle" }), [x, S] = (0, u.useState)(!1), C = t?.entry_id, w = n === "water", T = JSON.stringify(c) !== JSON.stringify(d), E = s?.noun ?? "receiver", D = (0, u.useCallback)(async (t = !1) => {
 		y({
 			kind: "busy",
-			text: `Reading from the ${E}…`
+			text: s && !t ? "Loading the schedule…" : `Reading from the ${E}…`
 		}), S(!0), s?.onReading?.(!0);
 		try {
-			let t = s ? await s.read() : await e().callWS({
+			let r = s ? await s.read(t) : await e().callWS({
 				type: "hive_local/get",
 				entry_id: C,
 				channel: n
-			}), r = t.rewrite ?? [], i = r.length ? Object.fromEntries(Object.entries(t.schedule).filter(([e]) => !r.includes(e))) : t.schedule;
-			r.length && !t.note && (t.note = `${r.map(ce).join(", ")} ${r.length === 1 ? "was" : "were"} written by an older Hive Local in a way the receiver doesn't take as off, so the water may come on in an off slot. Save to write ${r.length === 1 ? "it" : "them"} again.`), l(t.edited ?? t.schedule), m(t.edited ? t.schedule : i);
-			let a = Object.keys(t.schedule).length;
-			y(t.complete && t.note ? {
+			}), i = r.rewrite ?? [], a = i.length ? Object.fromEntries(Object.entries(r.schedule).filter(([e]) => !i.includes(e))) : r.schedule;
+			i.length && !r.note && (r.note = `${i.map(ce).join(", ")} ${i.length === 1 ? "was" : "were"} written by an older Hive Local in a way the receiver doesn't take as off, so the water may come on in an off slot. Save to write ${i.length === 1 ? "it" : "them"} again.`), l(r.edited ?? r.schedule), m(r.edited ? r.schedule : a);
+			let o = Object.keys(r.schedule).length;
+			y(r.stored && !t && !r.note && o ? { kind: "idle" } : r.complete && r.note ? {
 				kind: "ok",
-				text: t.note
-			} : t.complete ? {
+				text: r.note
+			} : r.complete ? {
 				kind: "ok",
 				text: `Schedule read from the ${E}`
-			} : a ? {
+			} : o ? {
 				kind: "error",
-				text: `Only got ${a}/7 days — try reading again`
+				text: `Only got ${o}/7 days — try reading again`
 			} : {
 				kind: "error",
 				text: s ? `No reply from the ${E}. They sleep between check-ins: press a valve's dial to wake it and try again.` : "No reply. On Zigbee2MQTT, check the receiver's friendly name; on ZHA, check the receiver is online."
@@ -7070,13 +7070,13 @@ function ue({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 						/* @__PURE__ */ (0, f.jsxs)("button", {
 							role: "menuitem",
 							onClick: () => {
-								P(!1), D();
+								P(!1), D(!0);
 							},
 							disabled: v.kind === "busy",
 							children: [
 								/* @__PURE__ */ (0, f.jsx)(p, { name: "download" }),
-								" Read from the ",
-								E
+								" ",
+								s?.readLabel ?? `Read from the ${E}`
 							]
 						}),
 						/* @__PURE__ */ (0, f.jsxs)("button", {
@@ -9539,39 +9539,46 @@ function xt({ getHass: e, room: t, onClose: n, page: r }) {
 	}, [n, r]);
 	let d = (0, u.useMemo)(() => ({
 		noun: "valves",
+		readLabel: "Check the valves",
 		embedded: !r,
-		statusLine: t.mode === "schedule" ? "Your schedule is running. It's kept on each valve, so it runs without Home Assistant; saving writes the changed days to every valve." : `Your schedule isn't being used: the room is ${t.mode === "off" ? "off" : "on Manual"}. Choose Schedule on the Control tab to use it.`,
-		read: async () => {
-			let n = await e().callWS({
+		statusLine: t.mode === "schedule" ? "Your schedule is running. Home Assistant keeps it and each valve runs its own copy, so it carries on without Home Assistant." : `Your schedule isn't being used: the room is ${t.mode === "off" ? "off" : "on Manual"}. Choose Schedule on the Control tab to use it.`,
+		read: async (n) => {
+			let r = await e().callWS({
 				type: "hive_local/rooms/schedule/get",
-				room_id: t.id
+				room_id: t.id,
+				...n ? { refresh: !0 } : {}
 			});
-			a(n.valves), s(n.differs), l({
+			a(r.valves), s(r.differs), l({
 				...yt,
-				...n.limits
+				...r.limits
 			});
-			let r = n.limits.frost;
-			if (r == null) return n;
-			let i = 0, o = Object.fromEntries(Object.entries(n.schedule).map(([e, t]) => [e, (t ?? []).map((e) => e.setpoint <= yt.heat_min && e.setpoint !== r ? (i++, {
+			let i = r.limits.frost;
+			if (i == null) return r;
+			let o = 0, c = Object.fromEntries(Object.entries(r.schedule).map(([e, t]) => [e, (t ?? []).map((e) => e.setpoint <= yt.heat_min && e.setpoint !== i ? (o++, {
 				...e,
-				setpoint: r
+				setpoint: i
 			}) : e)]));
-			return i ? {
-				...n,
-				edited: o,
-				note: `Off used to keep the valves at ${yt.heat_min}°; it's now frost protection, ${r}°. Save to write the change to the valves.`
-			} : n;
+			return o ? {
+				...r,
+				edited: c,
+				note: `Off used to keep the valves at ${yt.heat_min}°; it's now frost protection, ${i}°. Save to write the change to the valves.`
+			} : r;
 		},
 		write: async (n) => {
 			let r = await e().callWS({
 				type: "hive_local/rooms/schedule/set",
 				room_id: t.id,
 				schedule: n
-			}), i = g.filter((e) => e in r.schedule).map(I).join(", "), a = r.valves.filter((e) => e.clock?.set).map((e) => e.name), o = r.valves.filter((e) => e.error), s = [o.length ? `Wrote ${i} to ${r.valves.length - o.length} of ${r.valves.length} valves. ${o.map((e) => `${e.name}: ${e.error}`).join(" ")}` : `Wrote ${i} to ${r.valves.length === 1 ? "the valve" : `all ${r.valves.length} valves`}. Read back to confirm they kept it.`, a.length ? `Set the clock on ${a.join(", ")}.` : ""];
+			}), i = g.filter((e) => e in r.schedule).map(I).join(", "), o = r.valves.filter((e) => e.clock?.set).map((e) => e.name), s = r.valves.filter((e) => e.error);
+			a((e) => e.map((e) => ({
+				...e,
+				pending: r.valves.find((t) => t.entity_id === e.entity_id)?.pending ?? e.pending
+			})));
+			let c = [r.valves.length ? s.length ? `Saved ${i} and wrote ${s.length === r.valves.length ? "them to none" : `them to ${r.valves.length - s.length} of ${r.valves.length}`} of the valves. ${s.map((e) => `${e.name}: ${e.error}`).join(" ")} Home Assistant sends ${s.length === 1 ? "it" : "them"} the schedule again every 10 minutes until it gets through.` : `Saved ${i} and wrote ${r.valves.length === 1 ? "it to the valve" : `them to all ${r.valves.length} valves`}.` : `Saved ${i}.`, o.length ? `Set the clock on ${o.join(", ")}.` : ""];
 			return {
 				schedule: r.schedule,
-				note: s.filter(Boolean).join(" "),
-				error: o.length > 0
+				note: c.filter(Boolean).join(" "),
+				error: s.length > 0
 			};
 		}
 	}), [
@@ -9579,9 +9586,9 @@ function xt({ getHass: e, room: t, onClose: n, page: r }) {
 		t.id,
 		t.mode
 	]), m = [];
-	for (let e of i) e.error ? m.push(`${e.name} didn't answer: ${e.error}`) : e.complete || m.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && m.push(`${e.name}: ${bt(e.clock.offset)}. It's set when you save.`);
+	for (let e of i) e.error ? m.push(`${e.name} didn't answer: ${e.error}`) : e.days != null && !e.complete && m.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && m.push(`${e.name}: ${bt(e.clock.offset)}. It's set when you save.`), e.pending?.length && m.push(`${e.name} hasn't been sent ${e.pending.map(I).join(", ")} yet. Home Assistant tries again every 10 minutes; pressing its dial wakes it.`);
 	let h = t.mode === "schedule" ? i.filter((e) => e.schedule_mode === !1) : [];
-	h.length && m.push(`${h.map((e) => e.name).join(", ")} ${h.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`), o.length && i.length > 1 && m.push(`The valves have different times on ${o.map(I).join(", ")}. This shows ${i.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
+	h.length && m.push(`${h.map((e) => e.name).join(", ")} ${h.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`), o.length && i.length > 1 && !i.some((e) => e.pending?.length) && m.push(`The valves have different times on ${o.map(I).join(", ")}. This shows ${i.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
 	let _ = /* @__PURE__ */ (0, f.jsxs)(f.Fragment, { children: [
 		r ? null : /* @__PURE__ */ (0, f.jsxs)("div", {
 			className: "room-schedule-head",
@@ -9615,7 +9622,7 @@ function xt({ getHass: e, room: t, onClose: n, page: r }) {
 		}),
 		/* @__PURE__ */ (0, f.jsx)("p", {
 			className: "muted small room-schedule-note",
-			children: "The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times."
+			children: "A valve's schedule can't be changed on the valve, so Home Assistant keeps it and opens it straight away. The valves sleep between check-ins, so saving or checking them can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times."
 		})
 	] });
 	return r ? /* @__PURE__ */ (0, f.jsx)("div", {

@@ -34,6 +34,7 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_mqtt_message, async_fire_time_changed
 
+from custom_components.hive_local.room_schedule_controller import DATA_ROOM_SCHEDULES
 from custom_components.hive_local.transports import zha_valve
 from custom_components.hive_local.trv import time_attributes, zcl_time
 
@@ -247,10 +248,20 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
     # Its clock is an hour behind (no DST), and reading doesn't change it.
     assert info["clock"] == {"offset": -3600, "ok": False, "set": False}
     assert valve.time_writes == []
-    assert info["schedule_mode"] is False
+    assert info["schedule_mode"] is False and info["pending"] == []
+    # What the valves held is now the room's schedule, kept in Home Assistant (they can't be
+    # changed on the valve), so opening it again doesn't wait for the valves.
+    assert result["stored"] is True
+    assert hass_storage["hive_local.room_schedule"]["data"]["rooms"]["lounge"]["schedule"] == {day: DAY_READ for day in WEEK}
+    await client.send_json({"id": 2, "type": "hive_local/rooms/schedule/get", "room_id": "lounge"})
+    msg = await client.receive_json()
+    assert msg["success"] and msg["result"]["stored"] is True
+    assert msg["result"]["schedule"] == {day: DAY_READ for day in WEEK}
+    assert msg["result"]["valves"] == [{"entity_id": VALVE, "name": "Lounge valve", "pending": []}]
+    assert len(valve.schedule_requests) == 1
 
     # A schedule the valve can't hold is refused before anything is sent.
-    await client.send_json({"id": 2, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
+    await client.send_json({"id": 3, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
                             "schedule": {"monday": [{"time": "07:00", "setpoint": 3}]}})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "invalid"
@@ -260,7 +271,7 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
     # waiting for the valve's default response.
     new = [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5}]
     with patch("asyncio.sleep"):
-        await client.send_json({"id": 3, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
+        await client.send_json({"id": 4, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
                                 "schedule": {"saturday": new, "monday": new}})
         msg = await client.receive_json()
     assert msg["success"], msg
@@ -277,33 +288,51 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
     ]
     result = msg["result"]
     assert result["commands"] == 2 and result["failed"] == []
-    assert result["schedule"] == {"monday": [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5.0}],
-                                  "saturday": [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5.0}]}
+    new_clean = [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5.0}]
+    assert result["schedule"] == {"monday": new_clean, "saturday": new_clean}
     assert result["valves"][0]["clock"] == {"offset": 0, "ok": True, "set": True, "was": -3600}
+    assert result["valves"][0]["pending"] == []
+    kept = hass_storage["hive_local.room_schedule"]["data"]["rooms"]["lounge"]
+    assert kept["schedule"]["monday"] == result["schedule"]["monday"] and kept["schedule"]["tuesday"] == DAY_READ
+    assert kept["pending"] == {}
 
     # The clock's right now: a second write leaves it alone.
     with patch("asyncio.sleep"):
-        await client.send_json({"id": 4, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
+        await client.send_json({"id": 5, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
                                 "schedule": {"sunday": new}})
         msg = await client.receive_json()
     assert msg["success"] and len(valve.time_writes) == 1 and len(valve.schedule_writes) == 3
     assert msg["result"]["valves"][0]["clock"] == {"offset": 0, "ok": True, "set": False}
 
     # The room on Schedule: the valves follow their schedule.
-    await client.send_json({"id": 5, "type": "hive_local/rooms/mode", "room_id": "lounge", "mode": "schedule"})
+    await client.send_json({"id": 6, "type": "hive_local/rooms/mode", "room_id": "lounge", "mode": "schedule"})
     msg = await client.receive_json()
     assert msg["success"] and msg["result"] == {"failed": []}
     assert valve.thermostat_writes == [{"programing_oper_mode": 1}]
 
     # An unknown room.
-    await client.send_json({"id": 6, "type": "hive_local/rooms/schedule/get", "room_id": "nope"})
+    await client.send_json({"id": 7, "type": "hive_local/rooms/schedule/get", "room_id": "nope"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "invalid"
+
+    # Checking the valves: this one still reports the old days (the fake always does), so
+    # they're written to it again, and the kept schedule stands.
+    with patch("asyncio.sleep"):
+        await client.send_json({"id": 8, "type": "hive_local/rooms/schedule/get", "room_id": "lounge", "refresh": True})
+        msg = await client.receive_json()
+        assert msg["success"], msg
+        assert msg["result"]["differs"] == ["monday", "saturday", "sunday"]
+        assert msg["result"]["schedule"]["monday"] == new_clean
+        assert msg["result"]["valves"][0]["pending"] == ["monday", "saturday", "sunday"]
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert [w["day_of_week_for_sequence"] for w in valve.schedule_writes[3:]] == [0x02, 0x40, 0x01]
+    assert hass_storage["hive_local.room_schedule"]["data"]["rooms"]["lounge"]["pending"] == {}
 
 
 @pytest.mark.freeze_time(NOW)
 async def test_zha_valve_clock_refused(hass: HomeAssistant, hass_storage, hass_ws_client, valve) -> None:
-    """A valve whose clock can't be set isn't written: it would run at the wrong times."""
+    """A valve whose clock can't be set isn't written (it would run at the wrong times), but the
+    schedule is kept and written once the clock can be set."""
     await _setup(hass, hass_storage, valve)
     valve.refuse_time = True
     client = await hass_ws_client(hass)
@@ -311,9 +340,39 @@ async def test_zha_valve_clock_refused(hass: HomeAssistant, hass_storage, hass_w
         await client.send_json({"id": 1, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
                                 "schedule": {"monday": [{"time": "07:00", "setpoint": 20}]}})
         msg = await client.receive_json()
-    assert not msg["success"]
-    assert "clock" in msg["error"]["message"]
+    assert msg["success"], msg
+    [info] = msg["result"]["valves"]
+    assert msg["result"]["failed"] == [VALVE] and "clock" in info["error"] and info["pending"] == ["monday"]
     assert len(valve.time_writes) == 1 and valve.schedule_writes == []
+    kept = hass_storage["hive_local.room_schedule"]["data"]["rooms"]["lounge"]
+    assert kept["schedule"] == {"monday": [{"time": "07:00", "setpoint": 20.0}]}
+    assert kept["pending"] == {VALVE: ["monday"]}
+
+    # Tried again later (every RETRY): the clock can be set now, so Monday goes.
+    valve.refuse_time = False
+    with patch("asyncio.sleep"):
+        await hass.data[DATA_ROOM_SCHEDULES].async_sync()
+    assert [w["day_of_week_for_sequence"] for w in valve.schedule_writes] == [0x02]
+    assert hass_storage["hive_local.room_schedule"]["data"]["rooms"]["lounge"]["pending"] == {}
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_a_valve_that_joins_the_room_gets_the_kept_schedule(hass: HomeAssistant, hass_storage, valve) -> None:
+    """The room's schedule was kept before this valve was in it: it gets every day, on Schedule."""
+    week = {day: [{"time": "06:30", "setpoint": 20.0}] for day in WEEK}
+    hass_storage["hive_local.room_schedule"] = {"version": 1, "key": "hive_local.room_schedule", "data": {"rooms": {
+        "lounge": {"schedule": week, "pending": {}, "valves": []}}}}
+    with patch("asyncio.sleep"):
+        await _setup(hass, hass_storage, valve)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(valve.schedule_writes) == 7
+    assert hass.data[DATA_ROOM_SCHEDULES].pending("lounge") == {}
+
+    # Deleting the room forgets its schedule.
+    rooms = hass.data["hive_local_rooms"]
+    await rooms.async_delete_room("lounge")
+    await hass.async_block_till_done()
+    assert "lounge" not in hass.data[DATA_ROOM_SCHEDULES].data
 
 
 # Not frozen: mocked MQTT subscribes after a cooldown timer. Valve clock right (UTC = winter London).

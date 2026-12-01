@@ -25,8 +25,14 @@ const label = (d: Day) => d[0].toUpperCase() + d.slice(1, 3);
 export interface ScheduleSource {
   /** What it's stored on, for messages: "receiver", "valves". */
   noun: string;
-  /** `edited`: the schedule to show, when it differs from what was read (its changes are unsaved); `note` says why. */
-  read: () => Promise<{ schedule: Schedule; complete: boolean; edited?: Schedule; note?: string }>;
+  /**
+   * `refresh`: from the ⋯ menu, read the devices themselves (not a kept copy).
+   * `edited`: the schedule to show, when it differs from what was read (its changes are unsaved); `note` says why.
+   * `stored`: it came from Home Assistant's own copy, so there's nothing to announce.
+   */
+  read: (refresh: boolean) => Promise<{ schedule: Schedule; complete: boolean; edited?: Schedule; note?: string; stored?: boolean }>;
+  /** The ⋯ menu's read item, instead of "Read from the <noun>". */
+  readLabel?: string;
   /** Write the changed days; note replaces the usual "Wrote …" message. */
   write: (changed: Schedule) => Promise<{ schedule: Schedule; note?: string; error?: boolean }>;
   /** The line at the top, instead of the receiver's mode. */
@@ -75,13 +81,13 @@ export function ScheduleEditor({
   const dirty = JSON.stringify(schedule) !== JSON.stringify(loaded);
   const noun = source?.noun ?? "receiver";
 
-  const read = useCallback(async () => {
-    setStatus({ kind: "busy", text: `Reading from the ${noun}…` });
+  const read = useCallback(async (refresh = false) => {
+    setStatus({ kind: "busy", text: source && !refresh ? "Loading the schedule…" : `Reading from the ${noun}…` });
     setReading(true);
     source?.onReading?.(true);
     try {
-      const r: { schedule: Schedule; complete: boolean; edited?: Schedule; note?: string; rewrite?: Day[] } = source
-        ? await source.read()
+      const r: { schedule: Schedule; complete: boolean; edited?: Schedule; note?: string; rewrite?: Day[]; stored?: boolean } = source
+        ? await source.read(refresh)
         : await getHass().callWS<{ schedule: Schedule; complete: boolean; rewrite?: Day[] }>({
             type: "hive_local/get",
             entry_id: entryId,
@@ -99,7 +105,9 @@ export function ScheduleEditor({
       setLoaded(r.edited ? r.schedule : loadedNow);
       const n = Object.keys(r.schedule).length;
       setStatus(
-        r.complete && r.note
+        r.stored && !refresh && !r.note && n
+          ? { kind: "idle" }
+          : r.complete && r.note
           ? { kind: "ok", text: r.note }
           : r.complete
           ? { kind: "ok", text: `Schedule read from the ${noun}` }
@@ -267,8 +275,8 @@ export function ScheduleEditor({
           <>
             <div className="fab-backdrop" onClick={() => setMenu(false)} />
             <div className="fab-menu" role="menu">
-              <button role="menuitem" onClick={() => { setMenu(false); read(); }} disabled={status.kind === "busy"}>
-                <Icon name="download" /> Read from the {noun}
+              <button role="menuitem" onClick={() => { setMenu(false); read(true); }} disabled={status.kind === "busy"}>
+                <Icon name="download" /> {source?.readLabel ?? `Read from the ${noun}`}
               </button>
               <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKDAYS); }} disabled={reading || !transitions.length}>
                 <Icon name="content-copy" /> Copy {label(day)} to weekdays

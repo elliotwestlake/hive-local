@@ -31,8 +31,10 @@ hive_local/rooms/stats {room_id, days?, offset?}      -> like hive_local/stats, 
 hive_local/rooms/boost {room_id, minutes, temperature} -> {"failed": [...]} (the valves for a while, and the boiler)
 hive_local/rooms/cancel_boost {room_id}            -> {"ok": true} (the valves' own targets back)
 Schedules on the room's valves (#5; valve_schedule.py):
-hive_local/rooms/schedule/get {room_id}            -> {"schedule", "complete", "differs": [days the valves disagree on], "valves": [per valve: days, error, clock, schedule_mode], "limits"}
-hive_local/rooms/schedule/set {room_id, schedule}  -> {"schedule", "commands", "valves": [per valve: commands, clock, error], "failed"}  (every valve, one command per day)
+Home Assistant keeps each room's schedule (room_schedule_controller.py): the valves' can't be changed on the valve.
+hive_local/rooms/schedule/get {room_id, refresh?}  -> {"schedule", "complete", "stored", "differs": [days a valve holds differently], "valves": [per valve: pending days; after a read also days, error, clock, schedule_mode], "limits"}
+    the kept schedule at once; the first time (nothing kept) or with refresh, read from the valves
+hive_local/rooms/schedule/set {room_id, schedule}  -> {"schedule", "commands", "valves": [per valve: commands, clock, error, pending], "failed"}  (kept, then every valve, one command per day; failures retried)
 """
 
 from __future__ import annotations
@@ -80,6 +82,7 @@ from .settings import DATA_SETTINGS, HouseSettings, SettingsError
 from .schedule import ScheduleError, split_rewrite, validate
 from .history import async_outdoor, async_samples, channel_entity_id
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
+from .room_schedule_controller import DATA_ROOM_SCHEDULES, RoomSchedules
 from .stats import summarise
 from .tidy import DATA_TIDY
 from .z2m import BOOST_MAX_MINUTES, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
@@ -698,12 +701,19 @@ async def ws_rooms_cancel_boost(hass, connection, msg: dict[str, Any], rooms: Ro
     connection.send_result(msg["id"], {"ok": True})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hive_local/rooms/schedule/get"} | ROOM)
+@websocket_api.websocket_command(
+    {vol.Required("type"): "hive_local/rooms/schedule/get", vol.Optional("refresh", default=False): bool} | ROOM
+)
 @websocket_api.async_response
 @_rooms_handler
 async def ws_rooms_schedule_get(hass, connection, msg: dict[str, Any], rooms: RoomManager) -> None:
+    schedules: RoomSchedules = hass.data[DATA_ROOM_SCHEDULES]
+    if schedules.stored(msg["room_id"]) and not msg["refresh"]:
+        # The kept schedule: nothing to wait for, so nothing to hold writes back for.
+        connection.send_result(msg["id"], await schedules.async_get(msg["room_id"]))
+        return
     with _reading(hass, ("room", msg["room_id"])):
-        result = await valve_schedule.async_read_room(hass, rooms, msg["room_id"])
+        result = await schedules.async_get(msg["room_id"], refresh=msg["refresh"])
     connection.send_result(msg["id"], result)
 
 
@@ -716,9 +726,7 @@ async def ws_rooms_schedule_set(hass, connection, msg: dict[str, Any], rooms: Ro
     if _being_read(hass, ("room", msg["room_id"])):
         connection.send_error(msg["id"], "busy", STILL_READING)
         return
-    connection.send_result(
-        msg["id"], await valve_schedule.async_write_room(hass, rooms, msg["room_id"], msg["schedule"])
-    )
+    connection.send_result(msg["id"], await hass.data[DATA_ROOM_SCHEDULES].async_set(msg["room_id"], msg["schedule"]))
 
 
 # Chart bucket length for each period: 15 min over a day, 1 h over a week, 6 h over a month.

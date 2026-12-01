@@ -1,9 +1,9 @@
 """Weekly schedules on the Hive radiator valves of a room (#5).
 
-Each Hive valve (a Danfoss Ally) keeps its own weekly schedule. A room's schedule is
-read from its valves and written to every one of them, like the receiver's: one
-command per day, padded to 6 transitions, and the panel sends only the days that
-changed. The valve follows it only in its "schedule" programming mode.
+Each Hive valve (a Danfoss Ally) keeps its own weekly schedule, which can't be changed on
+the valve, so Home Assistant keeps the room's copy (room_schedule_controller.py) and writes
+it to every valve: one command per day, only the days that changed. The valve follows it
+only in its "schedule" programming mode. This module talks to the valves.
 
 ZHA: endpoint 1's Thermostat cluster (transports/zha_valve.py). The schedule runs on the
 valve's clock, so before writing we check it and set it when it's more than
@@ -193,22 +193,34 @@ async def _read_one(hass: HomeAssistant, entity_id: str) -> tuple[dict[str, Any]
 
 
 async def async_read_room(hass: HomeAssistant, rooms: RoomManager, room_id: str) -> dict[str, Any]:
-    """Read every valve in the room. The schedule is the first valve's (see combine_reads)."""
+    """Read every valve in the room. The schedule is the first valve's (see combine_reads);
+    each valve's own read is in its `schedule`."""
     room = rooms._room(room_id)  # noqa: SLF001
     results = await asyncio.gather(*(_read_one(hass, v) for v in room["valves"]))
-    valves = [info for info, _ in results]
+    valves = [info | {"schedule": schedule} for info, schedule in results]
     schedule, differs = combine_reads([s for _, s in results if s])
     return {
         "schedule": schedule,
         "complete": len(schedule) == len(DAYS),
         "differs": differs,
         "valves": valves,
-        # "Off" on the valves is frost protection (they can't switch off), as on the heating.
-        "limits": LIMITS | {"frost": rooms.frost(room_id)},
+        "limits": limits(rooms, room_id),
     }
 
 
-async def _write_one(hass: HomeAssistant, entity_id: str, schedule: Schedule) -> dict[str, Any]:
+def limits(rooms: RoomManager, room_id: str) -> dict[str, Any]:
+    # "Off" on the valves is frost protection (they can't switch off), as on the heating.
+    return LIMITS | {"frost": rooms.frost(room_id)}
+
+
+def clean_schedule(schedule: Schedule) -> Schedule:
+    """Validated for a valve (raises ScheduleError)."""
+    return validate(schedule, max_transitions=MAX_TRANSITIONS, min_setpoint=VALVE_MIN, max_setpoint=VALVE_MAX)
+
+
+async def async_write_valve(hass: HomeAssistant, entity_id: str, schedule: Schedule) -> dict[str, Any]:
+    """Write these days to one valve (one command per day), its clock checked first.
+    Errors come back in `error`."""
     out: dict[str, Any] = {"entity_id": entity_id, "name": _name(hass, entity_id), "commands": 0, "error": None}
     try:
         link = await async_link(hass, entity_id)
@@ -222,26 +234,6 @@ async def _write_one(hass: HomeAssistant, entity_id: str, schedule: Schedule) ->
     except HomeAssistantError as err:
         out["error"] = str(err)
     return out
-
-
-async def async_write_room(
-    hass: HomeAssistant, rooms: RoomManager, room_id: str, schedule: Schedule
-) -> dict[str, Any]:
-    """Write the given days to every valve in the room (one command per day each)."""
-    room = rooms._room(room_id)  # noqa: SLF001
-    clean = validate(schedule, max_transitions=MAX_TRANSITIONS, min_setpoint=VALVE_MIN, max_setpoint=VALVE_MAX)
-    valves = await asyncio.gather(*(_write_one(hass, v, clean) for v in room["valves"]))
-    failed = [v["entity_id"] for v in valves if v["error"]]
-    if valves and len(failed) == len(valves):
-        raise HomeAssistantError(
-            "No valve took the schedule: " + "; ".join(f"{v['name']}: {v['error']}" for v in valves)
-        )
-    return {
-        "schedule": clean,
-        "commands": sum(v["commands"] for v in valves),
-        "valves": valves,
-        "failed": failed,
-    }
 
 
 async def async_set_room_schedule_mode(

@@ -30,6 +30,18 @@ Tap a room's card on the Overview to open it:
 
 The card's subtitle warns about a low battery (20% or less) or valves that aren't responding.
 
+## Room schedules
+
+A room's page has a **Schedule** tab, edited like the heating's. Each valve runs its own copy, so the schedule carries on without Home Assistant, but it can't be changed on the valve itself, so **Home Assistant keeps the room's schedule**:
+
+- The Schedule tab opens straight away, from Home Assistant's copy, without waiting for the valves to wake. The first time, there's no copy yet, so it's read from the valves.
+- **Save** keeps the change and writes the changed days to every valve in the room.
+- A valve that misses a save (asleep, out of range, or its clock couldn't be set) is sent those days again every 10 minutes until they get through. The Schedule tab lists any valve still waiting. Pressing a valve's dial wakes it.
+- A valve added to the room later is sent the whole schedule.
+- **⋯ → Check the valves** reads every valve, and any day a valve holds differently is written to it again.
+
+The valves only follow the schedule while the room is on **Schedule** (its Control tab).
+
 ## What rooms don't do yet
 
 Rooms set the valves' targets. They don't yet ask the boiler for heat when a room is cold, or send the room sensor's reading to the valves. Both are planned.
