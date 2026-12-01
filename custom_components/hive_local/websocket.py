@@ -34,6 +34,10 @@ hive_local/rooms/preheat {room_id, enabled?, max_lead?, stop?} -> the room's pre
 Schedules on the room's valves (#5; valve_schedule.py):
 hive_local/rooms/schedule/get {room_id}            -> {"schedule", "complete", "differs": [days the valves disagree on], "valves": [per valve: days, error, clock, schedule_mode], "limits"}
 hive_local/rooms/schedule/set {room_id, schedule}  -> {"schedule", "commands", "valves": [per valve: commands, clock, error], "failed"}  (every valve, one command per day)
+Schedule versions and profiles (#7; schedule_library.py), for a receiver channel {entry_id, channel} or a room {room_id}:
+hive_local/schedules                    -> {"versions": [{id, at, source: read|write, schedule, complete}], "profiles": [{name, at, schedule}]}
+hive_local/schedules/profile/save {name, schedule} -> the same, plus "replaced"
+hive_local/schedules/profile/delete {name}         -> the same
 """
 
 from __future__ import annotations
@@ -79,6 +83,8 @@ from .room_manager import DATA_ROOMS, SIGNAL_ROOMS, RoomManager
 from .valve_sensor_controller import SIGNAL_VALVE_SENSORS
 from .settings import DATA_SETTINGS, HouseSettings, SettingsError
 from .schedule import ScheduleError, split_rewrite, validate
+from . import schedule_library
+from .schedule_library_store import DATA_SCHEDULE_LIBRARY, ScheduleLibrary
 from .history import async_outdoor, async_samples, channel_entity_id
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
 from .room_preheat_controller import DATA_ROOM_PREHEAT, RoomPreheat
@@ -127,6 +133,9 @@ def async_register(hass: HomeAssistant) -> None:
         ws_rooms_preheat,
         ws_rooms_schedule_get,
         ws_rooms_schedule_set,
+        ws_schedules,
+        ws_schedules_profile_save,
+        ws_schedules_profile_delete,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -246,6 +255,7 @@ async def ws_get(hass: HomeAssistant, connection, msg: dict[str, Any], entry: Hi
     # Hot water days written before 0.11.2 (22 / 1, not Hive's 99 / 0): the panel offers to save them again.
     schedule, rewrite = split_rewrite(schedule)
     entry.runtime_data.preheat.schedule_seen(msg["channel"], schedule)
+    _library(hass).seen(schedule_library.receiver_key(entry.entry_id, msg["channel"]), schedule, schedule_library.READ)
     connection.send_result(msg["id"], {"schedule": schedule, "complete": complete, "rewrite": rewrite})
 
 
@@ -266,6 +276,7 @@ async def ws_set(hass: HomeAssistant, connection, msg: dict[str, Any], entry: Hi
     )
     commands = await entry.runtime_data.transport.async_write(msg["channel"], clean)
     entry.runtime_data.preheat.schedule_seen(msg["channel"], clean)
+    _library(hass).seen(schedule_library.receiver_key(entry.entry_id, msg["channel"]), clean, schedule_library.WRITE)
     connection.send_result(msg["id"], {"commands": commands, "schedule": clean})
 
 
@@ -644,6 +655,7 @@ async def ws_rooms_delete(hass, connection, msg: dict[str, Any], rooms: RoomMana
     await hass.data[DATA_ROOM_BOOSTS].async_cancel(msg["room_id"], "room deleted")
     hass.data[DATA_ROOM_PREHEAT].room_deleted(msg["room_id"])
     await rooms.async_delete_room(msg["room_id"])
+    _library(hass).forget(schedule_library.room_key(msg["room_id"]))
     connection.send_result(msg["id"], {"ok": True})
 
 
@@ -709,6 +721,7 @@ async def ws_rooms_schedule_get(hass, connection, msg: dict[str, Any], rooms: Ro
     with _reading(hass, ("room", msg["room_id"])):
         result = await valve_schedule.async_read_room(hass, rooms, msg["room_id"])
     hass.data[DATA_ROOM_PREHEAT].schedule_seen(msg["room_id"], result["schedule"])
+    _library(hass).seen(schedule_library.room_key(msg["room_id"]), result["schedule"], schedule_library.READ)
     connection.send_result(msg["id"], result)
 
 
@@ -723,6 +736,9 @@ async def ws_rooms_schedule_set(hass, connection, msg: dict[str, Any], rooms: Ro
         return
     result = await valve_schedule.async_write_room(hass, rooms, msg["room_id"], msg["schedule"])
     hass.data[DATA_ROOM_PREHEAT].schedule_seen(msg["room_id"], result["schedule"])
+    # Only the days at least one valve took.
+    if len(result["failed"]) < len(result["valves"]):
+        _library(hass).seen(schedule_library.room_key(msg["room_id"]), result["schedule"], schedule_library.WRITE)
     connection.send_result(msg["id"], result)
 
 
@@ -745,6 +761,75 @@ async def ws_rooms_preheat(hass, connection, msg: dict[str, Any], rooms: RoomMan
     if "enabled" in msg or "max_lead" in msg:
         await preheat.async_set(msg["room_id"], enabled=msg.get("enabled"), max_lead=msg.get("max_lead"))
     connection.send_result(msg["id"], preheat.as_dict(msg["room_id"]))
+
+
+def _library(hass: HomeAssistant) -> ScheduleLibrary:
+    return hass.data[DATA_SCHEDULE_LIBRARY]
+
+
+# Which schedule: a receiver's channel, or a room's valves.
+WHICH = {
+    vol.Optional("entry_id"): str,
+    vol.Optional("channel", default=CHANNEL_HEAT): vol.In([CHANNEL_HEAT, CHANNEL_WATER]),
+    vol.Optional("room_id"): str,
+}
+
+
+def _library_handler(func: Callable[[HomeAssistant, Any, dict[str, Any], ScheduleLibrary, str], None]):
+    """Find which schedule msg is about; LibraryError / ScheduleError -> "invalid"."""
+
+    @wraps(func)
+    async def wrapper(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+        if room_id := msg.get("room_id"):
+            if not any(r["id"] == room_id for r in hass.data[DATA_ROOMS].rooms):
+                connection.send_error(msg["id"], "not_found", "Unknown room")
+                return
+            key = schedule_library.room_key(room_id)
+        elif any(e.entry_id == msg.get("entry_id") for e in _entries(hass)):
+            key = schedule_library.receiver_key(msg["entry_id"], msg["channel"])
+        else:
+            connection.send_error(msg["id"], "not_found", "Unknown receiver")
+            return
+        try:
+            func(hass, connection, msg, _library(hass), key)
+        except (ScheduleError, ValueError) as err:
+            connection.send_error(msg["id"], "invalid", str(err))
+
+    return wrapper
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hive_local/schedules"} | WHICH)
+@websocket_api.async_response
+@_library_handler
+def ws_schedules(hass, connection, msg: dict[str, Any], library: ScheduleLibrary, key: str) -> None:
+    connection.send_result(msg["id"], library.get(key))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "hive_local/schedules/profile/save",
+        vol.Required("name"): str,
+        vol.Required("schedule"): dict,
+    }
+    | WHICH
+)
+@websocket_api.async_response
+@_library_handler
+def ws_schedules_profile_save(hass, connection, msg: dict[str, Any], library: ScheduleLibrary, key: str) -> None:
+    # Hot water's on / off (22 / 1) and the valves' 5–32 all fit in the heating's range.
+    clean = validate(msg["schedule"], max_transitions=MAX_TRANSITIONS, min_setpoint=HEAT_MIN, max_setpoint=HEAT_MAX)
+    replaced = library.save_profile(key, msg["name"], clean)
+    connection.send_result(msg["id"], library.get(key) | {"replaced": replaced})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "hive_local/schedules/profile/delete", vol.Required("name"): str} | WHICH
+)
+@websocket_api.async_response
+@_library_handler
+def ws_schedules_profile_delete(hass, connection, msg: dict[str, Any], library: ScheduleLibrary, key: str) -> None:
+    library.delete_profile(key, msg["name"])
+    connection.send_result(msg["id"], library.get(key))
 
 
 # Chart bucket length for each period: 15 min over a day, 1 h over a week, 6 h over a month.
