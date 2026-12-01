@@ -314,6 +314,26 @@ const hass = {
         };
       case "hive_local/get":
         return { schedule: SCHEDULES[msg.channel], complete: true };
+      // Schedule versions and profiles (#7): the latest is what's read; two older ones and three profiles.
+      case "hive_local/schedules": {
+        const now = SCHEDULES[msg.channel ?? "heat"];
+        const hour = 3600;
+        const t = Date.now() / 1000;
+        const warmer = Object.fromEntries(Object.entries(now).map(([d, slots]) => [d, slots.map((x) => (x.setpoint > 1 ? { ...x, setpoint: x.setpoint + 1 } : x))]));
+        const home = { ...now, monday: now.saturday, tuesday: now.saturday, wednesday: now.saturday };
+        return {
+          versions: [
+            { id: "3", at: t - 2 * 60, source: "read", schedule: now, complete: true },
+            { id: "2", at: t - 26 * hour, source: "write", schedule: { ...now, friday: now.monday }, complete: true },
+            { id: "1", at: t - 9 * 24 * hour, source: "read", schedule: warmer, complete: true },
+          ],
+          profiles: [
+            { name: "Winter", at: t - 30 * 24 * hour, schedule: warmer },
+            { name: "Working from home", at: t - 12 * 24 * hour, schedule: home },
+            { name: "Everyday", at: t - 40 * 24 * hour, schedule: now },
+          ],
+        };
+      }
       case "hive_local/rooms/schedule/get":
         return {
           // The valves' Off is frost protection (12°); ?oldoff=1: days saved before that, at 5°.
@@ -376,8 +396,9 @@ if (roomClick) {
 // ?click=… (repeatable): exact button text or aria-label, or a button whose text starts with it.
 for (const click of params.getAll("click")) {
   const buttons = [...panel.shadowRoot.querySelectorAll("button")];
-  (buttons.find((b) => b.textContent.trim() === click || b.getAttribute("aria-label") === click) ??
-    buttons.find((b) => b.textContent.trim().startsWith(click)))?.click();
+  const enabled = buttons.filter((b) => !b.disabled);
+  (enabled.find((b) => b.textContent.trim() === click || b.getAttribute("aria-label") === click) ??
+    enabled.find((b) => b.textContent.trim().startsWith(click)))?.click();
   await wait(500);
 }
 // ?type=… types into the room editor's valve search; ?scroll=N scrolls its valve list.

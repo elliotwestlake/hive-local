@@ -81,6 +81,14 @@ shot room-sensor 900,760 "tab=Overview&room=Lounge"
 shot room-sensor-partly 900,760 "tab=Overview&room=Lounge&valvesensor=partly"
 shot room-sensor-lost 900,760 "tab=Overview&room=Lounge&valvesensor=lost"
 shot room-editor-sensor 900,900 "tab=Overview&room=Lounge&click=Edit%20room"
+# Schedule versions and profiles (#7): the icon buttons, Copy's menu, the two sheets, a restored version and on a phone.
+shot schedule-tools 900,760 "tab=Overview&open=1&click=Schedule"
+shot schedule-copy 900,760 "tab=Overview&open=1&click=Schedule&click=Copy%20Mon%20to%E2%80%A6"
+shot phone-schedule-tools 390,770 "tab=Overview&narrow=1&open=1&click=Schedule"
+shot schedule-versions 900,900 "tab=Overview&open=1&click=Schedule&click=Earlier%20versions"
+shot schedule-profiles 900,900 "tab=Overview&open=1&click=Schedule&click=Profiles"
+shot schedule-restored 900,860 "tab=Overview&open=1&click=Schedule&click=Earlier%20versions&click=Restore"
+shot phone-schedule-profiles 390,770 "tab=Overview&narrow=1&open=1&click=Schedule&click=Profiles"
 
 # Framed versions, the hero and the social preview.
 frame_h() { echo $((34 + $1 + 56 + 72)); }
@@ -122,7 +130,8 @@ for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
-           "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding"):
+           "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
+           "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(
     f"{docs}/logo/social-preview.png", optimize=True)
