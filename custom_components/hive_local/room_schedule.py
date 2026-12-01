@@ -82,3 +82,37 @@ def mismatched(stored: Schedule, read: Schedule) -> list[str]:
 def pending_for(pending: Pending, valves: list[str]) -> Pending:
     """Only the room's own valves."""
     return {v: pending[v] for v in valves if pending.get(v)}
+
+
+# What a valve was last seen holding where it differs from the room's schedule, so the panel
+# can show the difference: {valve: {day: [transitions]}}.
+Held = dict[str, Schedule]
+
+
+def held_from_read(held: Held, valve: str, stored: Schedule, read: Schedule) -> Held:
+    """After reading a valve: the days it holds differently. A day it didn't send keeps
+    what was seen before; a day that now matches is dropped."""
+    out = {v: dict(days) for v, days in held.items()}
+    days = {d: t for d, t in out.get(valve, {}).items() if d in stored and d not in read}
+    days |= {d: read[d] for d in mismatched(stored, read)}
+    if days:
+        out[valve] = {d: days[d] for d in DAYS if d in days}
+    else:
+        out.pop(valve, None)
+    return out
+
+
+def clear_held(held: Held, valve: str, days: Any) -> Held:
+    """These days were written to the valve (or the room's schedule changed to something else)."""
+    gone = set(days)
+    out = {v: dict(d) for v, d in held.items()}
+    left = {d: t for d, t in out.get(valve, {}).items() if d not in gone}
+    if left:
+        out[valve] = left
+    else:
+        out.pop(valve, None)
+    return out
+
+
+def held_for(held: Held, valves: list[str]) -> Held:
+    return {v: held[v] for v in valves if held.get(v)}

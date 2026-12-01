@@ -49,3 +49,20 @@ def test_pending_for_only_the_rooms_valves():
     assert rs.pending_for({"climate.a": ["monday"], "climate.b": [], "climate.x": ["sunday"]}, ["climate.a", "climate.b"]) == {
         "climate.a": ["monday"]
     }
+
+
+def test_held_keeps_what_a_valve_holds_differently():
+    stored = {"monday": DAY, "tuesday": DAY, "wednesday": DAY}
+    held = rs.held_from_read({}, "climate.a", stored, {"monday": DAY, "tuesday": OTHER})
+    assert held == {"climate.a": {"tuesday": OTHER}}
+    # A later read that stops short keeps Tuesday as seen; Wednesday now differs too.
+    held = rs.held_from_read(held, "climate.a", stored, {"wednesday": OTHER})
+    assert held == {"climate.a": {"tuesday": OTHER, "wednesday": OTHER}}
+    # Tuesday matches now.
+    held = rs.held_from_read(held, "climate.a", stored, {"tuesday": DAY})
+    assert held == {"climate.a": {"wednesday": OTHER}}
+    # Written: nothing left to show.
+    assert rs.clear_held(held, "climate.a", {"wednesday": DAY}) == {}
+    assert rs.held_for({"climate.a": {"monday": OTHER}, "climate.gone": {"monday": OTHER}}, ["climate.a"]) == {
+        "climate.a": {"monday": OTHER}
+    }

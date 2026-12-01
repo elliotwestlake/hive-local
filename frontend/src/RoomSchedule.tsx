@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./Icon";
 import { ScheduleEditor, type ScheduleSource } from "./ScheduleEditor";
-import { DAYS, type Hass, type Limits, type Room, type Schedule } from "./types";
+import { DAYS, type Day, type Hass, type Limits, type Room, type Schedule } from "./types";
 
 /**
  * What hive_local/rooms/schedule/get says about each valve: always the days it hasn't
@@ -11,6 +11,8 @@ interface ValveRead {
   entity_id: string;
   name: string;
   pending: string[];
+  /** Days it was last read holding something other than the kept schedule. */
+  held?: Schedule;
   transport?: "zha" | "z2m" | null;
   days?: number;
   complete?: boolean;
@@ -25,6 +27,7 @@ interface ValveWrite {
   commands: number;
   error: string | null;
   pending: string[];
+  held?: Schedule;
   clock?: { offset: number | null; ok: boolean; set: boolean; was?: number | null };
 }
 
@@ -45,8 +48,24 @@ function clockText(offset: number | null) {
  */
 export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: () => Hass; room: Room; onClose?: () => void; page?: boolean }) {
   const [valves, setValves] = useState<ValveRead[]>([]);
-  const [differs, setDiffers] = useState<string[]>([]);
   const [limits, setLimits] = useState<Limits>(LIMITS);
+  const [sending, setSending] = useState<Day | null>(null);
+
+  // Write the kept day again (to every valve: the others already hold it, so it's harmless).
+  const sendDay = async (day: Day, kept: NonNullable<Schedule[Day]>) => {
+    setSending(day);
+    try {
+      const r = await getHass().callWS<{ valves: ValveWrite[] }>({ type: "hive_local/rooms/schedule/set", room_id: room.id, schedule: { [day]: kept } });
+      setValves((before) => before.map((v) => {
+        const w = r.valves.find((x) => x.entity_id === v.entity_id);
+        return w ? { ...v, pending: w.pending, held: w.held } : v;
+      }));
+    } catch {
+      // Nothing changed: the comparison under the day still shows it.
+    } finally {
+      setSending(null);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => !page && e.key === "Escape" && onClose?.();
@@ -71,7 +90,6 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
           ...(refresh ? { refresh: true } : {}),
         });
         setValves(r.valves);
-        setDiffers(r.differs);
         setLimits({ ...LIMITS, ...r.limits });
         // Off used to be written as 5° (the valve's lowest); now it's frost protection. Show those
         // slots at the frost temperature, as unsaved changes, so one Save moves the valves to it.
@@ -97,7 +115,10 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
         const days = DAYS.filter((d) => d in r.schedule).map(short).join(", ");
         const clocks = r.valves.filter((v) => v.clock?.set).map((v) => v.name);
         const failed = r.valves.filter((v) => v.error);
-        setValves((before) => before.map((v) => ({ ...v, pending: r.valves.find((w) => w.entity_id === v.entity_id)?.pending ?? v.pending })));
+        setValves((before) => before.map((v) => {
+          const w = r.valves.find((x) => x.entity_id === v.entity_id);
+          return w ? { ...v, pending: w.pending, held: w.held } : v;
+        }));
         const parts = [
           !r.valves.length
             ? `Saved ${days}.`
@@ -119,8 +140,8 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
     if (v.error) notes.push(`${v.name} didn't answer: ${v.error}`);
     else if (v.days != null && !v.complete) notes.push(`${v.name} sent ${v.days} of 7 days.`);
     if (v.clock && !v.clock.ok && !v.error) notes.push(`${v.name}: ${clockText(v.clock.offset)}. It's set when you save.`);
-    if (v.pending?.length) {
-      notes.push(`${v.name} hasn't been sent ${v.pending.map(short).join(", ")} yet. Home Assistant tries again every 10 minutes; pressing its dial wakes it.`);
+    if (v.pending?.some((d) => !v.held?.[d as Day])) {
+      notes.push(`${v.name} hasn't been sent ${v.pending.filter((d) => !v.held?.[d as Day]).map(short).join(", ")} yet. Home Assistant tries again every 10 minutes; pressing its dial wakes it.`);
     }
   }
   // On Schedule, a valve that didn't take the mode (asleep at the time) still holds its target.
@@ -128,9 +149,9 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
   if (notFollowing.length) {
     notes.push(`${notFollowing.map((v) => v.name).join(", ")} ${notFollowing.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`);
   }
-  // The first read, with nothing kept yet: the valves disagreed (a later check sends them the kept days instead).
-  if (differs.length && valves.length > 1 && !valves.some((v) => v.pending?.length)) {
-    notes.push(`The valves have different times on ${differs.map(short).join(", ")}. This shows ${valves.find((v) => v.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
+  for (const v of valves) {
+    const days = DAYS.filter((d) => v.held?.[d]);
+    if (days.length) notes.push(`${v.name} has different times on ${days.map(short).join(", ")}. Pick a marked day to compare.`);
   }
 
   const body = (
@@ -153,7 +174,39 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
           </ul>
         )}
 
-        <ScheduleEditor getHass={getHass} limits={limits} source={source} />
+        <ScheduleEditor
+          getHass={getHass}
+          limits={limits}
+          source={source}
+          flaggedDays={DAYS.filter((d) => valves.some((v) => v.held?.[d]))}
+          dayExtra={(day, { kept, slots }) =>
+            valves
+              .filter((v) => v.held?.[day])
+              .map((v) => (
+                <div className="sched-held" key={v.entity_id}>
+                  <div className="sched-held-head">
+                    <Icon name="radiator" />
+                    <span><b>{v.name}</b> has different times on {day[0].toUpperCase() + day.slice(1)}</span>
+                  </div>
+                  {slots(v.held![day]!)}
+                  <div className="sched-held-foot">
+                    <span className="muted small">
+                      {sending === day
+                        ? "Sending yours to the valves…"
+                        : v.pending.includes(day)
+                          ? "Your times above are being sent to it."
+                          : "Your times above are the room's schedule."}
+                    </span>
+                    {!v.pending.includes(day) && kept.length > 0 && (
+                      <button className="sched-held-send" onClick={() => sendDay(day, kept)} disabled={sending != null}>
+                        Send yours to it
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+          }
+        />
         <p className="muted small room-schedule-note">
           A valve's schedule can't be changed on the valve, so Home Assistant keeps it and opens it straight away. The valves sleep between check-ins, so saving or checking them can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times.
         </p>

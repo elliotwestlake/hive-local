@@ -46,7 +46,8 @@ class RoomSchedules:
     def __init__(self, hass: HomeAssistant, rooms: RoomManager) -> None:
         self.hass = hass
         self.rooms = rooms
-        # room_id → {"schedule": {day: [...]}, "pending": {valve: [days]}, "valves": [the room's valves then]}
+        # room_id → {"schedule": {day: [...]}, "pending": {valve: [days]}, "valves": [the room's valves then],
+        #            "held": {valve: {day: [...]}} (what a valve was last read holding, where it differs)}
         self.data: dict[str, dict[str, Any]] = {}
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.room_schedule")
         self._locks: dict[str, asyncio.Lock] = {}
@@ -60,6 +61,7 @@ class RoomSchedules:
                 self.data[room_id] = {
                     "schedule": raw.get("schedule") or {},
                     "pending": raw.get("pending") or {},
+                    "held": raw.get("held") or {},
                     "valves": raw.get("valves") or [],
                 }
 
@@ -81,7 +83,7 @@ class RoomSchedules:
         return self._locks.setdefault(room_id, asyncio.Lock())
 
     def _record(self, room_id: str) -> dict[str, Any]:
-        return self.data.setdefault(room_id, {"schedule": {}, "pending": {}, "valves": []})
+        return self.data.setdefault(room_id, {"schedule": {}, "pending": {}, "valves": [], "held": {}})
 
     @callback
     def _async_schedule_save(self) -> None:
@@ -101,6 +103,12 @@ class RoomSchedules:
             return {}
         return rs.pending_for(rec["pending"], self.rooms._room(room_id)["valves"])  # noqa: SLF001
 
+    def held(self, room_id: str) -> rs.Held:
+        rec = self.data.get(room_id)
+        if rec is None:
+            return {}
+        return rs.held_for(rec.get("held") or {}, self.rooms._room(room_id)["valves"])  # noqa: SLF001
+
     def diagnostics(self) -> dict[str, Any]:
         return {"rooms": self.data}
 
@@ -110,6 +118,7 @@ class RoomSchedules:
             "entity_id": entity_id,
             "name": state.name if state else entity_id,
             "pending": self.pending(room_id).get(entity_id, []),
+            "held": self.held(room_id).get(entity_id, {}),
         }
 
     # -- the panel ------------------------------------------------------------------
@@ -133,14 +142,18 @@ class RoomSchedules:
             rec = self._record(room_id)
             reads = {v["entity_id"]: v.pop("schedule", None) or {} for v in read["valves"]}
             if not rec["schedule"]:
-                # Nothing kept yet: what the valves hold becomes the room's schedule.
+                # Nothing kept yet: what the valves hold becomes the room's schedule. A valve
+                # that disagrees isn't written until you save that day; its days are shown.
                 rec["schedule"] = read["schedule"]
                 rec["valves"] = list(room["valves"])
+                for entity_id, schedule in reads.items():
+                    rec["held"] = rs.held_from_read(rec.get("held") or {}, entity_id, rec["schedule"], schedule)
             else:
                 # Checking the valves: a day a valve holds differently is written to it again.
                 for entity_id, schedule in reads.items():
                     if days := rs.mismatched(rec["schedule"], schedule):
                         rec["pending"] = rs.add_pending(rec["pending"], [entity_id], days)
+                    rec["held"] = rs.held_from_read(rec.get("held") or {}, entity_id, rec["schedule"], schedule)
                 read["differs"] = [
                     d for d in rs.DAYS if any(d in rs.mismatched(rec["schedule"], s) for s in reads.values())
                 ]
@@ -151,9 +164,10 @@ class RoomSchedules:
             else:
                 # Nothing read and nothing kept: don't keep an empty room around.
                 self.data.pop(room_id, None)
-        pending = self.pending(room_id)
+        pending, held = self.pending(room_id), self.held(room_id)
         for valve in read["valves"]:
             valve["pending"] = pending.get(valve["entity_id"], [])
+            valve["held"] = held.get(valve["entity_id"], {})
         if refresh and pending:
             self._sync_soon()
         return read | {"stored": bool(self.stored(room_id))}
@@ -174,11 +188,13 @@ class RoomSchedules:
             await self._async_save()
         failed = [v["entity_id"] for v in valves if v["error"]]
         # Valves that didn't take it are tried again every RETRY.
-        pending = self.pending(room_id)
+        pending, held = self.pending(room_id), self.held(room_id)
         return {
             "schedule": clean,
             "commands": sum(v["commands"] for v in valves),
-            "valves": [v | {"pending": pending.get(v["entity_id"], [])} for v in valves],
+            "valves": [
+                v | {"pending": pending.get(v["entity_id"], []), "held": held.get(v["entity_id"], {})} for v in valves
+            ],
             "failed": failed,
         }
 
@@ -200,6 +216,7 @@ class RoomSchedules:
                 _LOGGER.debug("%s: schedule not written (%s); trying again later", entity_id, result["error"])
                 continue
             rec["pending"] = rs.clear_pending(rec["pending"], entity_id, days)
+            rec["held"] = rs.clear_held(rec.get("held") or {}, entity_id, days)
         return list(results)
 
     @callback
@@ -257,6 +274,7 @@ class RoomSchedules:
             rec = self.data[room_id]
             if rec["valves"] != room["valves"]:
                 rec["pending"] = rs.reconcile(rec["pending"], rec["valves"], room["valves"], rec["schedule"])
+                rec["held"] = rs.held_for(rec.get("held") or {}, room["valves"])
                 rec["valves"] = list(room["valves"])
                 changed = True
         if changed:

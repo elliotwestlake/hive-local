@@ -210,6 +210,20 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .sched-day.on, .sched-day.on:hover:not(:disabled) { background: var(--hl-brand); border-color: var(--hl-brand); color: #fff; }
 .sched-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }
 .sched-list { display: flex; flex-direction: column; gap: 4px; }
+.sched-dot.flag { background: var(--card-background-color); border: 2px solid var(--warning-color, #ffa600); }
+.sched-held { margin-top: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--divider-color); background: color-mix(in srgb, var(--warning-color, #ffa600) 7%, transparent); display: flex; flex-direction: column; gap: 8px; }
+.sched-held-head { display: flex; align-items: center; gap: 10px; }
+.sched-held-head .icon-wrap { color: var(--secondary-text-color); }
+.sched-held-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sched-held-send { border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); border-radius: 999px; padding: 6px 14px; font-weight: 500; }
+.slot-compare { display: flex; flex-direction: column; gap: 2px; }
+.slot.slot-small { display: flex; align-items: center; gap: 14px; padding: 4px 4px; cursor: default; }
+.slot.slot-small:hover { background: transparent; }
+.slot-small .slot-badge { width: 40px; height: 40px; font-size: 14px; border-width: 2px; }
+.slot-small .slot-badge.off .icon-wrap { --mdc-icon-size: 18px; }
+.slot-small .slot-time { font-size: 16px; }
+.slot-small.diff .slot-time { font-weight: 600; }
+.slot-diff { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; color: var(--primary-text-color); background: color-mix(in srgb, var(--warning-color, #ffa600) 25%, transparent); }
 .sched-empty { margin: 8px 4px; }
 .slot { justify-content: flex-start; gap: 18px; padding: 10px 8px; border: 0; border-radius: 16px; background: transparent; text-align: left; }
 .slot:hover:not(:disabled) { background: var(--hl-soft); }

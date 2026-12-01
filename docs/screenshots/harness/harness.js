@@ -325,7 +325,11 @@ const hass = {
             limits: { max_transitions: 6, heat_min: 5, heat_max: 32, frost: 12 },
             valves: [
               { entity_id: "climate.lounge_bay", name: "Lounge bay valve", pending: [] },
-              { entity_id: "climate.lounge_door", name: "Lounge door valve", pending: params.get("pending") === "1" ? ["saturday"] : [] },
+              {
+                entity_id: "climate.lounge_door", name: "Lounge door valve", pending: params.get("pending") === "1" ? ["saturday"] : [],
+                // ?held=1: it was read holding an older Monday.
+                held: params.get("held") === "1" ? { monday: [{ time: "07:00", setpoint: 19 }, { time: "08:30", setpoint: 16 }, { time: "17:00", setpoint: 21 }, { time: "23:00", setpoint: 12 }] } : {},
+              },
             ],
           };
         return {

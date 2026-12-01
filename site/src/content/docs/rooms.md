@@ -39,6 +39,7 @@ A room's page has a **Schedule** tab, edited like the heating's. Each valve runs
 - A valve that misses a save (asleep, out of range, or its clock couldn't be set) is sent those days again every 10 minutes until they get through. The Schedule tab lists any valve still waiting. Pressing a valve's dial wakes it.
 - A valve added to the room later is sent the whole schedule.
 - **⋯ → Check the valves** reads every valve, and any day a valve holds differently is written to it again.
+- **Seeing the difference:** when a valve holds something other than the room's schedule (found the first time, or by Check the valves), that day gets a ring on the day strip, and under its times the valve's own version is shown, with each slot that isn't in yours marked **Not in yours**. **Send yours to it** writes the room's day to the valves; after a check that's done for you.
 
 The valves only follow the schedule while the room is on **Schedule** (its Control tab).
 

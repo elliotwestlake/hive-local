@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   DAYS,
   errorText,
@@ -57,6 +57,8 @@ export function ScheduleEditor({
   preheatFor,
   demandFor,
   source,
+  flaggedDays,
+  dayExtra,
 }: {
   getHass: () => Hass;
   device?: Device;
@@ -68,6 +70,10 @@ export function ScheduleEditor({
   /** "Bedroom" while rooms are calling for heat. */
   demandFor?: string | null;
   source?: ScheduleSource;
+  /** Days to mark on the day strip as needing a look (a room's valve holds something else). */
+  flaggedDays?: Day[];
+  /** More under the day's slots. `kept` is the day as last read or saved; `slots` draws others like the editor's. */
+  dayExtra?: (day: Day, ctx: { kept: Transition[]; slots: (transitions: Transition[]) => ReactNode }) => ReactNode;
 }) {
   const [schedule, setSchedule] = useState<Schedule>({});
   const [loaded, setLoaded] = useState<Schedule>({});
@@ -226,7 +232,7 @@ export function ScheduleEditor({
             onClick={() => { setDay(d); setEditing(null); }}
           >
             {d[0].toUpperCase()}
-            {changedDays.includes(d) && <i className="sched-dot" aria-label="changed" />}
+            {changedDays.includes(d) ? <i className="sched-dot" aria-label="changed" /> : flaggedDays?.includes(d) && <i className="sched-dot flag" aria-label="a valve differs" />}
           </button>
         ))}
       </div>
@@ -256,6 +262,33 @@ export function ScheduleEditor({
           <span className="slot-time">{transitions.length >= max ? `${max} times a day at most` : "Add a time"}</span>
         </button>
       </div>
+
+      {dayExtra?.(day, {
+        kept: loaded[day] ?? [],
+        // Read-only, smaller: another copy of a day (what a valve holds), with the slots that
+        // aren't in this day's kept schedule marked.
+        slots: (others) => (
+          <div className="slot-compare">
+            {others.map((t, i) => {
+              const end = others[i + 1]?.time ?? "";
+              const off = isOff(t);
+              const same = (loaded[day] ?? []).some((k) => k.time === t.time && k.setpoint === t.setpoint);
+              return (
+                <div key={i} className={`slot slot-small ${same ? "" : "diff"}`}>
+                  <span
+                    className={`slot-badge ${off ? "off" : ""}`}
+                    style={off ? undefined : { borderColor: heatColor(t.setpoint, range, limits) }}
+                  >
+                    {off ? <Icon name="snowflake" /> : `${t.setpoint}°`}
+                  </span>
+                  <span className="slot-time">{t.time}{end ? ` – ${end}` : " onwards"}</span>
+                  {!same && <span className="slot-diff">Not in yours</span>}
+                </div>
+              );
+            })}
+          </div>
+        ),
+      })}
 
       {dirty && (
         <div className="sched-save">

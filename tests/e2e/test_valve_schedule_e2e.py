@@ -257,7 +257,7 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
     msg = await client.receive_json()
     assert msg["success"] and msg["result"]["stored"] is True
     assert msg["result"]["schedule"] == {day: DAY_READ for day in WEEK}
-    assert msg["result"]["valves"] == [{"entity_id": VALVE, "name": "Lounge valve", "pending": []}]
+    assert msg["result"]["valves"] == [{"entity_id": VALVE, "name": "Lounge valve", "pending": [], "held": {}}]
     assert len(valve.schedule_requests) == 1
 
     # A schedule the valve can't hold is refused before anything is sent.
@@ -324,9 +324,12 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
         assert msg["result"]["differs"] == ["monday", "saturday", "sunday"]
         assert msg["result"]["schedule"]["monday"] == new_clean
         assert msg["result"]["valves"][0]["pending"] == ["monday", "saturday", "sunday"]
+        # What the valve holds on those days, for the panel to show next to the kept schedule.
+        assert msg["result"]["valves"][0]["held"] == {"monday": DAY_READ, "saturday": DAY_READ, "sunday": DAY_READ}
         await hass.async_block_till_done(wait_background_tasks=True)
     assert [w["day_of_week_for_sequence"] for w in valve.schedule_writes[3:]] == [0x02, 0x40, 0x01]
     assert hass_storage["hive_local.room_schedule"]["data"]["rooms"]["lounge"]["pending"] == {}
+    assert hass_storage["hive_local.room_schedule"]["data"]["rooms"]["lounge"]["held"] == {}
 
 
 @pytest.mark.freeze_time(NOW)
@@ -410,6 +413,9 @@ async def test_room_with_zha_and_z2m_valves(hass: HomeAssistant, hass_storage, h
     zha_info, z2m_info = result["valves"]
     assert z2m_info["transport"] == "z2m" and z2m_info["days"] == 7 and z2m_info["schedule_mode"] is True
     assert z2m_info["clock"] == {"offset": None, "ok": True, "set": False, "managed": "z2m"}
+    # Its different Monday is kept to show; nothing's written until Monday is saved.
+    assert z2m_info["held"] == {"monday": [{"time": "07:00", "setpoint": 19.0}]} and z2m_info["pending"] == []
+    assert zha_info["held"] == {}
     assert zha_info["clock"]["ok"] is True
 
     new = [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5}]
