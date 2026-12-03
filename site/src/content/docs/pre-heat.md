@@ -33,7 +33,7 @@ The Pre-heat switch entity has `warm_up_rate` and `warm_ups_seen` attributes, so
 
 A room on its valves' own [schedule](/docs/rooms/) can pre-heat too. Turn it on with the **Pre-heat** card on the room page's Control tab; each room has its own setting, off by default.
 
-- **It learns how fast that room warms up** from the room's own history (its valves heating and its temperature), the same way as the heating.
+- **It learns how fast that room warms up** from the room's own history, the same way as the heating, counting only the times its valves were open *and* the boiler was firing. A valve open with the boiler off barely warms the room, and counting that would make it start too early.
 - **When the time comes, it sets the room's valves to the coming temperature early.** The valves hold that until their own scheduled change, which sets the same temperature, so there's nothing to undo afterwards. If Home Assistant stops, the room just carries on with its schedule.
 - **The boiler is asked for heat** while the room pre-heats, even with *Rooms call for heat* off, as for a room boost. It isn't, while the heating is Off.
 - It only runs while the room is on **Schedule**. It needs the room's schedule: opening the room's Schedule tab reads it, and turning pre-heat on reads it if it hasn't been read yet (press a valve's dial to wake it).

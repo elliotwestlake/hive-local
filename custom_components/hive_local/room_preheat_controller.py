@@ -6,7 +6,8 @@ receiver's pre-heat (`preheat_controller`), with these differences:
 - the schedule is the room's (kept on its valves, #5), cached here whenever the panel reads
   or writes it, and read from the valves when pre-heat is turned on without a whole week;
 - the warm-up rate is learned from the room's climate entity (`room_<id>`): its valves
-  heating and the room's temperature;
+  heating while its receiver's boiler was firing (`room_preheat.with_boiler`), and the
+  room's temperature;
 - it sets the valves to the coming temperature rather than boosting. The valves hold that
   until their next scheduled change, which is the one we pre-heat for, so there's nothing
   to undo when it's done, and if Home Assistant stops the room carries on with its schedule;
@@ -45,10 +46,10 @@ from .const import (
     PREHEAT_LEARN_INTERVAL,
     SIGNAL_STATUS,
 )
-from .history import async_samples
+from .history import async_samples, channel_entity_id
 from .preheat import MIN_WARMUPS, Plan, Rate, Schedule, plan, still_wanted
 from .preheat import learn_rate as _learn_rate
-from .room_preheat import judge, scheduled_now
+from .room_preheat import judge, scheduled_now, with_boiler
 from .rooms import summarise
 from .schedule import DAYS
 
@@ -284,6 +285,8 @@ class RoomPreheat:
         end = dt_util.utcnow()
         registry = er.async_get(self.hass)
         changed = False
+        start = end - timedelta(days=PREHEAT_LEARN_DAYS)
+        boilers: dict[str, list | None] = {}  # each receiver's heating history, read once
         for room in list(self.rooms.rooms):
             room_id = room["id"]
             st = self._room_state(room_id)
@@ -293,15 +296,22 @@ class RoomPreheat:
                 st.last_learn["error"] = "room entity not found"
                 continue
             try:
-                samples = await async_samples(
-                    self.hass, CHANNEL_HEAT, entity_id, end - timedelta(days=PREHEAT_LEARN_DAYS), end
-                )
+                samples = await async_samples(self.hass, CHANNEL_HEAT, entity_id, start, end)
             except Exception as err:  # noqa: BLE001 - try again later
                 st.last_learn["error"] = repr(err)
                 _LOGGER.warning("Room pre-heat couldn't read %s's history", room.get("name"), exc_info=True)
                 continue
+            receiver = self._receiver(room)
+            if receiver is not None and receiver not in boilers:
+                boilers[receiver] = await self._async_boiler(receiver, start, end)
+            boiler = boilers.get(receiver) if receiver else None
+            if boiler:
+                # Only while the boiler was firing: a valve open with the boiler off barely warms the room.
+                samples = with_boiler(samples, boiler)
             rate = _learn_rate(samples)
-            st.last_learn.update(samples=len(samples), rate=rate.per_hour, warmups=rate.warmups)
+            st.last_learn.update(
+                samples=len(samples), boiler=bool(boiler), rate=rate.per_hour, warmups=rate.warmups
+            )
             if rate.per_hour is None and st.rate.per_hour is not None:
                 rate = st.rate  # too few warm-ups in the window now: keep the last rate
             if rate != st.rate or not st.rate_known:
@@ -311,6 +321,24 @@ class RoomPreheat:
             self._save()
             self._changed()
             self._evaluate()
+
+    def _receiver(self, room: dict[str, Any]) -> str | None:
+        """The receiver that heats the room (the first one for a room without one)."""
+        if room.get("receiver"):
+            return room["receiver"]
+        entries = self.hass.config_entries.async_loaded_entries(DOMAIN)
+        return entries[0].entry_id if entries else None
+
+    async def _async_boiler(self, entry_id: str, start: datetime, end: datetime) -> list | None:
+        """When the receiver's boiler was firing (its heating entity's history), or None."""
+        entity_id = channel_entity_id(self.hass, entry_id, CHANNEL_HEAT)
+        if entity_id is None:
+            return None
+        try:
+            return await async_samples(self.hass, CHANNEL_HEAT, entity_id, start, end)
+        except Exception:  # noqa: BLE001 - learn from the room alone
+            _LOGGER.warning("Room pre-heat couldn't read the heating's history", exc_info=True)
+            return None
 
     # -- what the rest asks -----------------------------------------------------------------
 

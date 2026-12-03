@@ -11,11 +11,14 @@ schedule. Ending early puts the valves back to what the schedule holds now.
 
 from __future__ import annotations
 
+from bisect import bisect_right
+from dataclasses import replace
 from typing import Any
 
 from .demand import scheduled_now as _scheduled
 from .preheat import Schedule
 from .rooms import _number
+from .stats import Sample
 
 # A Hive valve's lowest setpoint: "off" slots written before frost protection was used.
 VALVE_OFF = 5.0
@@ -53,3 +56,28 @@ def judge(setpoint: float, targets: dict[str, Any], taken: set[str]) -> tuple[se
         elif entity_id in taken:
             changed = True
     return now_taken, changed
+
+
+def with_boiler(room: list[Sample], boiler: list[Sample]) -> list[Sample]:
+    """The room's history, heating only while the boiler was firing too.
+
+    A valve can be open while the boiler is off (the heating's schedule is off, or it was
+    warm enough at the receiver's thermostat). The room then barely warms, and counting
+    those stretches as warm-ups made the learned rate too slow, so pre-heat started too
+    early. The receiver's heating entity says when the boiler was firing.
+
+    One sample at every time either changed, with the room's readings and both heating.
+    """
+    room = sorted(room, key=lambda s: s.t)
+    boiler = sorted(boiler, key=lambda s: s.t)
+    if not room:
+        return []
+    boiler_t = [s.t for s in boiler]
+    room_t = [s.t for s in room]
+    out = []
+    for t in sorted({*room_t, *(b for b in boiler_t if b >= room_t[0])}):
+        r = room[bisect_right(room_t, t) - 1]
+        i = bisect_right(boiler_t, t) - 1
+        firing = i >= 0 and boiler[i].heating
+        out.append(replace(r, t=t, heating=r.heating and firing))
+    return out
