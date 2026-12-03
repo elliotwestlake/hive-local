@@ -15,7 +15,7 @@ It adds a **Hive** panel to Home Assistant's sidebar, plus entities and actions 
 - **[Schedules](/docs/schedules/)** read from and written to the receiver, so they keep running without Home Assistant.
 - **[Rooms](/docs/rooms/)** of Hive radiator valves, with one target per room and battery warnings.
 - **[Stats](/docs/stats/)**: how long the boiler ran, the temperature outside and an estimated cost.
-- **[Pre-heat](/docs/pre-heat/)** starts early, so the house is warm by the time the schedule says.
+- **[Pre-heat](/docs/pre-heat/)** starts early, so the house (or a room) is warm by the time the schedule says.
 - **[Away until…](/docs/holiday/)**: holiday mode that fails safe if Home Assistant goes down.
 - **[Entities and actions](/docs/entities-and-actions/)** for automations, designed to match the Hive Local Thermostat integration.
 

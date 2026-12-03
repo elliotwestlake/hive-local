@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { DeviceTab } from "./DevicePage";
 import { Icon } from "./Icon";
 import { RoomCard } from "./Overview";
+import { RoomPreheatCard } from "./Preheat";
 import { RoomControl, roomModeText } from "./Rooms";
 import { RoomScheduleDialog } from "./RoomSchedule";
 import { Stats } from "./Stats";
@@ -99,6 +100,7 @@ export function RoomPage({
             page
           />
           <RoomControl getHass={getHass} room={room} />
+          <RoomPreheatCard getHass={getHass} room={room} />
         </>
       )}
       {scheduleOpened && (

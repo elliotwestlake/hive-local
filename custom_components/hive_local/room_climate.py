@@ -37,6 +37,7 @@ from .const import CHANNEL_HEAT, DOMAIN
 from .data import HiveConfigEntry
 from .room_boost import VALVE_MAX, VALVE_MIN, RoomBoostError
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
+from .room_preheat_controller import DATA_ROOM_PREHEAT
 from .room_manager import (
     DATA_ROOMS,
     ROOM_MANUAL,
@@ -172,6 +173,9 @@ class RoomClimate(ClimateEntity):
             "target_range": summary.get("target_range"),
             "boost_until": boost["until"] if boost else None,
             "boost_remaining": boost["remaining"] if boost else None,
+            # "07:00" while its valves are warming the room up early for that scheduled change.
+            "preheat": (self.hass.data[DATA_ROOM_PREHEAT].as_dict(self._room_id)["active_for"]
+                        if DATA_ROOM_PREHEAT in self.hass.data else None),
         }
 
     # -- controls ------------------------------------------------------------------------------

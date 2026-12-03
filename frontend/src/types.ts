@@ -88,6 +88,7 @@ export interface PreheatInfo {
   rate_known?: boolean; // false until the first learn after a fresh install
   schedule_known: boolean;
   active_for: string | null; // "07:00" while pre-heating
+  setpoint?: number | null; // rooms: the temperature it's pre-heating to
   next: { at: string; setpoint: number; start: string; skipped?: boolean } | null;
 }
 
@@ -180,6 +181,8 @@ export interface Room {
   away?: boolean;
   /** What Off holds the valves at: the room's receiver's frost protection. */
   frost?: number;
+  /** Warming the room up early for its valves' schedule (opt-in). */
+  preheat?: PreheatInfo | null;
 }
 
 export interface Candidate {

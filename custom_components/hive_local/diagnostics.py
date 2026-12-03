@@ -17,6 +17,7 @@ from .const import CONF_DEVICE_ID, DOMAIN
 from .data import HiveConfigEntry
 from .room_boost_controller import DATA_ROOM_BOOSTS
 from .room_manager import DATA_ROOMS
+from .room_preheat_controller import DATA_ROOM_PREHEAT
 from .settings import DATA_SETTINGS
 from .tidy import DATA_TIDY
 from .valve_sensor_controller import DATA_VALVE_SENSORS
@@ -60,6 +61,7 @@ async def async_get_config_entry_diagnostics(
         # House-wide: what each room valve was given from its room's sensor (issue #3).
         "valve_sensors": vs.diagnostics() if (vs := hass.data.get(DATA_VALVE_SENSORS)) else None,
         "room_boosts": rbs.diagnostics() if (rbs := hass.data.get(DATA_ROOM_BOOSTS)) else None,
+        "room_preheat": rph.diagnostics() if (rph := hass.data.get(DATA_ROOM_PREHEAT)) else None,
         "house_settings": _settings(hass),
         "tidy": dict(tidy.changed) if (tidy := hass.data.get(DATA_TIDY)) else None,
     }
