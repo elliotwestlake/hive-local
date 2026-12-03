@@ -116,6 +116,13 @@ const ROOMS = [
     mode: params.get("roommode") || "manual",
     // ?roomboost=1: the Lounge is boosted to 22° with 42 min left.
     boost: params.get("roomboost") === "1" ? { until: new Date(Date.now() + 42 * 60000).toISOString(), temperature: 22, remaining: 42 } : null,
+
+    // ?roompreheat=1: the Lounge is pre-heating to 21° for 07:00; =next: on, the next one planned.
+    preheat: {
+      enabled: ["1", "next"].includes(params.get("roompreheat")), max_lead: 120, rate: 1.4, warmups: 6, warmups_needed: 3, rate_known: true,
+      schedule_known: true, active_for: params.get("roompreheat") === "1" ? "07:00" : null, setpoint: params.get("roompreheat") === "1" ? 21 : null,
+      next: params.get("roompreheat") ? { at: "07:00", setpoint: 21, start: "05:50", skipped: false } : null,
+    },
   },
   {
     id: "b2", name: "Bedroom", valves: ["climate.bedroom"], sensor: null, sensor_name: null,

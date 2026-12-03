@@ -30,6 +30,7 @@ hive_local/rooms/mode {room_id, mode: schedule|manual|off} -> {"failed": [...]} 
 hive_local/rooms/stats {room_id, days?, offset?}      -> like hive_local/stats, from the room's climate entity
 hive_local/rooms/boost {room_id, minutes, temperature} -> {"failed": [...]} (the valves for a while, and the boiler)
 hive_local/rooms/cancel_boost {room_id}            -> {"ok": true} (the valves' own targets back)
+hive_local/rooms/preheat {room_id, enabled?, max_lead?, stop?} -> the room's pre-heat (warm it up early for its valves' schedule)
 Schedules on the room's valves (#5; valve_schedule.py):
 hive_local/rooms/schedule/get {room_id}            -> {"schedule", "complete", "differs": [days the valves disagree on], "valves": [per valve: days, error, clock, schedule_mode], "limits"}
 hive_local/rooms/schedule/set {room_id, schedule}  -> {"schedule", "commands", "valves": [per valve: commands, clock, error], "failed"}  (every valve, one command per day)
@@ -80,6 +81,7 @@ from .settings import DATA_SETTINGS, HouseSettings, SettingsError
 from .schedule import ScheduleError, split_rewrite, validate
 from .history import async_outdoor, async_samples, channel_entity_id
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
+from .room_preheat_controller import DATA_ROOM_PREHEAT, RoomPreheat
 from .stats import summarise
 from .tidy import DATA_TIDY
 from .z2m import BOOST_MAX_MINUTES, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
@@ -122,6 +124,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_rooms_stats,
         ws_rooms_mode,
         ws_rooms_cancel_boost,
+        ws_rooms_preheat,
         ws_rooms_schedule_get,
         ws_rooms_schedule_set,
     ):
@@ -639,6 +642,7 @@ async def ws_rooms_save(hass, connection, msg: dict[str, Any], rooms: RoomManage
 @_rooms_handler
 async def ws_rooms_delete(hass, connection, msg: dict[str, Any], rooms: RoomManager) -> None:
     await hass.data[DATA_ROOM_BOOSTS].async_cancel(msg["room_id"], "room deleted")
+    hass.data[DATA_ROOM_PREHEAT].room_deleted(msg["room_id"])
     await rooms.async_delete_room(msg["room_id"])
     connection.send_result(msg["id"], {"ok": True})
 
@@ -704,6 +708,7 @@ async def ws_rooms_cancel_boost(hass, connection, msg: dict[str, Any], rooms: Ro
 async def ws_rooms_schedule_get(hass, connection, msg: dict[str, Any], rooms: RoomManager) -> None:
     with _reading(hass, ("room", msg["room_id"])):
         result = await valve_schedule.async_read_room(hass, rooms, msg["room_id"])
+    hass.data[DATA_ROOM_PREHEAT].schedule_seen(msg["room_id"], result["schedule"])
     connection.send_result(msg["id"], result)
 
 
@@ -716,9 +721,30 @@ async def ws_rooms_schedule_set(hass, connection, msg: dict[str, Any], rooms: Ro
     if _being_read(hass, ("room", msg["room_id"])):
         connection.send_error(msg["id"], "busy", STILL_READING)
         return
-    connection.send_result(
-        msg["id"], await valve_schedule.async_write_room(hass, rooms, msg["room_id"], msg["schedule"])
-    )
+    result = await valve_schedule.async_write_room(hass, rooms, msg["room_id"], msg["schedule"])
+    hass.data[DATA_ROOM_PREHEAT].schedule_seen(msg["room_id"], result["schedule"])
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "hive_local/rooms/preheat",
+        vol.Optional("enabled"): bool,
+        vol.Optional("max_lead"): vol.All(vol.Coerce(int), vol.Range(PREHEAT_MAX_LEAD_MIN, PREHEAT_MAX_LEAD_MAX)),
+        vol.Optional("stop"): bool,
+    }
+    | ROOM
+)
+@websocket_api.async_response
+@_rooms_handler
+async def ws_rooms_preheat(hass, connection, msg: dict[str, Any], rooms: RoomManager) -> None:
+    """Pre-heat a room (opt-in): its settings, or stop the one running now (skipping that change)."""
+    preheat: RoomPreheat = hass.data[DATA_ROOM_PREHEAT]
+    if msg.get("stop"):
+        await preheat.async_stop(msg["room_id"])
+    if "enabled" in msg or "max_lead" in msg:
+        await preheat.async_set(msg["room_id"], enabled=msg.get("enabled"), max_lead=msg.get("max_lead"))
+    connection.send_result(msg["id"], preheat.as_dict(msg["room_id"]))
 
 
 # Chart bucket length for each period: 15 min over a day, 1 h over a week, 6 h over a month.

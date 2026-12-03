@@ -354,6 +354,7 @@ const ROOM_MODES: { id: RoomMode; label: string }[] = [
 export function roomModeText(room: Room): string {
   if (room.boost) return `Boost · ${formatMinutes(room.boost.remaining)} left`;
   if (room.away) return "Away";
+  if (room.preheat?.active_for) return `Pre-heating for ${room.preheat.active_for}`;
   return room.mode === "schedule" ? "On the valves' schedule" : room.mode === "off" ? "Off" : "Manual";
 }
 

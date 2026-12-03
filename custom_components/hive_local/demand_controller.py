@@ -146,11 +146,15 @@ class Demand:
             self._save()
 
     def _boosted(self) -> list[str]:
-        """The boosted rooms this receiver heats: they call for heat even with this turned off."""
+        """The boosted or pre-heating rooms this receiver heats: they call for heat even with
+        this turned off."""
         from .room_boost_controller import DATA_ROOM_BOOSTS  # noqa: PLC0415 - avoid an import cycle
+        from .room_preheat_controller import DATA_ROOM_PREHEAT  # noqa: PLC0415
 
         boosts = self.hass.data.get(DATA_ROOM_BOOSTS)
-        return boosts.active_rooms(self.entry_id) if boosts else []
+        preheat = self.hass.data.get(DATA_ROOM_PREHEAT)
+        rooms = boosts.active_rooms(self.entry_id) if boosts else []
+        return rooms + [r for r in (preheat.active_rooms(self.entry_id) if preheat else []) if r not in rooms]
 
     @callback
     def _want_schedule(self) -> None:

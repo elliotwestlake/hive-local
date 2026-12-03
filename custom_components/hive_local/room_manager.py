@@ -186,6 +186,7 @@ class RoomManager:
         """Everything the Rooms tab shows: the receivers and every room's live state."""
         names = {r["entry_id"]: r["name"] for r in self.receivers()}
         boosts = self.hass.data.get(f"{DOMAIN}_room_boosts")  # room_boost_controller.DATA_ROOM_BOOSTS
+        preheat = self.hass.data.get(f"{DOMAIN}_room_preheat")  # room_preheat_controller.DATA_ROOM_PREHEAT
         out = []
         for room in self.rooms:
             valves = [self._valve(v) for v in room["valves"]]
@@ -201,6 +202,7 @@ class RoomManager:
                         [v["external_sensor"] for v in valves if "external_sensor" in v]
                     ),
                     "boost": boosts.as_dict(room["id"]) if boosts else None,
+                    "preheat": preheat.as_dict(room["id"]) if preheat else None,
                     "frost": self.frost(room["id"]),
                     "away": "away_restore" in room,
                 }
@@ -285,6 +287,11 @@ class RoomManager:
         if mode == before:
             return []
         failed: set[str] = set()
+        preheat = self.hass.data.get(f"{DOMAIN}_room_preheat")  # room_preheat_controller.DATA_ROOM_PREHEAT
+        if preheat is not None and (target := preheat.hand_over(room_id, skip=False)) is not None:
+            # Leaving the schedule mid pre-heat: the valves back to what the schedule holds now
+            # first, so Manual holds (and Off later puts back) that, not the pre-heat's temperature.
+            failed |= set(await self._async_set_valves(room["valves"], target))
         if before == ROOM_SCHEDULE:
             failed |= set((await valve_schedule.async_set_room_schedule_mode(self.hass, self, room_id, False))["failed"])
         if mode == ROOM_OFF:

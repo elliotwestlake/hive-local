@@ -37,6 +37,7 @@ from .preheat_controller import Preheat
 from .settings import DATA_SETTINGS, HouseSettings
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
 from .room_manager import DATA_ROOMS, RoomManager
+from .room_preheat_controller import DATA_ROOM_PREHEAT, RoomPreheat
 from .tidy import DATA_TIDY, Tidy
 from .valve_sensor_controller import DATA_VALVE_SENSORS, ValveSensors
 from .transports import Transport, Z2MTransport
@@ -72,6 +73,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await room_boosts.async_load()
     room_boosts.start()
     hass.data[DATA_ROOM_BOOSTS] = room_boosts
+    room_preheat = RoomPreheat(hass, rooms)
+    await room_preheat.async_load()
+    room_preheat.start()
+    hass.data[DATA_ROOM_PREHEAT] = room_preheat
     tidy = Tidy(hass)
     await tidy.async_load()
     hass.data[DATA_TIDY] = tidy

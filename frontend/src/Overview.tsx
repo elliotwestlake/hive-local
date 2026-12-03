@@ -244,7 +244,11 @@ export function RoomCard({
   };
   const boost = room.boost ?? null;
   const target = boost ? `${boost.temperature}°` : room.target != null ? `${room.target}°` : room.target_range ? `${room.target_range[0]}–${room.target_range[1]}°` : null;
-  const valves = boost ? `Boost · ${formatMinutes(boost.remaining)} left` : `${room.valves.length} valve${room.valves.length === 1 ? "" : "s"}`;
+  const valves = boost
+    ? `Boost · ${formatMinutes(boost.remaining)} left`
+    : room.preheat?.active_for
+      ? `Pre-heating for ${room.preheat.active_for}`
+      : `${room.valves.length} valve${room.valves.length === 1 ? "" : "s"}`;
   const clampTemp = (t: number) => Math.min(limits?.heat_max ?? 32, Math.max(5, Math.round(t * 2) / 2));
   const minutes = Math.min(360, Math.max(15, defaultMinutes));
   const durations = [...new Set([...ROOM_BOOST_MINUTES, minutes])].sort((a, b) => a - b);
