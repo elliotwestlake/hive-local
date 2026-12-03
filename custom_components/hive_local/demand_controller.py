@@ -74,6 +74,8 @@ class Demand:
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.demand.{self.entry_id}")
         self._settle_until = 0.0
         self._busy = False
+        # Asked to look again while busy sending: look once it's sent.
+        self._again = False
         # The receiver has reported the current request's boost.
         self._seen = False
         self._last_mode: str | None = None
@@ -302,7 +304,10 @@ class Demand:
 
     @callback
     def _evaluate(self) -> None:
-        if not self.available or self._busy:
+        if not self.available:
+            return
+        if self._busy:
+            self._again = True  # e.g. a room's pre-heat or boost ended while we were sending
             return
         status = self.transport.status(CHANNEL_HEAT)
         needs = self._read_needs()
@@ -421,7 +426,7 @@ class Demand:
                 self.run = previous
                 self._save()
         finally:
-            self._busy = False
+            self._done_sending()
         self._notify()
 
     async def _async_end(self, why: str) -> None:
@@ -446,7 +451,14 @@ class Demand:
         except Exception:  # noqa: BLE001 - the lease runs out by itself
             _LOGGER.warning("Rooms couldn't cancel their boost; it ends by itself", exc_info=True)
         finally:
-            self._busy = False
+            self._done_sending()
+
+    @callback
+    def _done_sending(self) -> None:
+        self._busy = False
+        if self._again:
+            self._again = False
+            self._evaluate()
 
     # -- reporting -------------------------------------------------------------------
 

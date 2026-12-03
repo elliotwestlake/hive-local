@@ -125,9 +125,10 @@ async def test_room_preheat_warms_the_room_early_and_fires_the_boiler(hass, mqtt
     await tick(hass, freezer, T0 + timedelta(minutes=32))
     assert demand.is_active and demand.rooms_heating() == ["Bedroom"]
 
-    # Someone turns the valve down: the pre-heat ends and that change is left alone.
+    # Someone turns the valve down: the pre-heat ends at once (not at the next minute's check)
+    # and that change is left alone.
     set_valve(hass, 17.0)
-    await tick(hass, freezer, T0 + timedelta(minutes=33))
+    await hass.async_block_till_done()
     info = room_status(hass)["preheat"]
     assert info["active_for"] is None and info["next"]["skipped"]
     assert len(calls) == 1  # we didn't put it back

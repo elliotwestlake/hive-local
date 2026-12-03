@@ -33,8 +33,12 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_call_later, async_track_time_interval
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_state_change_event,
+    async_track_time_interval,
+)
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -134,6 +138,9 @@ class RoomPreheat:
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.room_preheat")
         self._unsubs: list[Callable[[], None]] = []
         self._busy: set[str] = set()
+        # Following the valves of the rooms pre-heating now, to notice one being turned at once.
+        self._watching: frozenset[str] = frozenset()
+        self._unsub_valves: Callable[[], None] | None = None
 
     # -- lifecycle -------------------------------------------------------------
 
@@ -150,6 +157,10 @@ class RoomPreheat:
             # Give the recorder (and the valves) a moment after startup.
             async_call_later(self.hass, 60, self._startup),
         ]
+        from .room_manager import SIGNAL_ROOMS  # noqa: PLC0415 - avoid an import cycle
+
+        self._unsubs.append(async_dispatcher_connect(self.hass, SIGNAL_ROOMS, self._watch))
+        self._watch()
         # House-wide, so nothing unloads it: stop when HA stops.
         self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self.stop)
 
@@ -157,6 +168,31 @@ class RoomPreheat:
     def stop(self, _event: Event | None = None) -> None:
         while self._unsubs:
             self._unsubs.pop()()
+        if self._unsub_valves:
+            self._unsub_valves()
+            self._unsub_valves = None
+
+    @callback
+    def _watch(self, *_args: Any) -> None:
+        """Follow the valves of the rooms pre-heating now (re-done whenever rooms change)."""
+        valves = frozenset(
+            v for room in self.rooms.rooms if self.is_active(room["id"]) for v in room.get("valves") or []
+        )
+        if valves == self._watching:
+            return
+        self._watching = valves
+        if self._unsub_valves:
+            self._unsub_valves()
+            self._unsub_valves = None
+        if valves:
+            self._unsub_valves = async_track_state_change_event(self.hass, list(valves), self._valve_changed)
+
+    @callback
+    def _valve_changed(self, event: Event) -> None:
+        entity_id = event.data["entity_id"]
+        for room in self.rooms.rooms:
+            if entity_id in (room.get("valves") or []) and self.is_active(room["id"]):
+                self._evaluate_room(room["id"])
 
     @callback
     def _startup(self, _now: datetime) -> None:
