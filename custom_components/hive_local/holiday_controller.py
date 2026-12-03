@@ -314,6 +314,13 @@ class Holiday:
         away = self.away.get(channel)
         return dt_util.as_local(dt_util.utc_from_timestamp(away.until)) if away and away.until is not None else None
 
+    def diagnostics(self) -> dict[str, Any]:
+        """What's stored per channel, plus whether our boost is the one running."""
+        return {
+            channel: away.as_store() | {"holding": self.is_holding(channel), "on_top": channel in self._on_top}
+            for channel, away in self.away.items()
+        }
+
     def as_dict(self, channel: str) -> dict[str, Any] | None:
         """For the panel: {until (ISO, local), temperature, restore_mode, holding}, or None."""
         away = self.away.get(channel)
