@@ -21,4 +21,6 @@ labels: bug
 
 Please attach a diagnostics download: Settings → Devices & services → Hive Local → ⋮ on the receiver → **Download diagnostics**. Device IDs and addresses are removed.
 
+For a problem with one room, download them from that room's device instead (Settings → Devices & services → Hive Local → the room → ⋮ → **Download diagnostics**): you get the same, plus that room.
+
 For a problem reading or writing the schedule, also turn on debug logging for Hive Local, try again, and attach the log.

@@ -44,7 +44,7 @@ Zigbee2MQTT and ZHA make their own climate entities for the receiver. Once Hive 
 
 ## Reporting a bug
 
-[Open an issue](https://github.com/elliotwestlake/hive-local/issues/new/choose) and attach diagnostics: **Settings → Devices & services → Hive Local → ⋮ → Download diagnostics**. They include the receiver's state, the last schedule read with the receiver's raw replies, and Hive Local's entities, with addresses removed.
+[Open an issue](https://github.com/elliotwestlake/hive-local/issues/new/choose) and attach diagnostics: **Settings → Devices & services → Hive Local → ⋮ → Download diagnostics**. They include the receiver's state, the last schedule read with the receiver's raw replies, and Hive Local's entities, with addresses removed. For a problem with one room, download them from that room's device instead: you get the same, plus that room.
 
 For more detail, turn on debug logging:
 
