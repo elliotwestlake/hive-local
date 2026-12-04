@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/elliotwestlake/hive-local/compare/v0.11.2...v0.12.0) (2026-12-03)
+
+
+### New
+
+* **diagnostics:** per-device downloads and the rest of the state in diagnostics ([#12](https://github.com/elliotwestlake/hive-local/issues/12)) ([#54](https://github.com/elliotwestlake/hive-local/issues/54)) ([6989343](https://github.com/elliotwestlake/hive-local/commit/69893436392914814b34dfbdda6aff75fa479a3e))
+* **rooms:** pre-heat rooms on their valves' schedule ([#55](https://github.com/elliotwestlake/hive-local/issues/55)) ([8668d28](https://github.com/elliotwestlake/hive-local/commit/8668d2875f4670fadbe5c1dfd153367a4b2c6bd1))
+
 ## [0.11.2](https://github.com/elliotwestlake/hive-local/compare/v0.11.1...v0.11.2) (2026-11-30)
 
 
