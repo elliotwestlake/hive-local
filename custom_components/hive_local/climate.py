@@ -132,7 +132,7 @@ class HiveClimate(HiveStatusEntity, ClimateEntity):
             if hvac_mode is None and self._data.holiday.is_holding(self._channel):
                 await self._run(self._data.holiday.async_set_temperature(temperature))
             elif hvac_mode is None and self.preset_mode == PRESET_BOOST:
-                await self._run(self._data.async_boost(self._channel, self._boost_minutes_left(), temperature))
+                await self._run(self._data.async_boost(self._channel, self._boost_minutes_left(), temperature, rooms=False))
             elif (hvac_mode or self.hvac_mode) == HVACMode.AUTO:
                 if hvac_mode is not None and self.hvac_mode != HVACMode.AUTO:
                     await self.async_set_hvac_mode(HVACMode.AUTO)
@@ -152,7 +152,7 @@ class HiveClimate(HiveStatusEntity, ClimateEntity):
             if self.preset_mode != PRESET_AWAY:
                 raise ServiceValidationError("Use the hive_local.set_holiday action: it needs an end time")
         elif self.preset_mode == PRESET_BOOST:
-            await self._run(self._data.transport.async_cancel_boost(self._channel))
+            await self._run(self._data.async_cancel_boost(self._channel))
         elif self.preset_mode == PRESET_AWAY:
             await self._run(self._data.holiday.async_cancel())
 

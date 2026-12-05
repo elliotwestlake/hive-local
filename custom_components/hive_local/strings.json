@@ -150,7 +150,7 @@
   "services": {
     "boost_heating": {
       "name": "Boost heating",
-      "description": "Heat to a temperature for a number of minutes, then go back to the previous mode.",
+      "description": "Heat to a temperature for a number of minutes, then go back to the previous mode. Every room this receiver heats is boosted too (not rooms that are off or away).",
       "fields": {
         "device_id": {
           "name": "Receiver",
@@ -182,7 +182,7 @@
     },
     "cancel_boost_heating": {
       "name": "Cancel heating boost",
-      "description": "End a heating boost and go back to the previous mode.",
+      "description": "End a heating boost and go back to the previous mode. Boosts on the rooms this receiver heats end too.",
       "fields": {
         "device_id": {
           "name": "Receiver",

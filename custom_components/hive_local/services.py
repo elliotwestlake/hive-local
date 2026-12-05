@@ -81,7 +81,7 @@ def async_register(hass: HomeAssistant) -> None:
     def cancel(channel: str):
         async def handler(call: ServiceCall) -> None:
             try:
-                await _entry(hass, call).runtime_data.transport.async_cancel_boost(channel)
+                await _entry(hass, call).runtime_data.async_cancel_boost(channel)
             except ScheduleError as err:
                 raise ServiceValidationError(str(err)) from err
 

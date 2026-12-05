@@ -61,7 +61,7 @@ export function Overview({
       {devices.length > 0 && (
         <>
           <h3 className="home-section">Quick actions</h3>
-          <QuickActions getHass={getHass} devices={devices} status={status} limits={limits} />
+          <QuickActions getHass={getHass} devices={devices} status={status} limits={limits} rooms={rooms} />
 
           <h3 className="home-section">Your devices</h3>
           {filters.length > 2 && (
@@ -105,7 +105,7 @@ export function Overview({
 }
 
 /** One-tap actions: boost with the defaults, away until…, or put everything back on its schedule. */
-function QuickActions({ getHass, devices, status, limits }: { getHass: () => Hass; devices: Device[]; status: StatusMap; limits: Limits | null }) {
+function QuickActions({ getHass, devices, status, limits, rooms }: { getHass: () => Hass; devices: Device[]; status: StatusMap; limits: Limits | null; rooms: Room[] }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [holidaySheet, setHolidaySheet] = useState(false);
@@ -146,7 +146,9 @@ function QuickActions({ getHass, devices, status, limits }: { getHass: () => Has
       const info = status[d.entry_id]?.[c];
       if (info?.status?.mode === "boost" && !info?.holiday?.holding) continue;
       const mins = formatMinutes(info?.boost_minutes ?? 30);
-      const what = c === "water" ? "hot water" : "heating";
+      // A heating boost also boosts every room the receiver heats (done by the integration).
+      const hasRooms = c === "heat" && rooms.some((r) => r.receiver == null || r.receiver === d.entry_id);
+      const what = c === "water" ? "hot water" : hasRooms ? "heating and rooms" : "heating";
       actions.push({
         id: `boost-${d.entry_id}-${c}`,
         label: `Boost ${what} · ${mins}${several ? ` (${d.name})` : ""}`,

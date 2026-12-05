@@ -33,6 +33,8 @@ Entity ids start with your receiver's device name, for example `climate.receiver
 | Number: **Hot water boost duration** | The default boost length. |
 | Buttons: **Boost hot water**, **Cancel hot water boost** | |
 
+A heating boost, however it's started (the button, the climate preset, the mode select, the action or the panel), also boosts every room that receiver heats, to the same temperature for the same time. Rooms that are off or away are left alone. A room boost lasts 15 min to 6 h at 5–32 °C, so a shorter or longer boost is brought into that range for the rooms. Cancelling the heating boost (the button, clearing the preset, the action or Stop boost in the panel) ends the boosts on those rooms too, and their valves go back to their own targets.
+
 Boost settings, frost protection and pre-heat are kept in Home Assistant and restored after a restart. They're never sent to the receiver.
 
 ## Actions
@@ -41,9 +43,9 @@ Boost settings, frost protection and pre-heat are kept in Home Assistant and res
 
 | Action | Fields |
 | --- | --- |
-| `hive_local.boost_heating` | `device_id`, `minutes` (1–360), `temperature` (5–32 °C). Defaults to the boost settings. |
+| `hive_local.boost_heating` | `device_id`, `minutes` (1–360), `temperature` (5–32 °C). Defaults to the boost settings. Boosts the receiver's rooms too. |
 | `hive_local.boost_water` | `device_id`, `minutes` (1–360). |
-| `hive_local.cancel_boost_heating` | `device_id`. Goes back to the previous mode. |
+| `hive_local.cancel_boost_heating` | `device_id`. Goes back to the previous mode, and ends the receiver's room boosts. |
 | `hive_local.cancel_boost_water` | `device_id`. |
 | `hive_local.set_holiday` | `device_id`, `until` (local time unless it has a time zone), `temperature`. |
 | `hive_local.cancel_holiday` | `device_id`. |

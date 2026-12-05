@@ -13,6 +13,7 @@ from .const import CHANNEL_HEAT, DEFAULT_BOOST_MINUTES, DEFAULT_BOOST_TEMP, DEFA
 from .schedule import ScheduleError
 from .demand_controller import Demand
 from .holiday_controller import Holiday
+from .room_boost_controller import DATA_ROOM_BOOSTS
 from .preheat_controller import Preheat
 from .transports import Transport
 from .z2m import MODE_BOOST, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
@@ -52,14 +53,34 @@ class HiveData:
         async_dispatcher_send(self.transport.hass, SIGNAL_STATUS)
 
     async def async_boost(
-        self, channel: str, minutes: int | None = None, temperature: float | None = None
+        self,
+        channel: str,
+        minutes: int | None = None,
+        temperature: float | None = None,
+        *,
+        rooms: bool = True,
     ) -> None:
+        """Boost a channel. Heating also boosts every room this receiver heats, at the same
+        length and temperature (`rooms=False` for a change to a running boost's temperature)."""
         defaults = self.boost_defaults(channel)
-        await self.transport.async_boost(
-            channel,
-            minutes if minutes is not None else defaults.minutes,
-            temperature if temperature is not None else defaults.temperature,
-        )
+        minutes = minutes if minutes is not None else defaults.minutes
+        temperature = temperature if temperature is not None else defaults.temperature
+        if channel == CHANNEL_HEAT:
+            self.demand.receiver_boosted()  # the room boosts below mustn't start a boost over it
+        await self.transport.async_boost(channel, minutes, temperature)
+        if channel == CHANNEL_HEAT and rooms:
+            room_boosts = self.transport.hass.data.get(DATA_ROOM_BOOSTS)
+            if room_boosts is not None:
+                await room_boosts.async_boost_receiver(self.transport.entry_id, minutes, temperature)
+
+    async def async_cancel_boost(self, channel: str) -> None:
+        """End a boost, back to what was running before. Heating also ends the boosts of the
+        rooms this receiver heats (however they were started)."""
+        await self.transport.async_cancel_boost(channel)
+        if channel == CHANNEL_HEAT:
+            room_boosts = self.transport.hass.data.get(DATA_ROOM_BOOSTS)
+            if room_boosts is not None:
+                await room_boosts.async_cancel_receiver(self.transport.entry_id)
 
     async def async_set_holiday(self, until: datetime | None, temperature: float | None = None) -> None:
         """Away until `until` (None: until you're back): heating holds `temperature` (default:
@@ -95,7 +116,7 @@ class HiveData:
         if mode == MODE_OFF:
             raise ScheduleError("Heating is off")
         if mode == MODE_BOOST:
-            await self.async_boost(channel, status.get("boost_remaining") or None, temperature)
+            await self.async_boost(channel, status.get("boost_remaining") or None, temperature, rooms=False)
         elif mode == MODE_MANUAL:
             await self.transport.async_set_mode(channel, MODE_MANUAL, temperature)
         else:

@@ -320,7 +320,7 @@ async def ws_target(hass: HomeAssistant, connection, msg: dict[str, Any], entry:
 @websocket_api.async_response
 @_with_entry
 async def ws_cancel_boost(hass: HomeAssistant, connection, msg: dict[str, Any], entry: HiveConfigEntry) -> None:
-    await entry.runtime_data.transport.async_cancel_boost(msg["channel"])
+    await entry.runtime_data.async_cancel_boost(msg["channel"])
     connection.send_result(msg["id"], {"ok": True})
 
 

@@ -118,6 +118,30 @@ class RoomBoosts:
         self._changed()
         return failed
 
+    async def async_boost_receiver(self, entry_id: str, minutes: int, temperature: float) -> list[str]:
+        """A heating boost on a receiver: boost every room it heats too, at the same length and
+        temperature (fitted to what a room boost takes). Rooms away, off or without valves are
+        left alone. Returns the rooms that couldn't be boosted (names); never raises."""
+        minutes, temperature = rb.fit(minutes, temperature)
+        failed = []
+        for room_id in rb.rooms_for_receiver(self.rooms.rooms, entry_id):
+            room = next((r for r in self.rooms.rooms if r["id"] == room_id), {})
+            name = room.get("name") or room_id
+            try:
+                if await self.async_boost(room_id, minutes, temperature):
+                    failed.append(name)
+            except Exception as err:  # noqa: BLE001 - one room mustn't stop the rest
+                _LOGGER.warning("Couldn't boost %s with the heating: %s", name, err)
+                failed.append(name)
+        return failed
+
+    async def async_cancel_receiver(self, entry_id: str) -> None:
+        """The receiver's heating boost was cancelled: end the boosts of the rooms it heats
+        (rooms with no receiver count for any, as for demand)."""
+        for room in list(self.rooms.rooms):
+            if room["id"] in self.boosts and room.get("receiver") in (entry_id, None):
+                await self.async_cancel(room["id"], "the heating boost was cancelled")
+
     async def async_set_temperature(self, room_id: str, temperature: float) -> list[str]:
         """The room's target changed while boosting: boost to that instead, keeping the time left."""
         boost = self.boosts[room_id]
