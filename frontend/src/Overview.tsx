@@ -3,7 +3,6 @@ import { useBack } from "./back";
 import { awayText, formatMinutes, formatUntil, roomsLabel, useSender } from "./api";
 import { HolidaySheet } from "./Holiday";
 import { Icon } from "./Icon";
-import { PreheatLine } from "./Preheat";
 import { errorText, type Room } from "./types";
 import {
   CHANNEL_LABEL,
@@ -308,27 +307,28 @@ export function RoomCard({
   const clampTemp = (t: number) => Math.min(limits?.heat_max ?? 32, Math.max(5, Math.round(t * 2) / 2));
   const minutes = Math.min(360, Math.max(15, defaultMinutes));
   const durations = [...new Set([...ROOM_BOOST_MINUTES, minutes])].sort((a, b) => a - b);
+  const preheatFor = !boost ? room.preheat?.active_for ?? null : null;
   const boostButton = (
-    <button className={`device-action ${boost ? "boosting" : ""}`} disabled={busy} onClick={(e) => { e.stopPropagation(); setSheet(true); }}>
-      <Icon name="rocket-launch" /> {boost ? "Boosting" : "Boost"}
+    <button className={`device-action ${boost || preheatFor ? "boosting" : ""}`} disabled={busy} onClick={(e) => { e.stopPropagation(); setSheet(true); }}>
+      <Icon name={preheatFor ? "sun-clock" : "rocket-launch"} /> {preheatFor ? "Pre-heating" : boost ? "Boosting" : "Boost"}
     </button>
   );
   const sheetEl = sheet && (
     <BoostSheet
-      title={boost ? "Boosting" : "Boost"}
+      title={preheatFor ? "Pre-heating" : boost ? "Boosting" : "Boost"}
       subtitle={room.name}
       water={false}
-      boosting={!!boost}
-      preheatFor={null}
+      boosting={!!boost || !!preheatFor}
+      preheatFor={preheatFor}
       remaining={boost?.remaining ?? null}
-      boostTarget={boost?.temperature ?? null}
+      boostTarget={boost?.temperature ?? room.preheat?.setpoint ?? null}
       defaultMinutes={minutes}
       defaultTemp={clampTemp(defaultTemp)}
       durations={durations}
       clampTemp={clampTemp}
       busy={busy}
       onBoost={(m, t) => send({ type: "hive_local/rooms/boost", minutes: m, temperature: t })}
-      onStop={() => send({ type: "hive_local/rooms/cancel_boost" })}
+      onStop={() => send(preheatFor ? { type: "hive_local/rooms/preheat", stop: true } : { type: "hive_local/rooms/cancel_boost" })}
       onClose={() => setSheet(false)}
     />
   );
@@ -586,7 +586,6 @@ export function ChannelCard({
           {modeButtons}
           {boostButton}
         </div>
-        {channel === "heat" && info?.preheat && (s?.mode === "schedule" || info.preheat.active_for) && <PreheatLine getHass={getHass} device={device} info={info.preheat} />}
         {result?.kind === "error" && <div className="status error">{result.text}</div>}
         {sheetEl}
       </section>

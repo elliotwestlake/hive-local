@@ -13,6 +13,7 @@ import {
   type Transition,
 } from "./types";
 import { Icon } from "./Icon";
+import { clock, leadMinutes, PreheatSettings, type PreheatControl } from "./Preheat";
 import { ProfilesSheet, VersionsSheet, type LibraryKey } from "./ScheduleLibrary";
 
 type Status = { kind: "idle" | "busy" | "ok" | "error"; text?: string };
@@ -55,6 +56,7 @@ export function ScheduleEditor({
   preheatFor,
   demandFor,
   source,
+  preheat,
 }: {
   getHass: () => Hass;
   device?: Device;
@@ -66,6 +68,8 @@ export function ScheduleEditor({
   /** "Bedroom" while rooms are calling for heat. */
   demandFor?: string | null;
   source?: ScheduleSource;
+  /** Heating and rooms: pre-heat's settings above the days, and when each rise starts warming. */
+  preheat?: PreheatControl;
 }) {
   const [schedule, setSchedule] = useState<Schedule>({});
   const [loaded, setLoaded] = useState<Schedule>({});
@@ -224,6 +228,19 @@ export function ScheduleEditor({
   const nextDay = DAYS[(DAYS.indexOf(day) + 1) % 7];
   const nextFirst = (schedule[nextDay] ?? [])[0]?.time;
   const isOff = (t: Transition) => (isWater ? t.setpoint < limits.water_on : offSetpoint(t.setpoint, limits));
+  // When pre-heat would start warming for each rise: an estimate from the temperature now and the
+  // learned rate, starting from the slot before (or, after an off period, from now).
+  const prevDay = DAYS[(DAYS.indexOf(day) + 6) % 7];
+  const warmsFrom = (i: number): string | null => {
+    const t = transitions[i];
+    const before = i > 0 ? transitions[i - 1] : (schedule[prevDay] ?? []).at(-1);
+    if (!preheat || isOff(t) || !before) return null;
+    const wasOff = isOff(before);
+    if (!wasOff && t.setpoint <= before.setpoint) return null;
+    const from = wasOff ? preheat.current : Math.min(preheat.current ?? before.setpoint, before.setpoint);
+    const lead = leadMinutes(preheat.info, t.setpoint, from);
+    return lead == null ? null : clock(toMin(t.time) - lead);
+  };
 
   let statusLine = "Stored on the receiver, so it keeps running without Home Assistant.";
   if (source?.statusLine) statusLine = source.statusLine;
@@ -286,6 +303,8 @@ export function ScheduleEditor({
         </div>
       </div>
 
+      {preheat && <PreheatSettings control={preheat} />}
+
       <div className="sched-days" role="tablist" aria-label="Day">
         {DAYS.map((d) => (
           <button
@@ -309,6 +328,7 @@ export function ScheduleEditor({
         {transitions.map((t, i) => {
           const end = transitions[i + 1]?.time ?? (nextFirst ? `${nextFirst} (${label(nextDay)})` : "00:00");
           const off = isOff(t);
+          const warms = warmsFrom(i);
           return (
             <button key={i} className="slot" onClick={() => setEditing(i)} disabled={reading}>
               <span
@@ -317,7 +337,10 @@ export function ScheduleEditor({
               >
                 {off ? <Icon name={isWater ? "power" : "snowflake"} /> : isWater ? "On" : `${t.setpoint}°`}
               </span>
-              <span className="slot-time">{t.time} – {end}</span>
+              <span className="slot-text">
+                <span className="slot-time">{t.time} – {end}</span>
+                {warms && <span className="slot-pre"><Icon name="sun-clock" />Warms from {warms}</span>}
+              </span>
               <Icon name="chevron-right" className="slot-chev" />
             </button>
           );

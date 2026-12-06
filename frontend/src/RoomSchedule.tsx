@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./Icon";
+import type { PreheatControl } from "./Preheat";
 import { ScheduleEditor, type ScheduleSource } from "./ScheduleEditor";
 import { DAYS, type Hass, type Limits, type Room, type Schedule } from "./types";
 
@@ -37,7 +38,7 @@ function clockText(offset: number | null) {
  * receiver's schedule editor, reading from the valves and writing the changed days to
  * every one of them.
  */
-export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: () => Hass; room: Room; onClose?: () => void; page?: boolean }) {
+export function RoomScheduleDialog({ getHass, room, onClose, page, preheat }: { getHass: () => Hass; room: Room; onClose?: () => void; page?: boolean; preheat?: PreheatControl }) {
   const [valves, setValves] = useState<ValveRead[]>([]);
   const [differs, setDiffers] = useState<string[]>([]);
   const [limits, setLimits] = useState<Limits>(VALVE_LIMITS);
@@ -138,7 +139,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
           </ul>
         )}
 
-        <ScheduleEditor getHass={getHass} limits={limits} source={source} />
+        <ScheduleEditor getHass={getHass} limits={limits} source={source} preheat={preheat} />
         <p className="muted small room-schedule-note">
           The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times.
         </p>

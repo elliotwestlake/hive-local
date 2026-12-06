@@ -3,7 +3,6 @@ import { useBack } from "./back";
 import { formatMinutes } from "./api";
 import { Icon } from "./Icon";
 import { HeroStep } from "./Overview";
-import { RoomPreheatLine } from "./Preheat";
 import { errorText, type Candidate, type Hass, type Receiver, type Room, type RoomMode, type ValveInfo, type ValveState } from "./types";
 
 const LOW_BATTERY = 20;
@@ -678,7 +677,6 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
           </div>
           {boost}
         </div>
-        {room.preheat && (mode === "schedule" || room.preheat.active_for) && <RoomPreheatLine getHass={getHass} room={room} />}
         {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°, until you're back.</p>}
         {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold frost protection, {room.frost ?? 12}°.</p>}
         {message && <div className="status error">{message}</div>}
