@@ -112,9 +112,10 @@ export function RoomPage({
                   defaultMinutes={heat?.boost_minutes ?? 60}
                   defaultTemp={heat?.boost_temperature ?? 21}
                   page
-                />
-                <RoomControl getHass={getHass} room={room} page />
-                <RoomPreheatCard getHass={getHass} room={room} />
+                >
+                  <RoomControl getHass={getHass} room={room} page />
+                </RoomCard>
+                {(room.mode === "schedule" || room.preheat?.active_for) && <RoomPreheatCard getHass={getHass} room={room} />}
                 <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} onOpen={() => onTab("schedule")} />
                 <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />
               </div>
