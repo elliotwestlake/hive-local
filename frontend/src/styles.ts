@@ -378,6 +378,23 @@ button.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-o
 .ed-confirm { flex: 1; min-width: 0; }
 button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 /* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */
+.page-stack { display: flex; flex-direction: column; gap: 16px; }
+button.sum-card { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; gap: 12px; padding: 16px 18px; }
+button.sum-card:hover:not(:disabled) { background: var(--card-background-color); border-color: var(--secondary-text-color); }
+.sum-head { display: flex; align-items: center; gap: 6px; width: 100%; --mdc-icon-size: 20px; }
+.sum-head .icon-wrap { color: var(--secondary-text-color); }
+.sum-title { flex: 1; font-size: 16px; font-weight: 500; }
+.sum-value { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sum-strip-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.sum-strip { position: relative; display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--hl-off-fill); }
+.sum-strip.idle { opacity: .55; }
+.sum-strip i { display: block; flex-basis: 0; }
+.sum-strip em { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--primary-text-color); }
+.sum-ticks { display: flex; justify-content: space-between; font-size: 11px; }
+.sum-note { width: 100%; }
+.sum-bars { display: flex; align-items: flex-end; gap: 8px; height: 44px; width: 100%; }
+.sum-bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--hl-brand) 30%, transparent); }
+.sum-bars i.on { background: var(--hl-brand); }
 .ed-inline { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 640px; margin: 0 auto; }
 .ed-inline .ed-body { flex: none; overflow: visible; padding: 4px 0 24px; }
 .ed-back { align-self: flex-start; display: flex; align-items: center; gap: 4px; padding: 6px 10px 6px 2px; border: 0; background: transparent; color: var(--primary-text-color); font-size: 17px; font-weight: 600; --mdc-icon-size: 22px; }

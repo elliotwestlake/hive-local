@@ -5,7 +5,7 @@ section: Using Hive Local
 order: 4
 ---
 
-The **Stats** tab is your heating history, with a tab per receiver. Hot water history is on the hot water page's **History** tab.
+The **Stats** tab is your heating history, with a tab per receiver. Hot water history is on the hot water page: tap **History**.
 
 Stats are worked out from Home Assistant's recorder history of Hive Local's own entities, so they start from when you installed Hive Local and go back as far as your recorder keeps history.
 
