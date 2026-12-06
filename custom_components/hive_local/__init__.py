@@ -38,6 +38,7 @@ from .settings import DATA_SETTINGS, HouseSettings
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
 from .room_manager import DATA_ROOMS, RoomManager
 from .room_preheat_controller import DATA_ROOM_PREHEAT, RoomPreheat
+from .schedule_library_store import DATA_SCHEDULE_LIBRARY, ScheduleLibrary
 from .tidy import DATA_TIDY, Tidy
 from .valve_sensor_controller import DATA_VALVE_SENSORS, ValveSensors
 from .window_controller import DATA_WINDOWS, Windows
@@ -81,6 +82,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     tidy = Tidy(hass)
     await tidy.async_load()
     hass.data[DATA_TIDY] = tidy
+    library = ScheduleLibrary(hass)
+    await library.async_load()
+    hass.data[DATA_SCHEDULE_LIBRARY] = library
     valve_sensors = ValveSensors(hass, rooms)
     rooms.valve_sensors = valve_sensors
     valve_sensors.start()
@@ -180,6 +184,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: HiveConfigEntry) -> Non
 
     await Store(hass, BOOST_STORE_VERSION, f"{DOMAIN}.boost.{entry.entry_id}").async_remove()
     await Store(hass, 1, f"{DOMAIN}.demand.{entry.entry_id}").async_remove()
+    if library := hass.data.get(DATA_SCHEDULE_LIBRARY):
+        library.forget(f"receiver/{entry.entry_id}")
 
 
 def _bundle_mtime() -> int:

@@ -18,10 +18,11 @@ from .data import HiveConfigEntry
 from .room_boost_controller import DATA_ROOM_BOOSTS
 from .room_manager import DATA_ROOMS
 from .room_preheat_controller import DATA_ROOM_PREHEAT
-from .window_controller import DATA_WINDOWS
+from .schedule_library_store import DATA_SCHEDULE_LIBRARY
 from .settings import DATA_SETTINGS
 from .tidy import DATA_TIDY
 from .valve_sensor_controller import DATA_VALVE_SENSORS
+from .window_controller import DATA_WINDOWS
 
 TO_REDACT = {CONF_DEVICE_ID, "unique_id", "ieee", "identifiers", "connections", "serial_number"}
 
@@ -66,6 +67,8 @@ async def async_get_config_entry_diagnostics(
         "windows": win.diagnostics() if (win := hass.data.get(DATA_WINDOWS)) else None,
         "house_settings": _settings(hass),
         "tidy": dict(tidy.changed) if (tidy := hass.data.get(DATA_TIDY)) else None,
+        # How many schedule versions are kept, and the profiles' names (issue #7).
+        "schedule_library": lib.diagnostics() if (lib := hass.data.get(DATA_SCHEDULE_LIBRARY)) else None,
     }
 
 
