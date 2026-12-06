@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useBack } from "./back";
 import { awayText, formatMinutes, formatUntil, roomsLabel, useSender } from "./api";
 import { HolidaySheet } from "./Holiday";
 import { Icon } from "./Icon";
@@ -204,43 +205,51 @@ function QuickActions({ getHass, devices, status, limits }: { getHass: () => Has
   );
 }
 
+/** Roughly how long until it's warm, from pre-heat's learned rate: "about 20 min", or null. */
+export function timeToWarm(current: number | null | undefined, target: number | null | undefined, rate: number | null | undefined): string | null {
+  if (current == null || target == null || !rate || rate <= 0 || current >= target) return null;
+  const minutes = Math.max(5, Math.round(((target - current) / rate) * 12) * 5);
+  return minutes > 180 ? null : `about ${formatMinutes(minutes)}`;
+}
+
 /**
- * The top of a device or room page (Elliot's chosen mock-up, option A): "Now", the big reading
- * and what it's doing, with Boost on the right.
+ * The top of a device or room page (Elliot's choice, 2026-12-06, "coloured top, like a weather
+ * app"): the page's own head, then the big reading and what it's doing, on a tinted area that
+ * fades into the page; orange while it's heating or boosting, grey otherwise. The controls sit
+ * in a card overlapping its bottom edge.
  */
-export function HeroHead({ value, degrees = true, status, icon, hot = false, action }: { value: string; degrees?: boolean; status: ReactNode; icon?: string; hot?: boolean; action: ReactNode }) {
+export function HeroTop({ head, value, degrees = true, status, icon, hot = false }: { head?: ReactNode; value: string; degrees?: boolean; status: ReactNode; icon?: string; hot?: boolean }) {
   return (
-    <div className="hero-head">
-      <div className="hero-now">
-        <span className="muted small">Now</span>
+    <div className={`hero-top ${hot ? "hot" : ""}`}>
+      {head}
+      <div className="hero-center">
         <span className="hero-big">
           {value}
           {degrees && <span>°</span>}
         </span>
-        <span className={`hero-status ${hot ? "hot" : "muted"}`}>
+        <span className="hero-status">
           {icon && <Icon name={icon} />}
           {status}
         </span>
       </div>
-      {action}
     </div>
   );
 }
 
-/** The page's target: an orange bar with − and +, the label above the value. */
+/** The page's target, a row: the label, then − value +. */
 export function HeroStep({ label, value, disabled, pending, onStep }: { label: string; value: string; disabled: boolean; pending: boolean; onStep: (delta: number) => void }) {
   return (
-    <div className={`hero-step ${disabled ? "off" : ""}`}>
-      <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(-0.5)} aria-label="Lower the target">
-        <Icon name="minus" />
-      </button>
-      <span className="hero-step-mid">
-        <small>{label}</small>
+    <div className={`hero-target ${disabled ? "off" : ""}`}>
+      <span className="hero-target-label">{label}</span>
+      <span className="hero-tg">
+        <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(-0.5)} aria-label="Lower the target">
+          <Icon name="minus" />
+        </button>
         <b className={pending ? "pending" : ""}>{value}</b>
+        <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(0.5)} aria-label="Raise the target">
+          <Icon name="plus" />
+        </button>
       </span>
-      <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(0.5)} aria-label="Raise the target">
-        <Icon name="plus" />
-      </button>
     </div>
   );
 }
@@ -257,7 +266,8 @@ export function RoomCard({
   defaultTemp,
   onOpen,
   page,
-  children,
+  head,
+  control,
 }: {
   getHass: () => Hass;
   room: Room;
@@ -266,9 +276,11 @@ export function RoomCard({
   defaultMinutes: number;
   defaultTemp: number;
   onOpen?: () => void;
-  /** On the room's own page: the page's top card (with `children`, the room's controls, below). */
+  /** On the room's own page: the coloured top (with the page's `head`) and the controls' card. */
   page?: boolean;
-  children?: ReactNode;
+  head?: ReactNode;
+  /** The room's controls in the card, given the Boost button to put beside the modes. */
+  control?: (boost: ReactNode) => ReactNode;
 }) {
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -327,19 +339,21 @@ export function RoomCard({
         : room.preheat?.active_for
           ? ["sun-clock", `Pre-heating to ${target}`, true]
           : room.heating
-            ? ["fire", `Heating to ${target}`, true]
+            ? ["fire", [`Heating to ${target}`, timeToWarm(room.current_temperature, room.target, room.preheat?.rate)].filter(Boolean).join(" · "), true]
             : [undefined, target ? `Target ${target}` : "No target", false];
     return (
-      <section className={`card hero room-hero ${room.heating ? "heating" : "idle"}`}>
-        <HeroHead value={room.current_temperature != null ? room.current_temperature.toFixed(1) : "–"} status={text} icon={icon} hot={hot} action={boostButton} />
-        {children}
-        {error && <div className="status error">{error}</div>}
-        {sheetEl}
-      </section>
+      <>
+        <HeroTop head={head} value={room.current_temperature != null ? room.current_temperature.toFixed(1) : "–"} status={text} icon={icon} hot={hot} />
+        <section className={`card hero hero-over room-hero ${room.heating ? "heating" : "idle"}`}>
+          {control?.(boostButton)}
+          {error && <div className="status error">{error}</div>}
+          {sheetEl}
+        </section>
+      </>
     );
   }
   return (
-    <section className={`card device room-device ${room.heating ? "heating" : "idle"}`}>
+    <section className={`card device room-device ${room.heating ? "heating" : "idle"}`} data-back={`room:${room.id}`}>
       <div className="device-head" role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e: React.KeyboardEvent) => e.key === "Enter" && onOpen?.()}>
         <div className="device-row">
           <span className="device-icon room"><Icon name="home-thermometer-outline" /></span>
@@ -378,6 +392,7 @@ export function ChannelCard({
   limits,
   onOpen,
   page = false,
+  head,
 }: {
   getHass: () => Hass;
   device: Device;
@@ -387,8 +402,9 @@ export function ChannelCard({
   limits: Limits | null;
   /** On the Overview, tapping the card opens the device's page. */
   onOpen?: () => void;
-  /** On the device's page (Control tab): the same card, with its controls below. */
+  /** On the device's page: the coloured top (with the page's `head`) and the controls' card. */
   page?: boolean;
+  head?: ReactNode;
 }) {
   const water = channel === "water";
   const s = info?.status ?? null;
@@ -546,14 +562,15 @@ export function ChannelCard({
                     ? ["water", "Heating water", true]
                     : [undefined, "Not heating now", false]
                   : active
-                    ? ["fire", `Heating to ${target}°`, true]
+                    ? ["fire", [`Heating to ${target}°`, timeToWarm(s.current_temperature, target, info?.preheat?.rate)].filter(Boolean).join(" · "), true]
                     : frostPeriod
                       ? ["snowflake", `Frost protection, ${target}°`, false]
                       : [undefined, target != null ? `Target ${target}°` : "Idle", false];
     const bigValue = water ? (!s ? "–" : s.mode === "off" ? "Off" : active ? "On" : "Idle") : s?.current_temperature != null ? s.current_temperature.toFixed(1) : "–";
     return (
-      <section className={`card hero ${channel} ${state}`}>
-        <HeroHead value={bigValue} degrees={!water} status={text} icon={icon} hot={hot} action={boostButton} />
+      <>
+      <HeroTop head={head} value={bigValue} degrees={!water} status={text} icon={icon} hot={hot} />
+      <section className={`card hero hero-over ${channel} ${state}`}>
         {!water && (
           <HeroStep
             label={targetLabel || "Target"}
@@ -564,15 +581,19 @@ export function ChannelCard({
           />
         )}
         {holidayRow}
-        {modeButtons}
+        <div className="hero-modes">
+          {modeButtons}
+          {boostButton}
+        </div>
         {result?.kind === "error" && <div className="status error">{result.text}</div>}
         {sheetEl}
       </section>
+      </>
     );
   }
 
   return (
-    <section className={`card device ${channel} ${state}`}>
+    <section className={`card device ${channel} ${state}`} data-back={`${device.entry_id}:${channel}`}>
       <div
         className="device-head"
         role="button"
@@ -645,6 +666,7 @@ function BoostSheet({
 }) {
   const [minutes, setMinutes] = useState(defaultMinutes);
   const [temp, setTemp] = useState(defaultTemp);
+  useBack(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

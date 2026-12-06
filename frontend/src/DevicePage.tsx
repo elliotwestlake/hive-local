@@ -58,21 +58,25 @@ export function DevicePage({
   // On schedule, or pre-heating / heating for rooms (both are the schedule at work).
   const inUse = s?.mode === "schedule" || (s?.mode === "boost" && !!(info?.preheat?.active_for || info?.demand?.active));
 
+  const headEl = (
+    <div className="page-head" ref={head}>
+      <button className="round ghost" onClick={sub ? () => onTab("control") : onBack} aria-label={sub ? `Back to ${name}` : "Back to the overview"}>
+        <Icon name="arrow-left" />
+      </button>
+      <div className="page-title">
+        <h2>{sub ?? name}</h2>
+        <span className="muted small">{sub ? name : subtitle}</span>
+      </div>
+    </div>
+  );
+
   return (
     <div className="device-page">
-      <div className="page-head" ref={head}>
-        <button className="round ghost" onClick={sub ? () => onTab("control") : onBack} aria-label={sub ? `Back to ${name}` : "Back to the overview"}>
-          <Icon name="chevron-left" />
-        </button>
-        <div className="page-title">
-          <h2>{sub ?? name}</h2>
-          <span className="muted small">{sub ? name : subtitle}</span>
-        </div>
-      </div>
+      {tab !== "control" && headEl}
 
       {tab === "control" && (
         <div className="page-stack">
-          <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page />
+          <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page head={headEl} />
           {channel === "heat" && info?.preheat && (s?.mode === "schedule" || info.preheat.active_for) && <PreheatCard getHass={getHass} device={device} info={info.preheat} />}
           <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} onOpen={() => onTab("schedule")} />
           <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
