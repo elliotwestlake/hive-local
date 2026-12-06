@@ -34,7 +34,7 @@ interface SettingsData {
   currency: string;
 }
 
-export function Settings({ getHass, devices, status, onSetup }: { getHass: () => Hass; devices: Device[]; status: StatusMap; onSetup?: () => void }) {
+export function Settings({ getHass, devices, status, onSetup, onOpenRoom }: { getHass: () => Hass; devices: Device[]; status: StatusMap; onSetup?: () => void; onOpenRoom?: (id: string) => void }) {
   const [data, setData] = useState<SettingsData | null>(null);
   const [error, setError] = useState("");
 
@@ -86,7 +86,7 @@ export function Settings({ getHass, devices, status, onSetup }: { getHass: () =>
 
       {data && <CostSettings data={data} save={save} />}
 
-      <RoomSettings getHass={getHass} />
+      <RoomSettings getHass={getHass} onOpenRoom={onOpenRoom} />
 
       {devices.map((d) => (
         <section key={d.entry_id} className="settings-section">
@@ -330,7 +330,7 @@ function CostSettings({ data, save }: { data: SettingsData; save: (change: Parti
 /** Currencies whose unit rates are quoted in hundredths: the symbol shown after the number. */
 const MINOR_UNITS: Record<string, string> = { GBP: "p", EUR: "c", USD: "¢", CAD: "¢", AUD: "c", NZD: "c", IEP: "p" };
 
-function RoomSettings({ getHass }: { getHass: () => Hass }) {
+function RoomSettings({ getHass, onOpenRoom }: { getHass: () => Hass; onOpenRoom?: (id: string) => void }) {
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [receivers, setReceivers] = useState<Receiver[]>([]);
   // The room being edited (or "new"), in a dialog; and the set-up-from-areas dialog.
@@ -365,7 +365,7 @@ function RoomSettings({ getHass }: { getHass: () => Hass }) {
       <p className="muted small settings-help">Group your Hive radiator valves into rooms. Each room then has a card on the Overview.</p>
       <div className="settings-group">
         {(rooms ?? []).map((r) => (
-            <button key={r.id} className="settings-row link" onClick={() => setEditing(r.id)}>
+            <button key={r.id} className="settings-row link" data-back={`room:${r.id}`} onClick={() => (onOpenRoom ? onOpenRoom(r.id) : setEditing(r.id))}>
               <span className="device-icon"><Icon name="home-thermometer-outline" /></span>
               <div className="settings-text">
                 <span>{r.name}</span>

@@ -112,6 +112,7 @@ async def test_rooms(hass: HomeAssistant, hass_ws_client, hass_storage) -> None:
     assert msg["success"], msg
     assert [v["entity_id"] for v in msg["result"]["valves"]] == [bedroom_valve, LOUNGE_ZHA, LOUNGE_Z2M]
     assert [s["entity_id"] for s in msg["result"]["sensors"]] == [BEDROOM_SENSOR]
+    assert msg["result"]["sensors"][0]["state"] == "16.4"
     assert msg["result"]["receivers"] == [{"entry_id": receiver.entry_id, "name": "Receiver"}]
 
     # A suggestion per area with free valves (the imported Study has none).

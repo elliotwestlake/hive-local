@@ -20,11 +20,14 @@ Tap a heating or hot water card to open its page. Tap a room card to open the ro
 
 ## Heating and hot water pages
 
-Each channel has its own page with three tabs:
+Each channel has its own page, all on one screen:
 
-- **Control:** the target − / + (heating), Schedule, Manual or Off, Boost and, for heating and rooms, [Pre-heat](/docs/pre-heat/). Taps on − / + are gathered for a moment and sent together.
-- **Schedule:** the [schedule editor](/docs/schedules/).
-- **History:** the [stats](/docs/stats/) for that channel.
+- **The top:** the temperature now, big, and what it's doing ("Heating to 21° · about 35 min", the time from [Pre-heat](/docs/pre-heat/)'s learned warm-up rate), on a background that's orange while it heats and grey otherwise.
+- **The controls:** a card with the target − / + (heating and rooms), then Schedule, Manual or Off and Boost. Taps on − / + are gathered for a moment and sent together. While it's on Schedule, the Pre-heat card follows (heating and rooms).
+- **Schedule:** today's schedule as a strip, with the next change. Tap it to open the [schedule editor](/docs/schedules/). The strip shows the schedule last read or saved, so opening the page doesn't wake the receiver or the valves.
+- **History:** the last 7 days' heating (or hot water on) as small bars. Tap it for the full [stats](/docs/stats/).
+
+The back arrow takes you back to the page from the schedule or history, and then to where you opened it. Your phone's back gesture (or the browser's Back) does the same, and closes a pop-up first. A room's page has the same layout, with the room's set-up at the bottom as rows that each open their own page: Radiator valves (how many and the lowest battery; the valves themselves are listed there), Temperature, Heated by (with several receivers) and Name (rename it or delete the room).
 
 What changing the target does depends on the mode:
 

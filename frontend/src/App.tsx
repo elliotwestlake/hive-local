@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { Overview } from "./Overview";
@@ -63,15 +64,30 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
   }, [getHass]);
 
   // A room opens its own page, like heating's (Control · Schedule · History).
-  const openRoom = (id: string) => {
+  // Going back lands on the card (or row) that opened the page, not the top of the tab.
+  const main = useRef<HTMLElement>(null);
+  const [returnTo, setReturnTo] = useState<string | null>(null);
+  const openRoom = (id: string, on: DeviceTab = "control") => {
     setOpenedRoom(id);
-    setDeviceTab("control");
+    setDeviceTab(on);
+    setReturnTo(`room:${id}`);
   };
   const closeRoom = useCallback(() => setOpenedRoom(null), []);
   const openDevice = (entry: string, channel: Channel) => {
     setOpened({ entry, channel });
     setDeviceTab("control");
+    setReturnTo(`${entry}:${channel}`);
   };
+  const pageOpen = !!opened || !!openedRoom;
+  useEffect(() => {
+    if (pageOpen || !returnTo) return;
+    main.current?.querySelector(`[data-back="${CSS.escape(returnTo)}"]`)?.scrollIntoView?.({ block: "center" });
+    setReturnTo(null);
+  }, [pageOpen, returnTo]);
+  // The phone's back gesture: the schedule or history first, then the page.
+  useBack(!!opened, () => setOpened(null));
+  useBack(!!openedRoom, closeRoom);
+  useBack(pageOpen && deviceTab !== "control", () => setDeviceTab("control"));
   const goTo = (t: Tab) => {
     setTab(t);
     setOpened(null);
@@ -104,7 +120,7 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
         </div>
       </header>
 
-      <main>
+      <main ref={main}>
         {error && <div className="status error">{error}</div>}
         {!devices.length && !error && (
           <div className="empty-state">
@@ -146,7 +162,7 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
             )}
             {tab === "devices" && devices.length > 0 && <Devices getHass={getHass} devices={devices} status={status} limits={limits} onOpenDevice={openDevice} />}
             {tab === "stats" && devices.length > 0 && <Stats getHass={getHass} devices={devices} />}
-            {tab === "settings" && devices.length > 0 && <Settings getHass={getHass} devices={devices} status={status} onSetup={() => setOnboarding(true)} />}
+            {tab === "settings" && devices.length > 0 && <Settings getHass={getHass} devices={devices} status={status} onSetup={() => setOnboarding(true)} onOpenRoom={(id) => openRoom(id)} />}
           </>
         )}
       </main>

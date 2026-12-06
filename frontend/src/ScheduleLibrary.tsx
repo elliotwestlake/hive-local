@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { DAYS, errorText, type Day, type Hass, type Schedule } from "./types";
 
@@ -64,6 +65,7 @@ function useLibrary(getHass: () => Hass, which: LibraryKey) {
 }
 
 function Sheet({ title, intro, onClose, children }: { title: string; intro: string; onClose: () => void; children: React.ReactNode }) {
+  useBack(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

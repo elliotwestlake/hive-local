@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useBack } from "./back";
 import {
   DAYS,
   errorText,
@@ -384,7 +385,7 @@ function nextFreeTime(ts: Transition[], start: number) {
 }
 
 /** Soft amber for cooler setpoints through to deep orange-red for warmer; schedule "off" (1°C) is neutral. */
-function heatColor(setpoint: number, range: { lo: number; hi: number }, limits: Limits) {
+export function heatColor(setpoint: number, range: { lo: number; hi: number }, limits: Limits) {
   if (setpoint <= limits.heat_min) return "var(--hl-off-fill)";
   const f = Math.min(1, Math.max(0, (setpoint - range.lo) / Math.max(1, range.hi - range.lo)));
   return `hsl(${Math.round(42 - 34 * f)} ${Math.round(88 + 4 * f)}% ${Math.round(64 - 14 * f)}%)`;
@@ -410,6 +411,7 @@ function SlotSheet({
   onDelete: () => void;
   onClose: () => void;
 }) {
+  useBack(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

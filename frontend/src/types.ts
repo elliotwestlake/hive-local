@@ -189,6 +189,9 @@ export interface Candidate {
   entity_id: string;
   name: string;
   area: string | null;
+  /** Temperature sensors only: the reading now and its unit. */
+  state?: string;
+  unit?: string | null;
 }
 
 export interface Receiver {

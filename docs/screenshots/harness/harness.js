@@ -159,8 +159,8 @@ const CANDIDATES = {
     ...MANY,
   ],
   sensors: [
-    { entity_id: "sensor.lounge", name: "Lounge temperature", area: "Lounge" },
-    { entity_id: "sensor.study", name: "Study temperature", area: "Study" },
+    { entity_id: "sensor.lounge", name: "Lounge temperature", area: "Lounge", state: "19.8", unit: "°C" },
+    { entity_id: "sensor.study", name: "Study temperature", area: "Study", state: "18.6", unit: "°C" },
   ],
   receivers: RECEIVERS,
 };
@@ -393,6 +393,12 @@ if (room) {
   [...panel.shadowRoot.querySelectorAll(".room-device .device-head")].find((e) => e.textContent.includes(room))?.click();
   await wait(400);
 }
+// ?view=Schedule|History opens that card on a device or room page.
+const view = params.get("view");
+if (view) {
+  [...panel.shadowRoot.querySelectorAll(".sum-card")].find((b) => b.querySelector(".sum-title")?.textContent.trim() === view)?.click();
+  await wait(500);
+}
 // ?roomclick=Lounge presses that room card's Boost button.
 const roomClick = params.get("roomclick");
 if (roomClick) {
@@ -419,6 +425,12 @@ if (typed) {
 const scroll = params.get("scroll");
 if (scroll) {
   panel.shadowRoot.querySelector(".valve-list").scrollTop = Number(scroll);
+  await wait(200);
+}
+// ?edscroll=end scrolls the room editor's body to the bottom.
+if (params.get("edscroll") === "end") {
+  const body = panel.shadowRoot.querySelector(".ed-body");
+  if (body) body.scrollTop = body.scrollHeight;
   await wait(200);
 }
 document.title = "ready";

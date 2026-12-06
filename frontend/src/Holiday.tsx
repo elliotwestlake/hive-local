@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBack } from "./back";
 import { formatUntil } from "./api";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -33,6 +34,7 @@ export function HolidaySheet({
   });
   // Until you're back (open-ended, the default) or until a date.
   const [dated, setDated] = useState(false);
+  useBack(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

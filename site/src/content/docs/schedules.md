@@ -7,7 +7,7 @@ order: 2
 
 The weekly schedule lives **on the receiver**, so it keeps running if Home Assistant or your network goes down. Hive Local reads it from the receiver and writes changes back. Heating and hot water each have their own schedule.
 
-Open it from the heating or hot water card: **Schedule** tab.
+Open it from the heating or hot water page: tap the **Schedule** card under the controls.
 
 ## Reading
 
@@ -35,7 +35,7 @@ While anything's unsaved, a bar along the bottom says **Unsaved changes**, with 
 
 Hive Local only writes **the days you changed**, one day at a time. Each day is padded to the receiver's six slots (by repeating the last change, as the receiver does itself), because a shorter write leaves old entries behind.
 
-Edits survive switching tabs, so you can check something on Control and come back.
+Edits survive going back to the page, so you can check something there and come back.
 
 > Writing is still being tested. After saving, read the schedule back and check the change on the thermostat's screen.
 
@@ -59,7 +59,7 @@ Profiles belong to one schedule: the heating's can't be applied to hot water or 
 
 ## Schedule, Manual and Off
 
-The schedule only runs when the channel is on **Schedule**. The top of the Schedule tab says whether it's in use. On Manual the receiver holds one temperature (or, for hot water, stays on); on Off it stays off apart from frost protection.
+The schedule only runs when the channel is on **Schedule**. The top of the schedule says whether it's in use. On Manual the receiver holds one temperature (or, for hot water, stays on); on Off it stays off apart from frost protection.
 
 ## Frost protection
 
