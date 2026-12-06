@@ -159,9 +159,25 @@ function ValvePicker({ getHass, valves, info, roomName, thisRoom, chosen, onTogg
   );
 }
 
+/** A window sensor's icon, by its device class and whether it's open now. */
+function windowIcon(c: Candidate): string {
+  const open = c.state === "on";
+  if (c.device_class === "door") return open ? "door-open" : "door-closed";
+  if (c.device_class === "garage_door") return open ? "garage-open" : "garage";
+  return open ? "window-open-variant" : "window-closed-variant";
+}
+
+function windowState(c: Candidate): { text: string; warn?: boolean } | null {
+  if (c.state === "on") return { text: "Open", warn: true };
+  if (c.state === "off") return { text: "Closed" };
+  if (c.state === "unavailable" || c.state === "unknown") return { text: "Not responding" };
+  return null;
+}
+
 /**
- * Open windows (#9): the room's window sensors, if any, and the toggle for turning the valves
- * down. Sensors in an area matching the room's name come first, then the chosen ones.
+ * Open windows (#9): an On / Off switch, a line on how the room will tell (sensors, the valves,
+ * or a sharp drop), and the window and door sensors to use, in one list like the valves: those
+ * chosen or in an area matching the room's name first, then the rest under "Other areas".
  */
 function WindowFields({
   candidates,
@@ -181,50 +197,62 @@ function WindowFields({
   roomName: string;
 }) {
   const room = roomName.trim().toLowerCase();
-  const rank = (c: Candidate) => (chosen.has(c.entity_id) ? 0 : room && c.area?.toLowerCase() === room ? 1 : 2);
-  const sorted = [...candidates].sort((a, b) => rank(a) - rank(b));
-  const how = chosen.size
-    ? "When a window sensor's been open for a minute, the valves go to frost protection until it's closed."
-    : method === "valves"
-      ? "The valves see open windows themselves and close for a while; the boiler won't fire for the room meanwhile."
-      : "Without a window sensor: when the room cools 1.5° in 5 minutes, the valves go to frost protection for 30 minutes (unless the valves see open windows themselves).";
-  return (
-    <fieldset className="field">
-      <legend>
-        Open windows
-        {chosen.size > 0 && <span className="valve-count">{chosen.size} sensor{chosen.size === 1 ? "" : "s"}</span>}
-      </legend>
-      <div className="sensor-toggle">
-        <button type="button" role="checkbox" aria-checked={enabled} className="sensor-toggle-main" onClick={() => onEnabled(!enabled)}>
-          <span className={`valve-check ${enabled ? "on" : ""}`} aria-hidden="true">{enabled && <Icon name="check" />}</span>
+  const near = (c: Candidate) => chosen.has(c.entity_id) || (!!room && c.area?.toLowerCase() === room);
+  const here = candidates.filter(near);
+  const others = candidates.filter((c) => !near(c));
+  const how: { icon: string; text: string } = !enabled
+    ? { icon: "radiator", text: "The valves carry on heating. A valve that sees an open window itself still closes." }
+    : chosen.size
+      ? { icon: "window-open-variant", text: "A minute after a sensor opens, the valves go to frost protection until it's closed." }
+      : method === "valves"
+        ? { icon: "radiator", text: "The valves see open windows themselves and close for a while. The boiler won't fire for the room meanwhile." }
+        : { icon: "thermometer-chevron-down", text: "No sensor chosen: if the room cools 1.5° in 5 minutes, the valves go to frost protection for 30 minutes." };
+  const row = (c: Candidate) => {
+    const on = chosen.has(c.entity_id);
+    const st = windowState(c);
+    return (
+      <div key={c.entity_id} className={`valve-pick ${on ? "on" : ""}`}>
+        <button type="button" role="checkbox" aria-checked={on} className="valve-pick-main" onClick={() => onToggle(c.entity_id)}>
+          <span className={`valve-check ${on ? "on" : ""}`} aria-hidden="true">{on && <Icon name="check" />}</span>
+          <span className={`window-kind ${c.state === "on" ? "open" : ""}`} aria-hidden="true"><Icon name={windowIcon(c)} /></span>
           <span className="valve-pick-text">
-            <span>Turn the valves down when a window's open</span>
-            <span className="muted small">{enabled ? how : "Off: the valves carry on heating. A valve that sees an open window itself still closes."}</span>
+            <span>{c.name}</span>
+            <span className="muted small">{c.area ?? "No area"}</span>
           </span>
+          {st && <span className={`valve-pick-read small ${st.warn ? "warn" : ""}`}>{st.text}</span>}
         </button>
       </div>
-      {sorted.length > 0 ? (
-        <div className="window-list">
-          {sorted.map((c) => (
-            <button
-              key={c.entity_id}
-              type="button"
-              role="checkbox"
-              aria-checked={chosen.has(c.entity_id)}
-              className="sensor-toggle-main window-pick"
-              onClick={() => onToggle(c.entity_id)}
-            >
-              <span className={`valve-check ${chosen.has(c.entity_id) ? "on" : ""}`} aria-hidden="true">{chosen.has(c.entity_id) && <Icon name="check" />}</span>
-              <span className="valve-pick-text">
-                <span>{c.name}</span>
-                {c.area && <span className="muted small">{c.area}</span>}
-              </span>
+    );
+  };
+  return (
+    <fieldset className="field window-field">
+      <legend className="window-legend">
+        <span>
+          Open windows
+          {enabled && chosen.size > 0 && <span className="valve-count">{chosen.size} sensor{chosen.size === 1 ? "" : "s"}</span>}
+        </span>
+        <span className="segmented" role="radiogroup" aria-label="Turn the valves down when a window's open">
+          {[true, false].map((on) => (
+            <button key={String(on)} type="button" role="radio" aria-checked={enabled === on} className={enabled === on ? "on" : ""} onClick={() => onEnabled(on)}>
+              {on ? "On" : "Off"}
             </button>
           ))}
-        </div>
-      ) : (
-        <span className="muted small">No window or door sensors in Home Assistant. Add one to tell for certain when a window's open.</span>
-      )}
+        </span>
+      </legend>
+      <div className={`window-how ${enabled ? "" : "off"}`}>
+        <Icon name={how.icon} />
+        <span>{how.text}</span>
+      </div>
+      {enabled &&
+        (candidates.length > 0 ? (
+          <div className="valve-list window-list" role="group" aria-label="Window and door sensors">
+            {here.map(row)}
+            {here.length > 0 && others.length > 0 && <div className="window-group">Other areas</div>}
+            {others.map(row)}
+          </div>
+        ) : (
+          <span className="muted small">No window or door sensors in Home Assistant. Add one to know for certain when a window's open.</span>
+        ))}
     </fieldset>
   );
 }

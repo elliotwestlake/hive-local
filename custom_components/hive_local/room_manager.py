@@ -115,8 +115,10 @@ class RoomManager:
             if state.attributes.get("device_class") == "temperature":
                 sensors.append({"entity_id": state.entity_id, "name": state.name, "area": self._area(state.entity_id)})
         for state in self.hass.states.async_all("binary_sensor"):
-            if state.attributes.get("device_class") in WINDOW_CLASSES:
-                windows.append({"entity_id": state.entity_id, "name": state.name, "area": self._area(state.entity_id)})
+            if (device_class := state.attributes.get("device_class")) in WINDOW_CLASSES:
+                # The class picks the panel's icon; the state shows whether it's open now.
+                windows.append({"entity_id": state.entity_id, "name": state.name, "area": self._area(state.entity_id),
+                                "device_class": device_class, "state": state.state})
         key = lambda c: ((c["area"] or "~").lower(), c["name"].lower())  # noqa: E731
         return {
             "valves": sorted(valves, key=key),

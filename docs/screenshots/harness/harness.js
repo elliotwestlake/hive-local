@@ -189,9 +189,10 @@ const CANDIDATES = {
     { entity_id: "sensor.study", name: "Study temperature", area: "Study" },
   ],
   windows: [
-    { entity_id: "binary_sensor.back_door", name: "Back door", area: "Kitchen" },
-    { entity_id: "binary_sensor.lounge_window", name: "Lounge window", area: "Lounge" },
-    { entity_id: "binary_sensor.patio_door", name: "Patio door", area: "Lounge" },
+    { entity_id: "binary_sensor.back_door", name: "Back door", area: "Kitchen", device_class: "door", state: "off" },
+    { entity_id: "binary_sensor.lounge_window", name: "Lounge window", area: "Lounge", device_class: "window", state: WINDOW === "sensor" ? "on" : "off" },
+    { entity_id: "binary_sensor.patio_door", name: "Patio door", area: "Lounge", device_class: "door", state: "off" },
+    { entity_id: "binary_sensor.bedroom_window", name: "Bedroom window", area: "Bedroom", device_class: "window", state: "off" },
   ],
   receivers: RECEIVERS,
 };

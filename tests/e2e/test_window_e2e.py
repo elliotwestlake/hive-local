@@ -99,6 +99,7 @@ async def test_window_sensor_turns_the_room_down_and_back(hass, mqtt_mock, freez
     await client.send_json({"id": 1, "type": "hive_local/rooms/candidates"})
     msg = await client.receive_json()
     assert [w["entity_id"] for w in msg["result"]["windows"]] == [WINDOW]
+    assert {k: msg["result"]["windows"][0][k] for k in ("device_class", "state")} == {"device_class": "window", "state": "off"}
     await client.send_json({"id": 2, "type": "hive_local/rooms/save", "name": "Bedroom", "valves": [VALVE],
                             "windows": [WINDOW]})
     msg = await client.receive_json()
