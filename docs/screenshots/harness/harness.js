@@ -185,8 +185,8 @@ const CANDIDATES = {
     ...MANY,
   ],
   sensors: [
-    { entity_id: "sensor.lounge", name: "Lounge temperature", area: "Lounge" },
-    { entity_id: "sensor.study", name: "Study temperature", area: "Study" },
+    { entity_id: "sensor.lounge", name: "Lounge temperature", area: "Lounge", state: "19.8", unit: "°C" },
+    { entity_id: "sensor.study", name: "Study temperature", area: "Study", state: "18.6", unit: "°C" },
   ],
   windows: [
     { entity_id: "binary_sensor.back_door", name: "Back door", area: "Kitchen", device_class: "door", state: "off" },
@@ -453,7 +453,7 @@ if (scroll) {
   panel.shadowRoot.querySelector(".valve-list").scrollTop = Number(scroll);
   await wait(200);
 }
-// ?edscroll=end scrolls the room editor's body to the bottom (Temperature, Open windows).
+// ?edscroll=end scrolls the room editor's body to the bottom.
 if (params.get("edscroll") === "end") {
   const body = panel.shadowRoot.querySelector(".ed-body");
   if (body) body.scrollTop = body.scrollHeight;

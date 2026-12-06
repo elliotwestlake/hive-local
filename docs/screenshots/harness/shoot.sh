@@ -34,14 +34,12 @@ shot overview 900,760 "tab=Overview"
 shot schedule 900,860 "tab=Overview&open=1&click=Schedule"
 shot controls 900,760 "tab=Overview&click=Boost"
 shot rooms 900,760 "tab=Overview&room=Lounge"
-# Open windows (#9): the room card and page with a window sensor open, a guess from a drop, and the editor.
-shot room-editor 900,1300 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room"
-shot phone-room-editor 390,844 "tab=Overview&room=Lounge&click=Edit%20room"
+# Open windows (#9): the room card and page with a window sensor open, a guess from a drop, and the editor's Open windows page.
 shot window-card 900,760 "tab=Overview&window=sensor"
 shot window-page 900,900 "tab=Overview&window=sensor&room=Lounge"
 shot window-drop 900,900 "tab=Overview&window=drop&room=Lounge"
-shot window-editor 900,1300 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room&edscroll=end"
-shot window-editor-drop 900,1300 "tab=Overview&window=drop&room=Lounge&click=Edit%20room&edscroll=end"
+shot window-editor 900,1000 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room&click=Open%20windows"
+shot window-editor-drop 900,1000 "tab=Overview&window=drop&room=Lounge&click=Edit%20room&click=Open%20windows"
 shot room-schedule 900,900 "tab=Overview&room=Lounge&click=Schedule%20on%20the%20valves"
 # Rooms call for heat (#4): the card, its sheet, the device page and the Settings rows.
 shot demand 900,760 "tab=Overview&demand=1"
@@ -91,7 +89,11 @@ shot phone-room-boost 390,770 "tab=Overview&narrow=1&roomboost=1&room=Lounge"
 shot room-sensor 900,760 "tab=Overview&room=Lounge"
 shot room-sensor-partly 900,760 "tab=Overview&room=Lounge&valvesensor=partly"
 shot room-sensor-lost 900,760 "tab=Overview&room=Lounge&valvesensor=lost"
-shot room-editor-sensor 900,900 "tab=Overview&room=Lounge&click=Edit%20room"
+shot room-editor-sensor 900,900 "tab=Overview&room=Lounge&click=Edit%20room&click=Temperature"
+# The room editor: its first page, the valves page, and a phone with two receivers (Heated by).
+shot room-editor 900,900 "tab=Overview&room=Lounge&click=Edit%20room"
+shot room-editor-valves 900,1100 "tab=Overview&room=Lounge&click=Edit%20room&click=Radiator%20valves"
+shot phone-room-editor 390,844 "tab=Overview&receivers=2&room=Lounge&click=Edit%20room"
 # Schedule versions and profiles (#7): the icon buttons, Copy's menu, the two sheets, a restored version and on a phone.
 shot schedule-tools 900,760 "tab=Overview&open=1&click=Schedule"
 shot schedule-copy 900,760 "tab=Overview&open=1&click=Schedule&click=Copy%20Mon%20to%E2%80%A6"
@@ -138,11 +140,11 @@ for src, dst in (("hero", "hero"), ("frame-schedule", "schedule"), ("frame-contr
     dithered(src, f"{docs}/screenshots/{dst}.png")
 # Only for a PR, unquantized: 256 colours lose the light grey boxes.
 for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
-           "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor",
+           "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor", "room-editor", "room-editor-valves", "phone-room-editor",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
-           "window-card", "window-page", "window-drop", "window-editor", "window-editor-drop", "room-editor", "phone-room-editor",
+           "window-card", "window-page", "window-drop", "window-editor", "window-editor-drop",
            "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(

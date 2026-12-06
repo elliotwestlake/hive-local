@@ -14,7 +14,7 @@ Rooms work with Hive radiator valves (UK7004240) on either Zigbee2MQTT or ZHA. H
 Go to **Settings → Rooms**.
 
 - **Set up rooms from your areas:** Hive Local suggests a room for each Home Assistant area that has Hive valves not yet in a room, with the area's temperature sensor if it has one. Tick the ones you want. With several receivers, choose which one heats each room.
-- **Add a room:** name it, tick its valves, and optionally pick a sensor.
+- **Add a room:** name it, then open **Radiator valves** to tick its valves and, optionally, **Temperature** to pick a sensor.
 
 In the valve list, the bulb button (**Find**) makes a valve flash its light, to tell which is which (if Home Assistant has an Identify button for it). Valves are listed with the ones in the matching area first, then valves in no room, then valves already in another room. With more than eight, there's a search box.
 
@@ -34,13 +34,13 @@ The card's subtitle warns about a low battery (20% or less) or valves that aren'
 
 A room can stop heating while a window's open. It finds out in one of three ways, best first:
 
-- **Window sensors:** in the room editor, under **Open windows**, tick any window, door or opening sensors in the room. Each shows whether it's open now, and sensors in an area named like the room come first. When one has been open for a minute, the room's valves go to frost protection (the receiver's, 12° by default). When they're all closed, each valve goes back to its own target.
+- **Window sensors:** in the room editor, open **Open windows** and tick any window, door or opening sensors in the room. Each shows whether it's open now, and sensors in an area named like the room come first. When one has been open for a minute, the room's valves go to frost protection (the receiver's, 12° by default). When they're all closed, each valve goes back to its own target.
 - **The valves themselves:** a Hive valve (a Danfoss Ally) can spot a sharp drop and close itself for a while. Where ZHA or Zigbee2MQTT shows that detection, Hive Local leaves it to the valve and just says so.
 - **A sharp drop:** in a room with neither, a fall of 1.5° within 5 minutes turns the valves down for 30 minutes, or until the room warms 0.5° from its lowest.
 
 The card says **Window open** (a sensor) or **Window open?** (a guess) in amber. The room's page explains what's happening. While a window's open, the room doesn't ask the boiler for heat or start a pre-heat. Changing the target meanwhile sets what the valves go back to. So does anything that turns a valve up, such as its schedule or a boost; the valve is then turned down again.
 
-**Turn the valves down**, the switch under **Open windows** (on by default), is per room, and the line under it says how the room will tell. Turning it off stops Hive Local turning the valves down. A valve's own detection still works, as that's the valve's doing.
+**Turn the valves down**, the switch at the top of **Open windows** (on by default), is per room, and the line under it says how the room will tell. Turning it off stops Hive Local turning the valves down. A valve's own detection still works, as that's the valve's doing.
 
 ## What rooms don't do yet
 

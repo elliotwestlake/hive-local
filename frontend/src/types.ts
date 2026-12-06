@@ -209,9 +209,11 @@ export interface Candidate {
   entity_id: string;
   name: string;
   area: string | null;
-  /** Window sensors only: their device class (window, door, opening, garage_door) and state now. */
-  device_class?: string;
+  /** The state now: a temperature sensor's reading (with its unit), a window sensor's on / off. */
   state?: string;
+  unit?: string | null;
+  /** Window sensors only: their device class (window, door, opening, garage_door). */
+  device_class?: string;
 }
 
 export interface Receiver {
