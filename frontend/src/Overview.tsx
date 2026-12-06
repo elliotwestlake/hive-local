@@ -3,6 +3,7 @@ import { useBack } from "./back";
 import { awayText, formatMinutes, formatUntil, roomsLabel, useSender } from "./api";
 import { HolidaySheet } from "./Holiday";
 import { Icon } from "./Icon";
+import { PreheatLine } from "./Preheat";
 import { windowText } from "./Rooms";
 import { errorText, type Room } from "./types";
 import {
@@ -587,6 +588,7 @@ export function ChannelCard({
           {modeButtons}
           {boostButton}
         </div>
+        {channel === "heat" && info?.preheat && (s?.mode === "schedule" || info.preheat.active_for) && <PreheatLine getHass={getHass} device={device} info={info.preheat} />}
         {result?.kind === "error" && <div className="status error">{result.text}</div>}
         {sheetEl}
       </section>

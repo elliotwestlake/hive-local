@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { awayText, roomsLabel } from "./api";
 import { Icon } from "./Icon";
 import { ChannelCard } from "./Overview";
-import { PreheatCard } from "./Preheat";
 import { ScheduleEditor } from "./ScheduleEditor";
 import { Stats } from "./Stats";
 import { HistorySummary, ScheduleSummary } from "./Summary";
@@ -77,7 +76,6 @@ export function DevicePage({
       {tab === "control" && (
         <div className="page-stack">
           <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page head={headEl} />
-          {channel === "heat" && info?.preheat && (s?.mode === "schedule" || info.preheat.active_for) && <PreheatCard getHass={getHass} device={device} info={info.preheat} />}
           <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} onOpen={() => onTab("schedule")} />
           <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
         </div>
