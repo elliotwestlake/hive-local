@@ -205,6 +205,47 @@ function QuickActions({ getHass, devices, status, limits }: { getHass: () => Has
   );
 }
 
+/**
+ * The top of a device or room page (Elliot's chosen mock-up, option A): "Now", the big reading
+ * and what it's doing, with Boost on the right.
+ */
+export function HeroHead({ value, degrees = true, status, icon, hot = false, action }: { value: string; degrees?: boolean; status: ReactNode; icon?: string; hot?: boolean; action: ReactNode }) {
+  return (
+    <div className="hero-head">
+      <div className="hero-now">
+        <span className="muted small">Now</span>
+        <span className="hero-big">
+          {value}
+          {degrees && <span>°</span>}
+        </span>
+        <span className={`hero-status ${hot ? "hot" : "muted"}`}>
+          {icon && <Icon name={icon} />}
+          {status}
+        </span>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** The page's target: an orange bar with − and +, the label above the value. */
+export function HeroStep({ label, value, disabled, pending, onStep }: { label: string; value: string; disabled: boolean; pending: boolean; onStep: (delta: number) => void }) {
+  return (
+    <div className={`hero-step ${disabled ? "off" : ""}`}>
+      <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(-0.5)} aria-label="Lower the target">
+        <Icon name="minus" />
+      </button>
+      <span className="hero-step-mid">
+        <small>{label}</small>
+        <b className={pending ? "pending" : ""}>{value}</b>
+      </span>
+      <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(0.5)} aria-label="Raise the target">
+        <Icon name="plus" />
+      </button>
+    </div>
+  );
+}
+
 /** Room boosts: 15 min to 6 h, at what the valves take. */
 const ROOM_BOOST_MINUTES = [30, 60, 120, 180];
 
@@ -217,6 +258,7 @@ export function RoomCard({
   defaultTemp,
   onOpen,
   page,
+  children,
 }: {
   getHass: () => Hass;
   room: Room;
@@ -225,8 +267,9 @@ export function RoomCard({
   defaultMinutes: number;
   defaultTemp: number;
   onOpen?: () => void;
-  /** On the room's own page: not a link. */
+  /** On the room's own page: the page's top card (with `children`, the room's controls, below). */
   page?: boolean;
+  children?: ReactNode;
 }) {
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -254,9 +297,52 @@ export function RoomCard({
   const clampTemp = (t: number) => Math.min(limits?.heat_max ?? 32, Math.max(5, Math.round(t * 2) / 2));
   const minutes = Math.min(360, Math.max(15, defaultMinutes));
   const durations = [...new Set([...ROOM_BOOST_MINUTES, minutes])].sort((a, b) => a - b);
+  const boostButton = (
+    <button className={`device-action ${boost ? "boosting" : ""}`} disabled={busy} onClick={(e) => { e.stopPropagation(); setSheet(true); }}>
+      <Icon name="rocket-launch" /> {boost ? "Boosting" : "Boost"}
+    </button>
+  );
+  const sheetEl = sheet && (
+    <BoostSheet
+      title={boost ? "Boosting" : "Boost"}
+      subtitle={room.name}
+      water={false}
+      boosting={!!boost}
+      preheatFor={null}
+      remaining={boost?.remaining ?? null}
+      boostTarget={boost?.temperature ?? null}
+      defaultMinutes={minutes}
+      defaultTemp={clampTemp(defaultTemp)}
+      durations={durations}
+      clampTemp={clampTemp}
+      busy={busy}
+      onBoost={(m, t) => send({ type: "hive_local/rooms/boost", minutes: m, temperature: t })}
+      onStop={() => send({ type: "hive_local/rooms/cancel_boost" })}
+      onClose={() => setSheet(false)}
+    />
+  );
+  if (page) {
+    const [icon, text, hot] = boost
+      ? ["rocket-launch", `Boosting to ${boost.temperature}°`, true]
+      : room.away
+        ? ["bag-suitcase", `Away, ${room.frost ?? 12}°`, false]
+        : room.preheat?.active_for
+          ? ["sun-clock", `Pre-heating to ${target}`, true]
+          : room.heating
+            ? ["fire", `Heating to ${target}`, true]
+            : [undefined, target ? `Target ${target}` : "No target", false];
+    return (
+      <section className={`card hero room-hero ${room.heating ? "heating" : "idle"}`}>
+        <HeroHead value={room.current_temperature != null ? room.current_temperature.toFixed(1) : "–"} status={text} icon={icon} hot={hot} action={boostButton} />
+        {children}
+        {error && <div className="status error">{error}</div>}
+        {sheetEl}
+      </section>
+    );
+  }
   return (
-    <section className={`card device room-device ${room.heating ? "heating" : "idle"} ${page ? "page" : ""}`}>
-      <div className="device-head" {...(page ? {} : { role: "button", tabIndex: 0, onClick: onOpen, onKeyDown: (e: React.KeyboardEvent) => e.key === "Enter" && onOpen?.() })}>
+    <section className={`card device room-device ${room.heating ? "heating" : "idle"}`}>
+      <div className="device-head" role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e: React.KeyboardEvent) => e.key === "Enter" && onOpen?.()}>
         <div className="device-row">
           <span className="device-icon room"><Icon name="home-thermometer-outline" /></span>
           <div className="device-name">
@@ -275,31 +361,11 @@ export function RoomCard({
             {room.current_temperature != null ? room.current_temperature.toFixed(1) : "–"}<span>°</span>
             <small>{room.temperature_source === "sensor" ? "Actual" : "Valves"}</small>
           </div>
-          <button className={`device-action ${boost ? "boosting" : ""}`} disabled={busy} onClick={(e) => { e.stopPropagation(); setSheet(true); }}>
-            <Icon name="rocket-launch" /> {boost ? "Boosting" : "Boost"}
-          </button>
+          {boostButton}
         </div>
       </div>
       {error && <div className="status error">{error}</div>}
-      {sheet && (
-        <BoostSheet
-          title={boost ? "Boosting" : "Boost"}
-          subtitle={room.name}
-          water={false}
-          boosting={!!boost}
-          preheatFor={null}
-          remaining={boost?.remaining ?? null}
-          boostTarget={boost?.temperature ?? null}
-          defaultMinutes={minutes}
-          defaultTemp={clampTemp(defaultTemp)}
-          durations={durations}
-          clampTemp={clampTemp}
-          busy={busy}
-          onBoost={(m, t) => send({ type: "hive_local/rooms/boost", minutes: m, temperature: t })}
-          onStop={() => send({ type: "hive_local/rooms/cancel_boost" })}
-          onClose={() => setSheet(false)}
-        />
-      )}
+      {sheetEl}
     </section>
   );
 }
@@ -409,13 +475,112 @@ export function ChannelCard({
   if (s && holiday && !boosting && !active)
     status = water ? <>Off while away <Icon name="bag-suitcase" className="status-icon away" /></> : <>Away <b>{s.setpoint}°</b> <Icon name="bag-suitcase" className="status-icon away" /></>;
   const modeName = !s ? "" : awayUntil && !boosting ? awayUntil : preheating ? `Pre-heating for ${info?.preheat?.active_for}` : demandFor ? `Heating for ${demandFor}` : s.mode === "boost" ? (s.boost_remaining != null ? `Boost · ${formatMinutes(s.boost_remaining)} left` : "Boost") : s.mode === "schedule" ? "On schedule" : modes.find((m) => m.id === s.mode)?.label;
-  const open = page;
+  const boostButton = (
+    <button
+      className={`device-action ${boosting ? "boosting" : ""}`}
+      disabled={busy || !s}
+      onClick={(e) => { e.stopPropagation(); setSheet(true); }}
+    >
+      <Icon name={preheating ? "sun-clock" : demandFor ? "home-thermometer-outline" : "rocket-launch"} /> {preheating ? "Pre-heating" : demandFor ? "For rooms" : boosting ? "Boosting" : "Boost"}
+    </button>
+  );
+  const holidayRow = holiday && (
+    <div className="holiday-row">
+      <Icon name="bag-suitcase" />
+      <span className="holiday-text">{holiday.until ? awayUntil : "Away until you're back"}, then back to {holiday.restore_mode === "schedule" ? "the schedule" : modes.find((m) => m.id === holiday.restore_mode)?.label.toLowerCase()}</span>
+      <button className="ghost" disabled={busy} onClick={() => send({ type: "hive_local/holiday/cancel" }, "Holiday ended")}>End</button>
+    </div>
+  );
+  const modeButtons = (
+    <div className="segmented full">
+      {modes.map((m) => (
+        <button
+          key={m.id}
+          className={s?.mode === m.id || ((preheating || demandFor) && m.id === "schedule") ? "on" : ""}
+          disabled={busy || !s}
+          onClick={() =>
+            send({ type: "hive_local/mode", mode: m.id }, m.id === "schedule" ? "Following the schedule" : m.label)
+          }
+        >
+          {m.label}
+        </button>
+      ))}
+    </div>
+  );
+  const sheetEl = sheet && (
+    <BoostSheet
+      title={preheating ? "Pre-heating" : demandFor ? "Heating for rooms" : boosting ? "Boosting" : "Boost"}
+      subtitle={showDevice ? `${device.name} · ${CHANNEL_LABEL[channel]}` : CHANNEL_LABEL[channel]}
+      water={water}
+      boosting={boosting}
+      preheatFor={preheatFor}
+      demandFor={demandFor}
+      remaining={s?.boost_remaining ?? null}
+      boostTarget={boosting ? s?.setpoint ?? null : null}
+      defaultMinutes={defaultMinutes}
+      defaultTemp={defaultTemp}
+      durations={durations}
+      clampTemp={clampTemp}
+      busy={busy}
+      onBoost={boost}
+      onStop={() => send({ type: "hive_local/cancel_boost" }, demandFor ? "Back to the schedule" : "Boost cancelled").then(() => setSheet(false))}
+      onClose={() => setSheet(false)}
+    />
+  );
+
+  // On its page: the mock-up's card. "Now", the reading and what it's doing, Boost, the
+  // target as an orange bar, then Schedule / Manual / Off.
+  if (page) {
+    const [icon, text, hot]: [string | undefined, string, boolean] = !s
+      ? [undefined, "Waiting for the receiver…", false]
+      : s.mode === "off"
+        ? [undefined, water ? "Off" : "Heating off", false]
+        : holiday && !boosting && !active
+          ? ["bag-suitcase", water ? "Off while away" : `Away, ${s.setpoint}°`, false]
+          : preheating
+            ? ["sun-clock", `Pre-heating to ${s.setpoint}°`, true]
+            : demandFor
+              ? ["home-thermometer-outline", `Heating for ${demandFor}`, true]
+              : boosting
+                ? ["rocket-launch", water ? "Boosting" : `Boosting to ${s.setpoint}°`, true]
+                : water
+                  ? active
+                    ? ["water", "Heating water", true]
+                    : [undefined, "Not heating now", false]
+                  : active
+                    ? ["fire", `Heating to ${target}°`, true]
+                    : frostPeriod
+                      ? ["snowflake", `Frost protection, ${target}°`, false]
+                      : [undefined, target != null ? `Target ${target}°` : "Idle", false];
+    const bigValue = water ? (!s ? "–" : s.mode === "off" ? "Off" : active ? "On" : "Idle") : s?.current_temperature != null ? s.current_temperature.toFixed(1) : "–";
+    return (
+      <section className={`card hero ${channel} ${state}`}>
+        <HeroHead value={bigValue} degrees={!water} status={text} icon={icon} hot={hot} action={boostButton} />
+        {!water && (
+          <HeroStep
+            label={targetLabel || "Target"}
+            value={shownTarget != null && s?.mode !== "off" ? `${shownTarget.toFixed(1)}°` : "–"}
+            disabled={!canAdjust}
+            pending={pending != null}
+            onStep={step}
+          />
+        )}
+        {holidayRow}
+        {modeButtons}
+        {result?.kind === "error" && <div className="status error">{result.text}</div>}
+        {sheetEl}
+      </section>
+    );
+  }
 
   return (
-    <section className={`card device ${channel} ${state} ${page ? "page" : ""}`}>
+    <section className={`card device ${channel} ${state}`}>
       <div
         className="device-head"
-        {...(page ? {} : { role: "button", tabIndex: 0, onClick: onOpen, onKeyDown: (e: React.KeyboardEvent) => e.key === "Enter" && e.target === e.currentTarget && onOpen?.() })}
+        role="button"
+        tabIndex={0}
+        onClick={onOpen}
+        onKeyDown={(e: React.KeyboardEvent) => e.key === "Enter" && e.target === e.currentTarget && onOpen?.()}
       >
         <div className="device-row">
           <span className={`device-icon ${channel}`}><Icon name={water ? "water-boiler" : "radiator"} /></span>
@@ -431,89 +596,13 @@ export function ChannelCard({
             {!water && <span>°</span>}
             <small>{water ? "Now" : "Actual"}</small>
           </div>
-          <button
-            className={`device-action ${boosting ? "boosting" : ""}`}
-            disabled={busy || !s}
-            onClick={(e) => { e.stopPropagation(); setSheet(true); }}
-          >
-            <Icon name={preheating ? "sun-clock" : demandFor ? "home-thermometer-outline" : "rocket-launch"} /> {preheating ? "Pre-heating" : demandFor ? "For rooms" : boosting ? "Boosting" : "Boost"}
-          </button>
+          {boostButton}
         </div>
       </div>
-
-      {open && (
-      <div className="device-body">
-      {/* Heating: the target, up and down (water has no temperature). */}
-      {!water && (
-        <div className="target-row">
-          <div className="target-text">
-            <span className="target-label">{targetLabel || "Target"}</span>
-            <span className="muted small">
-              {!s ? "" : holidayHold && holiday ? (holiday.until ? `While you're away, until ${formatUntil(holiday.until)}` : "While you're away") : s.mode === "off" ? "Turn the heating on to set a target" : s.mode === "schedule" ? "Until the next scheduled change" : s.mode === "boost" ? "Keeps the boost time left" : "Held until you change it"}
-            </span>
-          </div>
-          <div className="target-control">
-            <button className="round target-btn" disabled={!canAdjust} onClick={() => step(-0.5)} aria-label="Lower the target">
-              <Icon name="minus" />
-            </button>
-            <span className={`target-value ${pending != null ? "pending" : ""}`}>
-              {shownTarget != null && s?.mode !== "off" ? `${shownTarget.toFixed(1)}°` : "–"}
-            </span>
-            <button className="round target-btn" disabled={!canAdjust} onClick={() => step(0.5)} aria-label="Raise the target">
-              <Icon name="plus" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {holiday && (
-        <div className="holiday-row">
-          <Icon name="bag-suitcase" />
-          <span className="holiday-text">{holiday.until ? awayUntil : "Away until you're back"}, then back to {holiday.restore_mode === "schedule" ? "the schedule" : modes.find((m) => m.id === holiday.restore_mode)?.label.toLowerCase()}</span>
-          <button className="ghost" disabled={busy} onClick={() => send({ type: "hive_local/holiday/cancel" }, "Holiday ended")}>End</button>
-        </div>
-      )}
-
-      <div className="segmented full">
-        {modes.map((m) => (
-          <button
-            key={m.id}
-            className={s?.mode === m.id || ((preheating || demandFor) && m.id === "schedule") ? "on" : ""}
-            disabled={busy || !s}
-            onClick={() =>
-              send({ type: "hive_local/mode", mode: m.id }, m.id === "schedule" ? "Following the schedule" : m.label)
-            }
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-
-      </div>
-      )}
 
       {result?.kind === "error" && <div className="status error">{result.text}</div>}
 
-      {sheet && (
-        <BoostSheet
-          title={preheating ? "Pre-heating" : demandFor ? "Heating for rooms" : boosting ? "Boosting" : "Boost"}
-          subtitle={showDevice ? `${device.name} · ${CHANNEL_LABEL[channel]}` : CHANNEL_LABEL[channel]}
-          water={water}
-          boosting={boosting}
-          preheatFor={preheatFor}
-          demandFor={demandFor}
-          remaining={s?.boost_remaining ?? null}
-          boostTarget={boosting ? s?.setpoint ?? null : null}
-          defaultMinutes={defaultMinutes}
-          defaultTemp={defaultTemp}
-          durations={durations}
-          clampTemp={clampTemp}
-          busy={busy}
-          onBoost={boost}
-          onStop={() => send({ type: "hive_local/cancel_boost" }, demandFor ? "Back to the schedule" : "Boost cancelled").then(() => setSheet(false))}
-          onClose={() => setSheet(false)}
-        />
-      )}
+      {sheetEl}
     </section>
   );
 }

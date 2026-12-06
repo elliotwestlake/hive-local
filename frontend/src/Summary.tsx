@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatMinutes } from "./api";
 import { Icon } from "./Icon";
-import { heatColor } from "./ScheduleEditor";
 import { DAYS, type Hass, type Limits, type Schedule, type Stats, type Transition } from "./types";
 
 const toMin = (t: string) => {
@@ -69,10 +67,16 @@ export function ScheduleSummary({
   const yesterday = sorted(DAYS[(d + 6) % 7]);
   const isOff = (sp: number) =>
     water ? sp < limits.water_on : sp <= limits.heat_min || (frost != null && (sp === frost || sp <= 5));
-  const label = (t: Transition) => (isOff(t.setpoint) ? "Off" : water ? "On" : `${t.setpoint}°`);
+  const label = (t: Transition) => (isOff(t.setpoint) ? "off" : water ? "on" : `${t.setpoint}°`);
   const warm = today.map((t) => t.setpoint).filter((sp) => !isOff(sp));
   const range = { lo: Math.min(...warm, 99), hi: Math.max(...warm, 0) };
-  const color = (sp: number) => (isOff(sp) ? "var(--hl-off-fill)" : water ? "var(--hl-brand)" : heatColor(sp, range, limits));
+  // Warmer is a stronger orange, as in the chosen design; off is the grey track.
+  const color = (sp: number) =>
+    isOff(sp)
+      ? "var(--hl-off-fill)"
+      : water || range.hi <= range.lo
+        ? "var(--hl-brand)"
+        : `color-mix(in srgb, var(--hl-brand) ${Math.round(45 + (55 * (sp - range.lo)) / (range.hi - range.lo))}%, var(--card-background-color))`;
 
   const start = yesterday.at(-1)?.setpoint ?? today.at(-1)?.setpoint;
   const marks = [...(start != null ? [{ from: 0, sp: start }] : []), ...today.map((t) => ({ from: toMin(t.time), sp: t.setpoint }))];
@@ -84,12 +88,10 @@ export function ScheduleSummary({
         ? schedule
           ? "Nothing today"
           : "Not read yet"
-        : !inUse
-          ? "Not in use"
-          : next
-            ? `${label(next)} at ${next.time}`
+        : next
+            ? `Next: ${label(next)} at ${next.time}`
             : tomorrow[0]
-              ? `${label(tomorrow[0])} at ${tomorrow[0].time} tomorrow`
+              ? `Next: ${label(tomorrow[0])} at ${tomorrow[0].time} tomorrow`
               : "";
 
   return (
@@ -118,7 +120,7 @@ export function ScheduleSummary({
 }
 
 /** The last 7 days' heating (or hot water on) as small bars; tapping it opens the history. */
-export function HistorySummary({ getHass, query, water = false, onOpen }: { getHass: () => Hass; query: Record<string, string>; water?: boolean; onOpen: () => void }) {
+export function HistorySummary({ getHass, query, onOpen }: { getHass: () => Hass; query: Record<string, string>; water?: boolean; onOpen: () => void }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState(false);
   const queryKey = JSON.stringify(query);
@@ -135,7 +137,7 @@ export function HistorySummary({ getHass, query, water = false, onOpen }: { getH
 
   const days = stats?.days ?? [];
   const most = Math.max(1, ...days.map((x) => x.heating_minutes ?? 0));
-  const value = error ? "Not available" : !stats ? "" : !stats.has_data ? "Nothing yet" : `${formatMinutes(Math.round(stats.heating_minutes))} ${water ? "on" : "heating"} in 7 days`;
+  const value = error ? "Not available" : !stats ? "" : !stats.has_data ? "Nothing yet" : `${stats.heating_minutes < 60 ? `${Math.round(stats.heating_minutes)} min` : `${Math.round(stats.heating_minutes / 60)} h`} this week`;
   return (
     <SummaryCard title="History" value={value} onOpen={onOpen}>
       {stats?.has_data && (

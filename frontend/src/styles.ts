@@ -351,6 +351,7 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .ed-name { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); }
 .ed-name:focus { outline: 2px solid var(--hl-brand); outline-offset: -1px; border-color: transparent; }
 .ed-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; overflow: hidden; }
+.ed-inline .ed-group { background: var(--card-background-color); border-radius: var(--hl-radius); }
 .ed .ed-group > * + * { border-top: 1px solid var(--divider-color); }
 .ed-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; font: inherit; color: inherit; box-sizing: border-box; }
 .ed-row:hover:not(:disabled) { background: transparent; }
@@ -378,21 +379,42 @@ button.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-o
 .ed-confirm { flex: 1; min-width: 0; }
 button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 /* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */
-.page-stack { display: flex; flex-direction: column; gap: 16px; }
+/* The top card of a device or room page (Elliot's chosen mock-up, option A). */
+.card.hero { gap: 12px; padding: 16px 18px 18px; }
+.hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.hero-now { display: flex; flex-direction: column; min-width: 0; }
+.hero-big { font-size: 52px; font-weight: 300; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hero-big span { font-size: 30px; vertical-align: top; line-height: 1.3; }
+.hero-status { display: flex; align-items: center; gap: 4px; font-size: 14px; margin-top: 2px; --mdc-icon-size: 16px; }
+.hero-status.hot { color: var(--hl-brand); }
+.card.hero .device-action { min-width: 0; height: auto; padding: 9px 16px; border-radius: 12px; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; --mdc-icon-size: 18px; }
+.card.hero .device-action.boosting { color: #fff; }
+.hero-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 14px; color: #fff; background: linear-gradient(90deg, #FF9F43, var(--hl-brand)); }
+.hero-step.off { background: var(--hl-off-fill); color: var(--secondary-text-color); }
+.hero-pm { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: inherit; background: rgba(255, 255, 255, .22); --mdc-icon-size: 22px; }
+.hero-pm:hover:not(:disabled) { background: rgba(255, 255, 255, .34); }
+.hero-pm:disabled { opacity: .5; }
+.hero-step-mid { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.hero-step-mid small { font-size: 12px; opacity: .9; }
+.hero-step-mid b { font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hero-step-mid b.pending { opacity: .75; }
+.card.hero .room-mode-note, .card.hero .room-sensor-note { margin: 0; }
+.ed-inline .ed-body { gap: 10px; }
+.page-stack { display: flex; flex-direction: column; gap: 10px; }
 button.sum-card { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; gap: 12px; padding: 16px 18px; }
 button.sum-card:hover:not(:disabled) { background: var(--card-background-color); border-color: var(--secondary-text-color); }
 .sum-head { display: flex; align-items: center; gap: 6px; width: 100%; --mdc-icon-size: 20px; }
 .sum-head .icon-wrap { color: var(--secondary-text-color); }
-.sum-title { flex: 1; font-size: 16px; font-weight: 500; }
-.sum-value { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sum-title { flex: 1; font-size: 15px; font-weight: 500; }
+.sum-value { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sum-strip-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-.sum-strip { position: relative; display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--hl-off-fill); }
+.sum-strip { position: relative; display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--hl-off-fill); }
 .sum-strip.idle { opacity: .55; }
 .sum-strip i { display: block; flex-basis: 0; }
 .sum-strip em { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--primary-text-color); }
 .sum-ticks { display: flex; justify-content: space-between; font-size: 11px; }
 .sum-note { width: 100%; }
-.sum-bars { display: flex; align-items: flex-end; gap: 8px; height: 44px; width: 100%; }
+.sum-bars { display: flex; align-items: flex-end; gap: 6px; height: 40px; width: 100%; }
 .sum-bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--hl-brand) 30%, transparent); }
 .sum-bars i.on { background: var(--hl-brand); }
 .ed-inline { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 640px; margin: 0 auto; }
