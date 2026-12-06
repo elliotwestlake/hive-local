@@ -4,6 +4,7 @@ import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { RoomCard } from "./Overview";
 import { PAGE_TITLES, RoomControl, RoomEditor, roomModeText, windowText, type EdPage } from "./Rooms";
+import { usePreheatSender } from "./Preheat";
 import { RoomScheduleDialog, VALVE_LIMITS } from "./RoomSchedule";
 import { Stats } from "./Stats";
 import { HistorySummary, ScheduleSummary } from "./Summary";
@@ -38,6 +39,7 @@ export function RoomPage({
   const [room, setRoom] = useState<Room | null>(null);
   const [gone, setGone] = useState(false);
   const [edPage, setEdPage] = useState<EdPage | null>(null);
+  const preSender = usePreheatSender(getHass, { room_id: roomId });
   useBack(!!edPage, () => setEdPage(null));
   const head = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -96,7 +98,7 @@ export function RoomPage({
 
       {scheduleOpened && (
         <div hidden={tab !== "schedule"}>
-          <RoomScheduleDialog getHass={getHass} room={room} page />
+          <RoomScheduleDialog getHass={getHass} room={room} page preheat={room.preheat ? { info: room.preheat, current: room.current_temperature, room: true, ...preSender } : undefined} />
         </div>
       )}
       {tab === "history" && <Stats getHass={getHass} devices={devices} roomId={room.id} />}
@@ -123,7 +125,7 @@ export function RoomPage({
                   head={headEl}
                   control={(boost) => <RoomControl getHass={getHass} room={room} page boost={boost} />}
                 />
-                <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} onOpen={() => onTab("schedule")} />
+                <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} preheat={room.preheat ?? undefined} current={room.current_temperature} onOpen={() => onTab("schedule")} />
                 <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />
               </div>
             )

@@ -80,6 +80,12 @@ STATUS.e1.heat.demand = { enabled: !!DEMAND, outside_schedule: false, active: DE
   calling: DEMAND === "1" ? ["Bedroom"] : [], setpoint: DEMAND === "1" ? 22.5 : null, reason: DEMAND === "1" ? null : DEMAND ? "warm" : "off" };
 if (DEMAND === "1") STATUS.e1.heat.status = { ...STATUS.e1.heat.status, mode: "boost", boost_remaining: 24, setpoint: 22.5, heating: true };
 if (DEMAND === "1") STATUS.e1.heat.preheat = { ...STATUS.e1.heat.preheat, next: null };
+// ?preheat=run: pre-heating for 16:30 now; =off: pre-heat turned off.
+if (params.get("preheat") === "run") {
+  STATUS.e1.heat.preheat.active_for = "16:30";
+  STATUS.e1.heat.status = { ...STATUS.e1.heat.status, mode: "boost", boost_remaining: 25 };
+}
+if (params.get("preheat") === "off") STATUS.e1.heat.preheat = { ...STATUS.e1.heat.preheat, enabled: false, next: null };
 
 // ?holiday=1: away until four days from now at 14:00 (heating on the holiday's 12° boost, hot water off).
 // ?holiday=open: away until you're back (the Away toggle), rooms included.

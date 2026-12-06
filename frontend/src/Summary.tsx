@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
-import { DAYS, type Hass, type Limits, type Schedule, type Stats, type Transition } from "./types";
+import { clock, leadMinutes } from "./Preheat";
+import { DAYS, type Hass, type Limits, type PreheatInfo, type Schedule, type Stats, type Transition } from "./types";
 
 const toMin = (t: string) => {
   const [h, m] = t.split(":").map(Number);
@@ -32,6 +33,8 @@ export function ScheduleSummary({
   limits,
   frost,
   inUse,
+  preheat,
+  current,
   onOpen,
 }: {
   getHass: () => Hass;
@@ -43,6 +46,10 @@ export function ScheduleSummary({
   frost?: number | null;
   /** Whether the schedule is being followed now (the mode). */
   inUse: boolean;
+  /** Heating and rooms: shown as a striped lead-in before the rise it warms up for. */
+  preheat?: PreheatInfo;
+  /** The temperature now, to estimate when the next pre-heat starts. */
+  current?: number | null;
   onOpen: () => void;
 }) {
   const [schedule, setSchedule] = useState<Schedule | null | undefined>(undefined);
@@ -94,6 +101,24 @@ export function ScheduleSummary({
               ? `Next: ${label(tomorrow[0])} at ${tomorrow[0].time} tomorrow`
               : "";
 
+  // Pre-heat: the running one, else the one planned, else an estimate for the next rise today.
+  let pre: { from: number | null; to: number; on: boolean; text: string } | null = null;
+  if (preheat?.enabled && inUse && !water) {
+    const nx = preheat.next;
+    if (preheat.active_for) {
+      const start = nx && nx.at === preheat.active_for ? nx.start : null;
+      pre = { from: start ? toMin(start) : nowMin, to: toMin(preheat.active_for), on: true, text: start ? `Pre-heating since ${start}, ready ${preheat.active_for}` : `Pre-heating, ready ${preheat.active_for}` };
+    } else if (nx?.skipped) pre = { from: null, to: toMin(nx.at), on: false, text: `Pre-heat skipped for ${nx.at}` };
+    else if (nx) pre = { from: toMin(nx.start), to: toMin(nx.at), on: false, text: `Pre-heat from ${nx.start}, ready by ${nx.at}` };
+    else if (next && preheat.rate != null) {
+      const i = today.indexOf(next);
+      const before = i > 0 ? today[i - 1].setpoint : start;
+      const lead = !isOff(next.setpoint) && before != null && (isOff(before) || next.setpoint > before) ? leadMinutes(preheat, next.setpoint, current) : null;
+      if (lead != null) pre = { from: toMin(next.time) - lead, to: toMin(next.time), on: false, text: `Pre-heat from about ${clock(toMin(next.time) - lead)}, ready by ${next.time}` };
+    } else if (preheat.rate == null) pre = { from: null, to: 0, on: false, text: "Pre-heat is learning how fast it warms up" };
+    if (pre?.from != null && (pre.to <= pre.from || pre.to > 1440)) pre.from = null; // runs past midnight: just the line
+  }
+
   return (
     <SummaryCard title="Schedule" value={value} onOpen={onOpen}>
       {today.length > 0 && (
@@ -103,6 +128,7 @@ export function ScheduleSummary({
               const end = marks[i + 1]?.from ?? 1440;
               return end > m.from ? <i key={i} style={{ flexGrow: end - m.from, background: color(m.sp) }} title={`${String(Math.floor(m.from / 60)).padStart(2, "0")}:${String(m.from % 60).padStart(2, "0")}`} /> : null;
             })}
+            {pre?.from != null && <b className={`sum-pre ${pre.on ? "on" : ""}`} style={{ left: `${(Math.max(0, pre.from) / 1440) * 100}%`, width: `${((pre.to - Math.max(0, pre.from)) / 1440) * 100}%` }} />}
             <em style={{ left: `${(nowMin / 1440) * 100}%` }} />
           </span>
           <span className="sum-ticks muted">
@@ -112,6 +138,12 @@ export function ScheduleSummary({
             <span>18</span>
             <span>24</span>
           </span>
+        </span>
+      )}
+      {pre && today.length > 0 && (
+        <span className={`sum-preline ${pre.on ? "on" : ""}`}>
+          <Icon name="sun-clock" />
+          <span>{pre.text}</span>
         </span>
       )}
       {schedule === null && <span className="muted small sum-note">Open it to read it from the {"room_id" in which ? "valves" : "receiver"}.</span>}

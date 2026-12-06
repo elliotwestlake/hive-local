@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { awayText, roomsLabel } from "./api";
 import { Icon } from "./Icon";
 import { ChannelCard } from "./Overview";
+import { usePreheatSender, type PreheatControl } from "./Preheat";
 import { ScheduleEditor } from "./ScheduleEditor";
 import { Stats } from "./Stats";
 import { HistorySummary, ScheduleSummary } from "./Summary";
@@ -56,6 +57,8 @@ export function DevicePage({
   const name = CHANNEL_LABEL[channel];
   // On schedule, or pre-heating / heating for rooms (both are the schedule at work).
   const inUse = s?.mode === "schedule" || (s?.mode === "boost" && !!(info?.preheat?.active_for || info?.demand?.active));
+  const preSender = usePreheatSender(getHass, { entry_id: device.entry_id });
+  const preheat: PreheatControl | undefined = channel === "heat" && info?.preheat ? { info: info.preheat, current: s?.current_temperature, ...preSender } : undefined;
 
   const headEl = (
     <div className="page-head" ref={head}>
@@ -76,13 +79,13 @@ export function DevicePage({
       {tab === "control" && (
         <div className="page-stack">
           <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page head={headEl} />
-          <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} onOpen={() => onTab("schedule")} />
+          <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} preheat={preheat?.info} current={s?.current_temperature} onOpen={() => onTab("schedule")} />
           <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
         </div>
       )}
       {scheduleOpened && (
         <div hidden={tab !== "schedule"}>
-          <ScheduleEditor getHass={getHass} device={device} channel={channel} limits={limits} mode={s?.mode ?? null} preheatFor={s?.mode === "boost" ? info?.preheat?.active_for ?? null : null} demandFor={s?.mode === "boost" && info?.demand?.active ? roomsLabel(info.demand.rooms) : null} />
+          <ScheduleEditor getHass={getHass} device={device} channel={channel} limits={limits} preheat={preheat} mode={s?.mode ?? null} preheatFor={s?.mode === "boost" ? info?.preheat?.active_for ?? null : null} demandFor={s?.mode === "boost" && info?.demand?.active ? roomsLabel(info.demand.rooms) : null} />
         </div>
       )}
       {tab === "history" && <Stats getHass={getHass} devices={[device]} channel={channel} />}
