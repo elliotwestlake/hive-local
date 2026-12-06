@@ -52,6 +52,8 @@ interface EditorProps {
   onDone: () => void;
   /** In a dialog (a sheet from the bottom on phones) rather than a card. */
   dialog?: boolean;
+  /** On the room page's Settings tab: no frame or Save, each change is saved as it's made. */
+  inline?: boolean;
 }
 
 /**
@@ -345,7 +347,7 @@ function windowHow(enabled: boolean, sensors: number, method: Room["window_metho
 type EdPage = "valves" | "temperature" | "windows" | "heating";
 const PAGE_TITLES: Record<EdPage, string> = { valves: "Radiator valves", temperature: "Temperature", windows: "Open windows", heating: "Heated by" };
 
-export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
+export function RoomEditor({ getHass, room, onDone, dialog, inline }: EditorProps) {
   // The first page, or one of its sub-pages; Escape goes back before it closes.
   const [page, setPage] = useState<EdPage | null>(null);
   const [back, setBack] = useState(false);
@@ -479,6 +481,104 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
     ),
   };
 
+  const mainPage = (
+    <>
+      <EdSection title="Name">
+        <input className="ed-name" id={`room-name-${room?.id ?? "new"}`} type="text" value={name} maxLength={40} placeholder="Lounge" aria-label="Name" onChange={(e) => setName(e.target.value)} />
+      </EdSection>
+      <EdSection title="Set up">
+        <div className="ed-group">
+          <NavRow
+            icon="radiator"
+            title="Radiator valves"
+            value={valves.size ? `${valves.size} valve${valves.size === 1 ? "" : "s"}` : "Choose some"}
+            warn={!valves.size}
+            onOpen={() => open("valves")}
+          />
+          <NavRow icon="thermometer" title="Temperature" value={sensorName ?? "The valves"} onOpen={() => open("temperature")} />
+          <NavRow
+            icon="window-open-variant"
+            title="Open windows"
+            value={!windowDetection ? "Off" : windows.size ? `${windows.size} sensor${windows.size === 1 ? "" : "s"}` : "On"}
+            onOpen={() => open("windows")}
+          />
+          {manyReceivers && <NavRow icon="fire" title="Heated by" value={receiverName ?? "Choose one"} warn={!receiver} onOpen={() => open("heating")} />}
+        </div>
+      </EdSection>
+    </>
+  );
+
+  // On the Settings tab, each change is saved a moment after it's made (taps gathered), and
+  // anything still waiting is sent when the tab closes. Nothing's sent while the room has no
+  // name or no valves, or no receiver when there are several.
+  const valid = !!name.trim() && valves.size > 0 && (!manyReceivers || !!receiver);
+  const payload = { type: "hive_local/rooms/save", room_id: room?.id, name: name.trim(), valves: [...valves].sort(), sensor: sensor || null, receiver: receiver || null, sensor_on_valves: onValves, windows: [...windows].sort(), window_detection: windowDetection };
+  const key = JSON.stringify(payload);
+  const savedKey = useRef(key);
+  const latest = useRef({ payload, key, valid });
+  latest.current = { payload, key, valid };
+  const saveTimer = useRef<number>();
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const saveNow = async () => {
+    window.clearTimeout(saveTimer.current);
+    const { payload: msg, key: k, valid: ok } = latest.current;
+    if (!ok || k === savedKey.current) return;
+    savedKey.current = k;
+    setSaveState("saving");
+    setError("");
+    try {
+      await getHass().callWS(msg);
+      setSaveState("saved");
+    } catch (e) {
+      savedKey.current = "";
+      setSaveState("idle");
+      setError(errorText(e));
+    }
+  };
+  useEffect(() => {
+    if (!inline || !room || !valid || key === savedKey.current) return;
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(saveNow, 700);
+  }, [inline, key, valid]);
+  useEffect(() => () => void (inline && saveNow()), []);
+
+  if (inline && room) {
+    const hint = !name.trim() ? "Give the room a name to save it" : !valves.size ? "A room needs at least one valve: not saved" : manyReceivers && !receiver ? "Choose what heats it to save it" : null;
+    return (
+      <div className="ed ed-inline">
+        {page && (
+          <button type="button" className="ed-back" onClick={() => open(null)}>
+            <Icon name="chevron-left" />
+            <span>{PAGE_TITLES[page]}</span>
+          </button>
+        )}
+        <div className={`ed-body ${back ? "back" : ""}`} key={page ?? "main"}>
+          {page ? pages[page]() : mainPage}
+          {!page && (
+            <div className="ed-group">
+              {confirmDelete ? (
+                <div className="ed-row">
+                  <span className="ed-text"><span>Delete {room.name}?</span><span className="muted small">The valves keep their settings</span></span>
+                  <button type="button" className="ghost" onClick={() => setConfirmDelete(false)}>Keep</button>
+                  <button type="button" className="danger solid" disabled={busy} onClick={() => run({ type: "hive_local/rooms/delete", room_id: room.id })}>Delete</button>
+                </div>
+              ) : (
+                <button type="button" className="ed-row ed-delete" onClick={() => setConfirmDelete(true)}>
+                  <Icon name="delete-outline" />
+                  <span className="ed-text"><span>Delete room</span></span>
+                </button>
+              )}
+            </div>
+          )}
+          {error && <div className="status error">{error}</div>}
+          <div className={`ed-saved small ${hint ? "warn" : "muted"}`} aria-live="polite">
+            {hint ?? (saveState === "saving" ? "Saving…" : saveState === "saved" ? <><Icon name="check" /> Saved</> : "Changes save as you make them")}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <EditorFrame dialog={!!dialog} label={title} onClose={onDone} className="ed">
       <form
@@ -521,28 +621,7 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
             pages[page]()
           ) : (
             <>
-              <EdSection title="Name">
-                <input className="ed-name" id={`room-name-${room?.id ?? "new"}`} type="text" value={name} maxLength={40} placeholder="Lounge" aria-label="Name" onChange={(e) => setName(e.target.value)} />
-              </EdSection>
-              <EdSection title="Set up">
-                <div className="ed-group">
-                  <NavRow
-                    icon="radiator"
-                    title="Radiator valves"
-                    value={valves.size ? `${valves.size} valve${valves.size === 1 ? "" : "s"}` : "Choose some"}
-                    warn={!valves.size}
-                    onOpen={() => open("valves")}
-                  />
-                  <NavRow icon="thermometer" title="Temperature" value={sensorName ?? "The valves"} onOpen={() => open("temperature")} />
-                  <NavRow
-                    icon="window-open-variant"
-                    title="Open windows"
-                    value={!windowDetection ? "Off" : windows.size ? `${windows.size} sensor${windows.size === 1 ? "" : "s"}` : "On"}
-                    onOpen={() => open("windows")}
-                  />
-                  {manyReceivers && <NavRow icon="fire" title="Heated by" value={receiverName ?? "Choose one"} warn={!receiver} onOpen={() => open("heating")} />}
-                </div>
-              </EdSection>
+              {mainPage}
             </>
           )}
           {error && <div className="status error">{error}</div>}
@@ -636,7 +715,7 @@ export function roomModeText(room: Room): string {
  * A room's Control tab (its page, like the heating's): the target, Schedule / Manual / Off,
  * whether the valves use the room sensor, the valves, and Edit room.
  */
-export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room }) {
+export function RoomControl({ getHass, room, onEdit }: { getHass: () => Hass; room: Room; onEdit?: () => void }) {
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -740,7 +819,7 @@ export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room
         </ul>
       </div>
       <div className="room-sheet-actions">
-        <button className="ghost" onClick={() => setEditing(true)}><Icon name="pencil-outline" /> Edit room</button>
+        <button className="ghost" onClick={() => (onEdit ? onEdit() : setEditing(true))}><Icon name="pencil-outline" /> Edit room</button>
       </div>
       {editing && <RoomEditor getHass={getHass} room={room} onDone={() => setEditing(false)} dialog />}
     </section>

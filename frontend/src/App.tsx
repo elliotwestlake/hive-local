@@ -63,9 +63,9 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
   }, [getHass]);
 
   // A room opens its own page, like heating's (Control · Schedule · History).
-  const openRoom = (id: string) => {
+  const openRoom = (id: string, on: DeviceTab = "control") => {
     setOpenedRoom(id);
-    setDeviceTab("control");
+    setDeviceTab(on);
   };
   const closeRoom = useCallback(() => setOpenedRoom(null), []);
   const openDevice = (entry: string, channel: Channel) => {
@@ -146,7 +146,7 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
             )}
             {tab === "devices" && devices.length > 0 && <Devices getHass={getHass} devices={devices} status={status} limits={limits} onOpenDevice={openDevice} />}
             {tab === "stats" && devices.length > 0 && <Stats getHass={getHass} devices={devices} />}
-            {tab === "settings" && devices.length > 0 && <Settings getHass={getHass} devices={devices} status={status} onSetup={() => setOnboarding(true)} />}
+            {tab === "settings" && devices.length > 0 && <Settings getHass={getHass} devices={devices} status={status} onSetup={() => setOnboarding(true)} onOpenRoom={(id) => openRoom(id, "settings")} />}
           </>
         )}
       </main>

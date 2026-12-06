@@ -18,7 +18,7 @@ Go to **Settings → Rooms**.
 
 In the valve list, the bulb button (**Find**) makes a valve flash its light, to tell which is which (if Home Assistant has an Identify button for it). Valves are listed with the ones in the matching area first, then valves in no room, then valves already in another room. With more than eight, there's a search box.
 
-Tap a room in Settings to edit or delete it.
+To change a room, open it and go to its **Settings** tab (or tap it in Settings): its name, valves, temperature sensor and what heats it. Changes save as you make them, and Delete room is at the bottom.
 
 ## Using a room
 
