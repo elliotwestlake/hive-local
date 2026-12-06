@@ -6121,11 +6121,6 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 			id: "water",
 			label: "Hot water",
 			icon: "water-boiler"
-		}] : [],
-		...o.length ? [{
-			id: "rooms",
-			label: "Rooms",
-			icon: "home-thermometer-outline"
 		}] : []
 	];
 	return /* @__PURE__ */ (0, f.jsx)("div", {
@@ -6139,8 +6134,7 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 				getHass: e,
 				devices: t,
 				status: n,
-				limits: r,
-				rooms: o
+				limits: r
 			}),
 			/* @__PURE__ */ (0, f.jsx)("h3", {
 				className: "home-section",
@@ -6172,7 +6166,7 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 					showDevice: m,
 					limits: r,
 					onOpen: () => i(t.entry_id, a)
-				}, `${t.entry_id}-${a}`)), (c === "all" || c === "rooms") && o.map((i) => {
+				}, `${t.entry_id}-${a}`)), (c === "all" || c === "heat") && o.map((i) => {
 					let o = n[i.receiver ?? t[0]?.entry_id ?? ""]?.heat;
 					return /* @__PURE__ */ (0, f.jsx)(ne, {
 						getHass: e,
@@ -6188,51 +6182,51 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 		] })
 	});
 }
-function N({ getHass: e, devices: t, status: n, limits: r, rooms: i }) {
-	let [a, o] = (0, u.useState)(null), [s, c] = (0, u.useState)(null), [l, d] = (0, u.useState)(!1), m = t.length > 1, h = async (t, n, r) => {
-		o(t);
+function N({ getHass: e, devices: t, status: n, limits: r }) {
+	let [i, a] = (0, u.useState)(null), [o, s] = (0, u.useState)(null), [c, l] = (0, u.useState)(!1), d = t.length > 1, m = async (t, n, r) => {
+		a(t);
 		try {
 			for (let t of n) await e().callWS(t);
-			return c({
+			return s({
 				ok: !0,
 				text: r
 			}), !0;
 		} catch (e) {
-			return c({
+			return s({
 				ok: !1,
 				text: b(e)
 			}), !1;
 		} finally {
-			o(null);
+			a(null);
 		}
-	}, g = [], _ = t.flatMap((e) => e.channels.map((t) => ({
+	}, h = [], g = t.flatMap((e) => e.channels.map((t) => ({
 		d: e,
 		c: t,
 		info: n[e.entry_id]?.[t]
-	}))), v = _.map(({ info: e }) => e?.holiday).find((e) => e), y = _.find(({ c: e }) => e === "heat")?.info;
-	v ? g.push({
+	}))), _ = g.map(({ info: e }) => e?.holiday).find((e) => e), v = g.find(({ c: e }) => e === "heat")?.info;
+	_ ? h.push({
 		id: "holiday-end",
-		label: v.until ? `I'm back · away until ${T(v.until)}` : "I'm back",
+		label: _.until ? `I'm back · away until ${T(_.until)}` : "I'm back",
 		icon: "home-import-outline",
 		kind: "neutral",
 		msgs: [{ type: "hive_local/holiday/cancel" }],
 		done: "Welcome back: everything's back to what it was doing"
-	}) : g.push({
+	}) : h.push({
 		id: "holiday",
 		label: "Away",
 		icon: "bag-suitcase",
 		kind: "neutral",
 		msgs: [],
 		done: "",
-		open: () => d(!0)
+		open: () => l(!0)
 	});
 	for (let e of t) for (let t of e.channels) {
 		let r = n[e.entry_id]?.[t];
 		if (r?.status?.mode === "boost" && !r?.holiday?.holding) continue;
-		let a = D(r?.boost_minutes ?? 30), o = t === "heat" && i.some((t) => t.receiver == null || t.receiver === e.entry_id), s = t === "water" ? "hot water" : o ? "heating and rooms" : "heating";
-		g.push({
+		let i = D(r?.boost_minutes ?? 30), a = t === "water" ? "hot water" : "heating";
+		h.push({
 			id: `boost-${e.entry_id}-${t}`,
-			label: `Boost ${s} · ${a}${m ? ` (${e.name})` : ""}`,
+			label: `Boost ${a} · ${i}${d ? ` (${e.name})` : ""}`,
 			icon: "rocket-launch",
 			kind: t,
 			msgs: [{
@@ -6240,22 +6234,22 @@ function N({ getHass: e, devices: t, status: n, limits: r, rooms: i }) {
 				entry_id: e.entry_id,
 				channel: t
 			}],
-			done: `Boosting ${s} for ${a}`
+			done: `Boosting ${a} for ${i}`
 		});
 	}
-	let x = t.flatMap((e) => e.channels.filter((t) => {
+	let y = t.flatMap((e) => e.channels.filter((t) => {
 		let r = n[e.entry_id]?.[t], i = r?.status?.mode;
 		return i && i !== "schedule" && !r?.holiday && !r?.demand?.active;
 	}).map((t) => ({
 		d: e,
 		c: t
 	})));
-	return x.length && g.push({
+	return y.length && h.push({
 		id: "schedule",
 		label: "Everything back to schedule",
 		icon: "calendar-clock",
 		kind: "neutral",
-		msgs: x.map(({ d: e, c: t }) => n[e.entry_id]?.[t]?.status?.mode === "boost" ? {
+		msgs: y.map(({ d: e, c: t }) => n[e.entry_id]?.[t]?.status?.mode === "boost" ? {
 			type: "hive_local/cancel_boost",
 			entry_id: e.entry_id,
 			channel: t
@@ -6269,33 +6263,33 @@ function N({ getHass: e, devices: t, status: n, limits: r, rooms: i }) {
 	}), /* @__PURE__ */ (0, f.jsxs)(f.Fragment, { children: [
 		/* @__PURE__ */ (0, f.jsx)("div", {
 			className: "quick",
-			children: g.map((e) => /* @__PURE__ */ (0, f.jsxs)("button", {
+			children: h.map((e) => /* @__PURE__ */ (0, f.jsxs)("button", {
 				className: `quick-action ${e.kind}`,
-				disabled: a != null,
-				onClick: () => e.open ? e.open() : h(e.id, e.msgs, e.done),
+				disabled: i != null,
+				onClick: () => e.open ? e.open() : m(e.id, e.msgs, e.done),
 				children: [/* @__PURE__ */ (0, f.jsx)("span", {
 					className: "quick-icon",
-					children: /* @__PURE__ */ (0, f.jsx)(p, { name: a === e.id ? "timer-sand" : e.icon })
+					children: /* @__PURE__ */ (0, f.jsx)(p, { name: i === e.id ? "timer-sand" : e.icon })
 				}), /* @__PURE__ */ (0, f.jsx)("span", {
 					className: "quick-label",
 					children: e.label
 				})]
 			}, e.id))
 		}),
-		s && /* @__PURE__ */ (0, f.jsx)("div", {
-			className: `status ${s.ok ? "ok" : "error"}`,
-			children: s.text
+		o && /* @__PURE__ */ (0, f.jsx)("div", {
+			className: `status ${o.ok ? "ok" : "error"}`,
+			children: o.text
 		}),
-		l && /* @__PURE__ */ (0, f.jsx)(ee, {
-			hasHeat: _.some(({ c: e }) => e === "heat"),
-			hasWater: _.some(({ c: e }) => e === "water"),
-			frost: y?.frost_temperature ?? 12,
-			busy: a != null,
-			onGo: (e) => h("holiday", [{
+		c && /* @__PURE__ */ (0, f.jsx)(ee, {
+			hasHeat: g.some(({ c: e }) => e === "heat"),
+			hasWater: g.some(({ c: e }) => e === "water"),
+			frost: v?.frost_temperature ?? 12,
+			busy: i != null,
+			onGo: (e) => m("holiday", [{
 				type: "hive_local/holiday/set",
 				...e ? { until: e.toISOString() } : {}
-			}], e ? `Away until ${T(e)}` : "Away until you're back").then((e) => e && d(!1)),
-			onClose: () => d(!1)
+			}], e ? `Away until ${T(e)}` : "Away until you're back").then((e) => e && l(!1)),
+			onClose: () => l(!1)
 		})
 	] });
 }
