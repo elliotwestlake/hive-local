@@ -22,6 +22,7 @@ from .schedule_library_store import DATA_SCHEDULE_LIBRARY
 from .settings import DATA_SETTINGS
 from .tidy import DATA_TIDY
 from .valve_sensor_controller import DATA_VALVE_SENSORS
+from .window_controller import DATA_WINDOWS
 
 TO_REDACT = {CONF_DEVICE_ID, "unique_id", "ieee", "identifiers", "connections", "serial_number"}
 
@@ -63,6 +64,7 @@ async def async_get_config_entry_diagnostics(
         "valve_sensors": vs.diagnostics() if (vs := hass.data.get(DATA_VALVE_SENSORS)) else None,
         "room_boosts": rbs.diagnostics() if (rbs := hass.data.get(DATA_ROOM_BOOSTS)) else None,
         "room_preheat": rph.diagnostics() if (rph := hass.data.get(DATA_ROOM_PREHEAT)) else None,
+        "windows": win.diagnostics() if (win := hass.data.get(DATA_WINDOWS)) else None,
         "house_settings": _settings(hass),
         "tidy": dict(tidy.changed) if (tidy := hass.data.get(DATA_TIDY)) else None,
         # How many schedule versions are kept, and the profiles' names (issue #7).

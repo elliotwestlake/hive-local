@@ -4,7 +4,7 @@ import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { RoomCard } from "./Overview";
 import { RoomPreheatCard } from "./Preheat";
-import { PAGE_TITLES, RoomControl, RoomEditor, roomModeText, type EdPage } from "./Rooms";
+import { PAGE_TITLES, RoomControl, RoomEditor, roomModeText, windowText, type EdPage } from "./Rooms";
 import { RoomScheduleDialog, VALVE_LIMITS } from "./RoomSchedule";
 import { Stats } from "./Stats";
 import { HistorySummary, ScheduleSummary } from "./Summary";
@@ -83,7 +83,10 @@ export function RoomPage({
       </button>
       <div className="page-title">
         <h2>{sub ?? room.name}</h2>
-        <span className="muted small">{sub ? room.name : subtitle}</span>
+        <span className="muted small">
+          {sub ? room.name : subtitle}
+          {!sub && windowText(room) && <span className="warn"> · {windowText(room)}</span>}
+        </span>
       </div>
     </div>
   );

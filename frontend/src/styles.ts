@@ -285,6 +285,7 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .sensor-toggle-main { justify-content: flex-start; gap: 12px; padding: 11px 14px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; text-align: left; }
 .sensor-toggle-main:hover:not(:disabled) { background: transparent; }
 .sensor-toggle .warn { color: var(--warning-color, #ffa600); }
+.page-title .warn { color: var(--warning-color, #ffa600); font-weight: 500; }
 .room-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; text-align: left; justify-content: flex-start; }
 .room-sheet-row > span:nth-child(2) { flex: 1; }
 .room-sheet-row .icon-wrap { color: var(--secondary-text-color); }
@@ -371,6 +372,10 @@ button.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-o
 .ed-foot .primary { min-width: 96px; }
 .ed-foot .spacer { flex: 1; }
 .ed-foot button.danger-text { color: var(--error-color, #db4437); }
+.ed-divider { padding: 7px 14px; font-size: 12px; font-weight: 500; color: var(--secondary-text-color); background: var(--hl-soft); }
+.ed .valve-list > * + * { border-top: 1px solid var(--divider-color); }
+.window-state { display: inline-flex; align-items: center; gap: 5px; color: var(--secondary-text-color); white-space: nowrap; --mdc-icon-size: 18px; }
+.window-state.open { color: var(--warning-color, #ffa600); font-weight: 500; }
 .ed-confirm { flex: 1; min-width: 0; }
 button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 /* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */

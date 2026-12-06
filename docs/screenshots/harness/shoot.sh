@@ -34,6 +34,12 @@ shot overview 900,760 "tab=Overview"
 shot schedule 900,860 "tab=Overview&open=1&view=Schedule"
 shot controls 900,760 "tab=Overview&click=Boost"
 shot rooms 900,760 "tab=Overview&room=Lounge"
+# Open windows (#9): the room card and page with a window sensor open, a guess from a drop, and the room page's Open windows row.
+shot window-card 900,760 "tab=Overview&window=sensor"
+shot window-page 900,900 "tab=Overview&window=sensor&room=Lounge"
+shot window-drop 900,900 "tab=Overview&window=drop&room=Lounge"
+shot window-editor 900,1000 "tab=Overview&window=sensor&room=Lounge&click=Open%20windows"
+shot window-editor-drop 900,1000 "tab=Overview&window=drop&room=Lounge&click=Open%20windows"
 shot room-schedule 900,900 "tab=Overview&room=Lounge&click=Schedule%20on%20the%20valves"
 # Rooms call for heat (#4): the card, its sheet, the device page and the Settings rows.
 shot demand 900,760 "tab=Overview&demand=1"
@@ -64,7 +70,7 @@ shot onboarding-outside 900,860 "tab=Overview&onboarding=1&click=Next&click=Next
 shot onboarding-done 900,860 "tab=Overview&onboarding=1&click=Next&click=Next&click=Next&click=Next"
 shot phone-onboarding 390,770 "tab=Overview&narrow=1&onboarding=1"
 # A room's page, like heating's: Control, Schedule (on the valves) and History; and on a phone.
-shot room-page 900,1700 "tab=Overview&room=Lounge"
+shot room-page 900,1800 "tab=Overview&room=Lounge"
 shot heating-page 900,1200 "tab=Overview&open=1"
 shot room-page-schedule 900,1100 "tab=Overview&room=Lounge&view=Schedule"
 shot room-page-schedule-old-off 900,1100 "tab=Overview&room=Lounge&view=Schedule&oldoff=1"
@@ -86,9 +92,9 @@ shot room-sensor-partly 900,760 "tab=Overview&room=Lounge&valvesensor=partly"
 shot room-sensor-lost 900,760 "tab=Overview&room=Lounge&valvesensor=lost"
 shot room-editor-sensor 900,900 "tab=Overview&room=Lounge&click=Temperature"
 # The room page's Settings tab: its first page, the valves page, and a phone with two receivers (Heated by).
-shot room-editor 900,1700 "tab=Overview&room=Lounge"
+shot room-editor 900,1800 "tab=Overview&room=Lounge"
 shot room-editor-valves 900,1100 "tab=Overview&room=Lounge&click=Radiator%20valves"
-shot phone-room-editor 390,1600 "tab=Overview&receivers=2&room=Lounge"
+shot phone-room-editor 390,1700 "tab=Overview&receivers=2&room=Lounge"
 # Adding a room still uses the dialog.
 shot room-new 900,900 "tab=Settings&click=Add%20a%20room"
 # Schedule versions and profiles (#7): the icon buttons, Copy's menu, the two sheets, a restored version and on a phone.
@@ -141,6 +147,7 @@ for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "heating-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
+           "window-card", "window-page", "window-drop", "window-editor", "window-editor-drop",
            "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(

@@ -132,6 +132,32 @@ const ROOMS = [
     heating_valves: [], unavailable: [], lowest_battery: 66, battery_low: false,
   },
 ];
+// ?window=sensor|drop|valve: a window open in the Lounge (#9): its window sensor (the valves at
+// frost protection), a sharp drop, or a valve that closed itself.
+const WINDOW = params.get("window");
+ROOMS[0].windows = WINDOW === "sensor" ? ["binary_sensor.lounge_window"] : [];
+ROOMS[0].window_detection = true;
+ROOMS[0].window_method = WINDOW === "sensor" ? "sensors" : WINDOW === "valve" ? "valves" : "drop";
+if (WINDOW) {
+  const held = WINDOW !== "valve";
+  Object.assign(ROOMS[0], {
+    window: {
+      source: WINDOW,
+      since: new Date(Date.now() - 6 * 60000).toISOString(),
+      until: WINDOW === "drop" ? new Date(Date.now() + 24 * 60000).toISOString() : null,
+      sensors: WINDOW === "sensor" ? ["Lounge window"] : [],
+      valves: WINDOW === "valve" ? ["Bay window valve"] : [],
+    },
+    window_target: held ? 21 : null,
+    target: held ? 12 : 21,
+    frost: 12,
+    heating: false,
+    heating_valves: [],
+    current_temperature: 17.4,
+    battery_low: false,
+  });
+  ROOMS[0].valve_states = ROOMS[0].valve_states.map((v) => ({ ...v, target: held ? 12 : v.target, hvac_action: "idle" }));
+}
 if (HOLIDAY === "open") ROOMS.forEach((r) => Object.assign(r, { away: true, mode: "off", frost: 12, heating: false }));
 
 if (TWO)
@@ -161,6 +187,12 @@ const CANDIDATES = {
   sensors: [
     { entity_id: "sensor.lounge", name: "Lounge temperature", area: "Lounge", state: "19.8", unit: "°C" },
     { entity_id: "sensor.study", name: "Study temperature", area: "Study", state: "18.6", unit: "°C" },
+  ],
+  windows: [
+    { entity_id: "binary_sensor.back_door", name: "Back door", area: "Kitchen", device_class: "door", state: "off" },
+    { entity_id: "binary_sensor.lounge_window", name: "Lounge window", area: "Lounge", device_class: "window", state: WINDOW === "sensor" ? "on" : "off" },
+    { entity_id: "binary_sensor.patio_door", name: "Patio door", area: "Lounge", device_class: "door", state: "off" },
+    { entity_id: "binary_sensor.bedroom_window", name: "Bedroom window", area: "Bedroom", device_class: "window", state: "off" },
   ],
   receivers: RECEIVERS,
 };

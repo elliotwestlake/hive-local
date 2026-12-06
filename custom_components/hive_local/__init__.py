@@ -41,6 +41,7 @@ from .room_preheat_controller import DATA_ROOM_PREHEAT, RoomPreheat
 from .schedule_library_store import DATA_SCHEDULE_LIBRARY, ScheduleLibrary
 from .tidy import DATA_TIDY, Tidy
 from .valve_sensor_controller import DATA_VALVE_SENSORS, ValveSensors
+from .window_controller import DATA_WINDOWS, Windows
 from .transports import Transport, Z2MTransport
 
 _LOGGER = logging.getLogger(__name__)
@@ -88,6 +89,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     rooms.valve_sensors = valve_sensors
     valve_sensors.start()
     hass.data[DATA_VALVE_SENSORS] = valve_sensors
+    windows = Windows(hass, rooms)
+    await windows.async_load()
+    rooms.windows = windows
+    windows.start()
+    hass.data[DATA_WINDOWS] = windows
     settings = HouseSettings(hass)
     await settings.async_load()
     hass.data[DATA_SETTINGS] = settings
