@@ -453,4 +453,10 @@ if (scroll) {
   panel.shadowRoot.querySelector(".valve-list").scrollTop = Number(scroll);
   await wait(200);
 }
+// ?edscroll=end scrolls the room editor's body to the bottom (Temperature, Open windows).
+if (params.get("edscroll") === "end") {
+  const body = panel.shadowRoot.querySelector(".ed-body");
+  if (body) body.scrollTop = body.scrollHeight;
+  await wait(200);
+}
 document.title = "ready";

@@ -16,7 +16,7 @@ Go to **Settings → Rooms**.
 - **Set up rooms from your areas:** Hive Local suggests a room for each Home Assistant area that has Hive valves not yet in a room, with the area's temperature sensor if it has one. Tick the ones you want. With several receivers, choose which one heats each room.
 - **Add a room:** name it, tick its valves, and optionally pick a sensor.
 
-In the valve list, **Find** makes a valve flash its light, to tell which is which (if Home Assistant has an Identify button for it). Valves are listed with the ones in the matching area first, then valves in no room, then valves already in another room. With more than eight, there's a search box.
+In the valve list, the bulb button (**Find**) makes a valve flash its light, to tell which is which (if Home Assistant has an Identify button for it). Valves are listed with the ones in the matching area first, then valves in no room, then valves already in another room. With more than eight, there's a search box.
 
 Tap a room in Settings to edit or delete it.
 
@@ -40,7 +40,7 @@ A room can stop heating while a window's open. It finds out in one of three ways
 
 The card says **Window open** (a sensor) or **Window open?** (a guess) in amber. The room's page explains what's happening. While a window's open, the room doesn't ask the boiler for heat or start a pre-heat. Changing the target meanwhile sets what the valves go back to. So does anything that turns a valve up, such as its schedule or a boost; the valve is then turned down again.
 
-The **On / Off** switch beside **Open windows** (on by default) is per room, and the line under it says how the room will tell. Turning it off stops Hive Local turning the valves down. A valve's own detection still works, as that's the valve's doing.
+**Turn the valves down**, the switch under **Open windows** (on by default), is per room, and the line under it says how the room will tell. Turning it off stops Hive Local turning the valves down. A valve's own detection still works, as that's the valve's doing.
 
 ## What rooms don't do yet
 

@@ -35,11 +35,13 @@ shot schedule 900,860 "tab=Overview&open=1&click=Schedule"
 shot controls 900,760 "tab=Overview&click=Boost"
 shot rooms 900,760 "tab=Overview&room=Lounge"
 # Open windows (#9): the room card and page with a window sensor open, a guess from a drop, and the editor.
+shot room-editor 900,1300 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room"
+shot phone-room-editor 390,844 "tab=Overview&room=Lounge&click=Edit%20room"
 shot window-card 900,760 "tab=Overview&window=sensor"
 shot window-page 900,900 "tab=Overview&window=sensor&room=Lounge"
 shot window-drop 900,900 "tab=Overview&window=drop&room=Lounge"
-shot window-editor 900,1300 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room"
-shot window-editor-drop 900,1300 "tab=Overview&window=drop&room=Lounge&click=Edit%20room"
+shot window-editor 900,1300 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room&edscroll=end"
+shot window-editor-drop 900,1300 "tab=Overview&window=drop&room=Lounge&click=Edit%20room&edscroll=end"
 shot room-schedule 900,900 "tab=Overview&room=Lounge&click=Schedule%20on%20the%20valves"
 # Rooms call for heat (#4): the card, its sheet, the device page and the Settings rows.
 shot demand 900,760 "tab=Overview&demand=1"
@@ -140,7 +142,7 @@ for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
-           "window-card", "window-page", "window-drop", "window-editor", "window-editor-drop",
+           "window-card", "window-page", "window-drop", "window-editor", "window-editor-drop", "room-editor", "phone-room-editor",
            "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(
