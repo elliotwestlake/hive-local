@@ -379,26 +379,35 @@ button.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-o
 .ed-confirm { flex: 1; min-width: 0; }
 button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 /* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */
-/* The top card of a device or room page (Elliot's chosen mock-up, option A). */
-.card.hero { gap: 12px; padding: 16px 18px 18px; }
-.hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hero-now { display: flex; flex-direction: column; min-width: 0; }
-.hero-big { font-size: 52px; font-weight: 300; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.hero-big span { font-size: 30px; vertical-align: top; line-height: 1.3; }
-.hero-status { display: flex; align-items: center; gap: 4px; font-size: 14px; margin-top: 2px; --mdc-icon-size: 16px; }
-.hero-status.hot { color: var(--hl-brand); }
-.card.hero .device-action { min-width: 0; height: auto; padding: 9px 16px; border-radius: 12px; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; --mdc-icon-size: 18px; }
-.card.hero .device-action.boosting { color: #fff; }
-.hero-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 14px; color: #fff; background: linear-gradient(90deg, #FF9F43, var(--hl-brand)); }
-.hero-step.off { background: var(--hl-off-fill); color: var(--secondary-text-color); }
-.hero-pm { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: inherit; background: rgba(255, 255, 255, .22); --mdc-icon-size: 22px; }
-.hero-pm:hover:not(:disabled) { background: rgba(255, 255, 255, .34); }
-.hero-pm:disabled { opacity: .5; }
-.hero-step-mid { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.hero-step-mid small { font-size: 12px; opacity: .9; }
-.hero-step-mid b { font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.hero-step-mid b.pending { opacity: .75; }
-.card.hero .room-mode-note, .card.hero .room-sensor-note { margin: 0; }
+/* The top of a device or room page (Elliot, 2026-12-06: "coloured top, like a weather app"): a
+   tinted area fading into the page, orange while it heats, grey otherwise; the controls' card
+   overlaps its bottom edge. Full width on phones, a rounded panel on wider screens. */
+.hero-top { display: flex; flex-direction: column; gap: 8px; padding: 12px 18px 64px; border-radius: 24px; color: var(--primary-text-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--secondary-text-color) 16%, var(--primary-background-color)) 0%, color-mix(in srgb, var(--secondary-text-color) 6%, var(--primary-background-color)) 70%, var(--primary-background-color) 100%); }
+.hero-top.hot { background: linear-gradient(180deg, color-mix(in srgb, var(--hl-brand) 58%, var(--primary-background-color)) 0%, color-mix(in srgb, var(--hl-brand) 22%, var(--primary-background-color)) 72%, var(--primary-background-color) 100%); }
+.hero-top .page-head .muted { color: inherit; opacity: .75; }
+.hero-center { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 4px; }
+.hero-big { font-size: 84px; font-weight: 200; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.hero-big span { font-size: 44px; vertical-align: top; line-height: 1.2; }
+.hero-status { display: flex; align-items: center; gap: 5px; font-size: 15px; opacity: .85; --mdc-icon-size: 18px; text-align: center; }
+.card.hero-over { position: relative; margin-top: -48px; gap: 14px; padding: 14px 16px 16px; }
+@media (max-width: 600px) {
+  .hero-top { margin: -20px -16px 0; border-radius: 0; padding: 24px 16px 64px; }
+  .room-page .hero-top { margin-top: -24px; }
+}
+.hero-target { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+.hero-tg { display: flex; align-items: center; gap: 10px; }
+.hero-tg b { min-width: 64px; text-align: center; font-size: 22px; font-weight: 500; color: var(--hl-brand); font-variant-numeric: tabular-nums; }
+.hero-tg b.pending { opacity: .7; }
+.hero-target.off .hero-tg b { color: var(--secondary-text-color); }
+.hero-pm { width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 14%, transparent); --mdc-icon-size: 22px; }
+.hero-pm:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 24%, transparent); }
+.hero-pm:disabled { opacity: .4; }
+.hero-modes { display: flex; gap: 8px; align-items: stretch; }
+.hero-modes .segmented { flex: 1; min-width: 0; }
+.hero-modes .device-action { min-width: 0; height: auto; padding: 0 14px; border-radius: 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; flex: none; --mdc-icon-size: 18px; }
+.hero-modes .device-action.boosting { color: #fff; }
+.card.hero-over .room-mode-note, .card.hero-over .room-sensor-note { margin: 0; }
 .ed-inline .ed-body { gap: 10px; }
 .page-stack { display: flex; flex-direction: column; gap: 10px; }
 button.sum-card { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; gap: 12px; padding: 16px 18px; }
@@ -468,9 +477,12 @@ button.ed-delete, button.ed-delete .ed-text { color: var(--error-color, #db4437)
 /* A device's own page (heating or hot water), opened from its Overview card */
 .device-page { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }
 .device-page .history { max-width: none; }
-.page-head { display: flex; align-items: center; gap: 6px; margin-left: -8px; }
-.page-head .round { width: 44px; height: 44px; }
-.page-head .round .icon-wrap { --mdc-icon-size: 26px; }
+.page-head { display: flex; align-items: center; gap: 6px; }
+.page-head .round { width: 40px; height: 40px; flex: none; margin-right: 6px; background: color-mix(in srgb, var(--primary-text-color) 7%, transparent); }
+.page-head .round:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 12%, transparent); }
+.hero-top .page-head .round { background: color-mix(in srgb, var(--card-background-color) 55%, transparent); }
+.hero-top .page-head .round:hover:not(:disabled) { background: color-mix(in srgb, var(--card-background-color) 80%, transparent); }
+.page-head .round .icon-wrap { --mdc-icon-size: 22px; }
 .page-title { display: flex; flex-direction: column; }
 .page-title h2 { font-size: 24px; font-weight: 700; }
 .page-tabs { margin-top: -6px; }

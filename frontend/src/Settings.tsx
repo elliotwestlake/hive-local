@@ -365,7 +365,7 @@ function RoomSettings({ getHass, onOpenRoom }: { getHass: () => Hass; onOpenRoom
       <p className="muted small settings-help">Group your Hive radiator valves into rooms. Each room then has a card on the Overview.</p>
       <div className="settings-group">
         {(rooms ?? []).map((r) => (
-            <button key={r.id} className="settings-row link" onClick={() => (onOpenRoom ? onOpenRoom(r.id) : setEditing(r.id))}>
+            <button key={r.id} className="settings-row link" data-back={`room:${r.id}`} onClick={() => (onOpenRoom ? onOpenRoom(r.id) : setEditing(r.id))}>
               <span className="device-icon"><Icon name="home-thermometer-outline" /></span>
               <div className="settings-text">
                 <span>{r.name}</span>

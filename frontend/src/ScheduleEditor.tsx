@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useBack } from "./back";
 import {
   DAYS,
   errorText,
@@ -410,6 +411,7 @@ function SlotSheet({
   onDelete: () => void;
   onClose: () => void;
 }) {
+  useBack(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

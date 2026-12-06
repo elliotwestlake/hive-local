@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useBack } from "./back";
 import { formatMinutes } from "./api";
 import { Icon } from "./Icon";
 import { HeroStep } from "./Overview";
@@ -367,6 +368,9 @@ export function RoomEditor({ getHass, room, onDone, dialog, inline, page: shownP
     if (page !== lastPage.current) setBack(page == null);
     lastPage.current = page;
   }, [page]);
+  // As a dialog: the phone's back gesture closes a sub-page, then the dialog.
+  useBack(!!dialog, onDone);
+  useBack(!!dialog && !onPage && !!page, () => open(null));
   useEffect(() => {
     if (!dialog) return;
     const onKey = (e: KeyboardEvent) => {
@@ -738,7 +742,7 @@ export function roomModeText(room: Room): string {
  * A room's Control tab (its page, like the heating's): the target, Schedule / Manual / Off,
  * whether the valves use the room sensor, the valves, and Edit room.
  */
-export function RoomControl({ getHass, room, page = false }: { getHass: () => Hass; room: Room; page?: boolean }) {
+export function RoomControl({ getHass, room, page = false, boost }: { getHass: () => Hass; room: Room; page?: boolean; boost?: ReactNode }) {
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -813,12 +817,15 @@ export function RoomControl({ getHass, room, page = false }: { getHass: () => Ha
           pending={pending != null}
           onStep={(d) => change(shown + d)}
         />
-        <div className="segmented full" role="radiogroup" aria-label="Mode">
-          {ROOM_MODES.map((m) => (
-            <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? "on" : ""} disabled={busy} onClick={() => mode !== m.id && setMode(m.id)}>
-              {m.label}
-            </button>
-          ))}
+        <div className="hero-modes">
+          <div className="segmented full" role="radiogroup" aria-label="Mode">
+            {ROOM_MODES.map((m) => (
+              <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? "on" : ""} disabled={busy} onClick={() => mode !== m.id && setMode(m.id)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+          {boost}
         </div>
         {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°, until you're back.</p>}
         {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold frost protection, {room.frost ?? 12}°.</p>}

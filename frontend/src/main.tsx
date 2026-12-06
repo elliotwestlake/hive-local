@@ -1,5 +1,6 @@
 import { createRoot, Root } from "react-dom/client";
 import { App } from "./App";
+import { panelLeaving } from "./back";
 import { styles } from "./styles";
 import type { Hass } from "./types";
 
@@ -27,6 +28,7 @@ class HiveLocalPanel extends HTMLElement {
   }
 
   connectedCallback() {
+    panelLeaving(false);
     if (!this._root) {
       const shadow = this.shadowRoot ?? this.attachShadow({ mode: "open" });
       const style = document.createElement("style");
@@ -39,6 +41,7 @@ class HiveLocalPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    panelLeaving(true);
     this._root?.unmount();
     this._root = undefined;
     this.shadowRoot?.replaceChildren();

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { CHANNEL_LABEL, errorText, type Channel, type Device, type Hass, type Limits, type StatusMap, type ValveInfo } from "./types";
 
@@ -137,6 +138,7 @@ function ValveCard({ valve: v }: { valve: ValveInfo }) {
 /** "+" on the Devices tab: a receiver through Home Assistant, or how to add a valve. */
 function AddDeviceSheet({ onClose }: { onClose: () => void }) {
   const [valveHelp, setValveHelp] = useState(false);
+  useBack(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

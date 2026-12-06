@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { RoomSetupDialog } from "./Rooms";
 import { DemandRows, TidySettings } from "./Settings";
@@ -37,6 +38,7 @@ export function Onboarding({
   const step = steps[index];
   const last = index === steps.length - 1;
 
+  useBack(true, onDone);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onDone();
     window.addEventListener("keydown", onKey);
