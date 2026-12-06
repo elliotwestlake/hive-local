@@ -253,7 +253,7 @@ export function RoomCard({
   const minutes = Math.min(360, Math.max(15, defaultMinutes));
   const durations = [...new Set([...ROOM_BOOST_MINUTES, minutes])].sort((a, b) => a - b);
   return (
-    <section className={`card device room-device ${room.heating ? "heating" : "idle"}`}>
+    <section className={`card device room-device ${room.heating ? "heating" : "idle"} ${page ? "page" : ""}`}>
       <div className="device-head" {...(page ? {} : { role: "button", tabIndex: 0, onClick: onOpen, onKeyDown: (e: React.KeyboardEvent) => e.key === "Enter" && onOpen?.() })}>
         <div className="device-row">
           <span className="device-icon room"><Icon name="home-thermometer-outline" /></span>

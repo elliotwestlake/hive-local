@@ -23,7 +23,7 @@ interface ValveWrite {
   clock?: { offset: number | null; ok: boolean; set: boolean; was?: number | null };
 }
 
-const LIMITS: Limits = { max_transitions: 6, heat_min: 5, heat_max: 32, boost_min_temp: 5, boost_max_minutes: 360, water_on: 22, water_off: 1 };
+export const VALVE_LIMITS: Limits = { max_transitions: 6, heat_min: 5, heat_max: 32, boost_min_temp: 5, boost_max_minutes: 360, water_on: 22, water_off: 1 };
 const short = (d: string) => d[0].toUpperCase() + d.slice(1, 3);
 
 function clockText(offset: number | null) {
@@ -40,7 +40,7 @@ function clockText(offset: number | null) {
 export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: () => Hass; room: Room; onClose?: () => void; page?: boolean }) {
   const [valves, setValves] = useState<ValveRead[]>([]);
   const [differs, setDiffers] = useState<string[]>([]);
-  const [limits, setLimits] = useState<Limits>(LIMITS);
+  const [limits, setLimits] = useState<Limits>(VALVE_LIMITS);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => !page && e.key === "Escape" && onClose?.();
@@ -57,7 +57,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
       statusLine:
         room.mode === "schedule"
           ? "Your schedule is running. It's kept on each valve, so it runs without Home Assistant; saving writes the changed days to every valve."
-          : `Your schedule isn't being used: the room is ${room.mode === "off" ? "off" : "on Manual"}. Choose Schedule on the Control tab to use it.`,
+          : `Your schedule isn't being used: the room is ${room.mode === "off" ? "off" : "on Manual"}. Choose Schedule on the room's page to use it.`,
       read: async () => {
         const r = await getHass().callWS<{ schedule: Schedule; complete: boolean; differs: string[]; valves: ValveRead[]; limits: Partial<Limits> }>({
           type: "hive_local/rooms/schedule/get",
@@ -65,7 +65,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
         });
         setValves(r.valves);
         setDiffers(r.differs);
-        setLimits({ ...LIMITS, ...r.limits });
+        setLimits({ ...VALVE_LIMITS, ...r.limits });
         // Off used to be written as 5° (the valve's lowest); now it's frost protection. Show those
         // slots at the frost temperature, as unsaved changes, so one Save moves the valves to it.
         const frost = r.limits.frost;
@@ -74,11 +74,11 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
         const edited = Object.fromEntries(
           Object.entries(r.schedule).map(([day, slots]) => [
             day,
-            (slots ?? []).map((t) => (t.setpoint <= LIMITS.heat_min && t.setpoint !== frost ? (changed++, { ...t, setpoint: frost }) : t)),
+            (slots ?? []).map((t) => (t.setpoint <= VALVE_LIMITS.heat_min && t.setpoint !== frost ? (changed++, { ...t, setpoint: frost }) : t)),
           ]),
         ) as Schedule;
         return changed
-          ? { ...r, edited, note: `Off used to keep the valves at ${LIMITS.heat_min}°; it's now frost protection, ${frost}°. Save to write the change to the valves.` }
+          ? { ...r, edited, note: `Off used to keep the valves at ${VALVE_LIMITS.heat_min}°; it's now frost protection, ${frost}°. Save to write the change to the valves.` }
           : r;
       },
       write: async (changed) => {
@@ -112,7 +112,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
   // On Schedule, a valve that didn't take the mode (asleep at the time) still holds its target.
   const notFollowing = room.mode === "schedule" ? valves.filter((v) => v.schedule_mode === false) : [];
   if (notFollowing.length) {
-    notes.push(`${notFollowing.map((v) => v.name).join(", ")} ${notFollowing.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`);
+    notes.push(`${notFollowing.map((v) => v.name).join(", ")} ${notFollowing.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the room's page.`);
   }
   if (differs.length && valves.length > 1) {
     notes.push(`The valves have different times on ${differs.map(short).join(", ")}. This shows ${valves.find((v) => v.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);

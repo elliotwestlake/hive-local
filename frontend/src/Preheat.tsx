@@ -64,7 +64,7 @@ function PreheatBody({
   else if (info.rate == null)
     line = `Still learning how fast ${what} warms up (${info.warmups} of ${info.warmups_needed} warm-ups seen).`;
   else if (!info.schedule_known)
-    line = room ? "Reading the valves' schedule (open the Schedule tab, or press a valve's dial to wake it)…" : "Reading the heating schedule…";
+    line = room ? "Reading the valves' schedule (open the schedule, or press a valve's dial to wake it)…" : "Reading the heating schedule…";
   else if (info.next?.skipped)
     line = `Not pre-heating for ${info.next.at}: it was stopped early. Turn pre-heat off and on to start it again.`;
   else if (info.next) line = `Next: starts ${info.next.start} to reach ${info.next.setpoint}° by ${info.next.at}.`;

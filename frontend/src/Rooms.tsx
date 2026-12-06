@@ -52,8 +52,13 @@ interface EditorProps {
   onDone: () => void;
   /** In a dialog (a sheet from the bottom on phones) rather than a card. */
   dialog?: boolean;
-  /** On the room page's Settings tab: no frame or Save, each change is saved as it's made. */
+  /** On the room's page: no frame or Save, each change is saved as it's made. */
   inline?: boolean;
+  /** Inline: the sub-page shown, kept by the room page (its back arrow and title follow it). */
+  page?: EdPage | null;
+  onPage?: (page: EdPage | null) => void;
+  /** Inline: shown above the set-up rows on the first page (the room's controls). */
+  before?: React.ReactNode;
 }
 
 /**
@@ -249,17 +254,23 @@ function reading(c: Candidate): string | null {
 }
 
 /** The editor's sub-pages, opened from the rows on its first page. */
-type EdPage = "valves" | "temperature" | "heating";
-const PAGE_TITLES: Record<EdPage, string> = { valves: "Radiator valves", temperature: "Temperature", heating: "Heated by" };
+export type EdPage = "valves" | "temperature" | "heating";
+export const PAGE_TITLES: Record<EdPage, string> = { valves: "Radiator valves", temperature: "Temperature", heating: "Heated by" };
 
-export function RoomEditor({ getHass, room, onDone, dialog, inline }: EditorProps) {
+export function RoomEditor({ getHass, room, onDone, dialog, inline, page: shownPage, onPage, before }: EditorProps) {
   // The first page, or one of its sub-pages; Escape goes back before it closes.
-  const [page, setPage] = useState<EdPage | null>(null);
+  const [ownPage, setOwnPage] = useState<EdPage | null>(null);
+  const page = onPage ? shownPage ?? null : ownPage;
   const [back, setBack] = useState(false);
   const open = (p: EdPage | null) => {
     setBack(p == null);
-    setPage(p);
+    (onPage ?? setOwnPage)(p);
   };
+  const lastPage = useRef(page);
+  useEffect(() => {
+    if (page !== lastPage.current) setBack(page == null);
+    lastPage.current = page;
+  }, [page]);
   useEffect(() => {
     if (!dialog) return;
     const onKey = (e: KeyboardEvent) => {
@@ -388,7 +399,7 @@ export function RoomEditor({ getHass, room, onDone, dialog, inline }: EditorProp
     </>
   );
 
-  // On the Settings tab, each change is saved a moment after it's made (taps gathered), and
+  // On the room's page, each change is saved a moment after it's made (taps gathered), and
   // anything still waiting is sent when the tab closes. Nothing's sent while the room has no
   // name or no valves, or no receiver when there are several.
   const valid = !!name.trim() && valves.size > 0 && (!manyReceivers || !!receiver);
@@ -426,13 +437,14 @@ export function RoomEditor({ getHass, room, onDone, dialog, inline }: EditorProp
     const hint = !name.trim() ? "Give the room a name to save it" : !valves.size ? "A room needs at least one valve: not saved" : manyReceivers && !receiver ? "Choose what heats it to save it" : null;
     return (
       <div className="ed ed-inline">
-        {page && (
+        {page && !onPage && (
           <button type="button" className="ed-back" onClick={() => open(null)}>
             <Icon name="chevron-left" />
             <span>{PAGE_TITLES[page]}</span>
           </button>
         )}
         <div className={`ed-body ${back ? "back" : ""}`} key={page ?? "main"}>
+          {!page && before}
           {page ? pages[page]() : mainPage}
           {!page && (
             <div className="ed-group">
@@ -568,7 +580,7 @@ export function roomModeText(room: Room): string {
  * A room's Control tab (its page, like the heating's): the target, Schedule / Manual / Off,
  * whether the valves use the room sensor, the valves, and Edit room.
  */
-export function RoomControl({ getHass, room, onEdit }: { getHass: () => Hass; room: Room; onEdit?: () => void }) {
+export function RoomControl({ getHass, room, page = false }: { getHass: () => Hass; room: Room; page?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -651,7 +663,7 @@ export function RoomControl({ getHass, room, onEdit }: { getHass: () => Hass; ro
           </button>
         ))}
       </div>
-      {mode === "schedule" && <p className="muted small room-mode-note">The valves follow the schedule kept on them (the Schedule tab).</p>}
+      {mode === "schedule" && <p className="muted small room-mode-note">The valves follow the schedule kept on them (Schedule, below).</p>}
       {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°. The room goes back to how it was when you're back (choosing a mode here keeps that instead).</p>}
       {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold the room at frost protection, {room.frost ?? 12}° (Settings → Frost protection). Their targets come back when you turn the room on.</p>}
       {message && <div className="status error">{message}</div>}
@@ -663,9 +675,11 @@ export function RoomControl({ getHass, room, onEdit }: { getHass: () => Hass; ro
           ))}
         </ul>
       </div>
-      <div className="room-sheet-actions">
-        <button className="ghost" onClick={() => (onEdit ? onEdit() : setEditing(true))}><Icon name="pencil-outline" /> Edit room</button>
-      </div>
+      {!page && (
+        <div className="room-sheet-actions">
+          <button className="ghost" onClick={() => setEditing(true)}><Icon name="pencil-outline" /> Edit room</button>
+        </div>
+      )}
       {editing && <RoomEditor getHass={getHass} room={room} onDone={() => setEditing(false)} dialog />}
     </section>
   );
