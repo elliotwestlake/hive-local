@@ -202,7 +202,33 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 /* Schedule: a status line, a strip of day circles, and the day's time slots */
 .sched { display: flex; flex-direction: column; gap: 14px; position: relative; padding-bottom: 72px; }
 
+.sched-head { position: relative; display: flex; flex-direction: column; gap: 10px; }
 .sched-status { margin: 0; font-size: 14px; }
+/* Read, Earlier versions, Profiles and Copy: one row of labelled pills under the status line that scrolls sideways when it doesn't fit. */
+.sched-tools { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sched-tools::-webkit-scrollbar { display: none; }
+.sched-tool { flex: none; gap: 6px; padding: 8px 14px 8px 11px; border-radius: 999px; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.sched-tool .icon-wrap { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
+.sched-tool:hover:not(:disabled) { background: var(--hl-soft); }
+.sched-tool[aria-expanded="true"] { background: var(--hl-soft); border-color: var(--secondary-text-color); }
+.sched-tools-wrap { position: relative; }
+/* On a phone the row runs to the screen's edges. */
+@media (max-width: 600px) { .sched-tools-wrap { margin: 0 -16px; } .sched-tools { padding: 0 16px; scroll-padding: 0 16px; } }
+/* On a phone the row fades out at an end with more to scroll to, and a grey chevron there scrolls it along. */
+.sched-tools.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
+.sched-tools.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
+.sched-tools.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
+.sched-more { position: absolute; top: 0; bottom: 0; z-index: 1; width: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--secondary-text-color); }
+.sched-more .icon-wrap { --mdc-icon-size: 26px; }
+.sched-more.right { right: 0; justify-content: flex-end; padding-right: 10px; }
+.sched-more.left { left: 0; justify-content: flex-start; padding-left: 10px; }
+.sched-more:hover:not(:disabled) { background: none; color: var(--primary-text-color); }
+/* The menu hangs off the head, not the pill, so the scrolling row doesn't clip it. */
+.sched-copy { display: contents; }
+.sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }
+.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }
+.sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }
+.sched-menu button:hover:not(:disabled) { background: var(--hl-soft); }
 .sched-days { display: flex; justify-content: space-between; gap: 4px; padding: 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }
 .sched-day { position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: transparent; font-size: 18px; font-weight: 500; color: var(--primary-text-color); }
 .sched-day:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }
@@ -227,18 +253,28 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .sched-undo:hover:not(:disabled) { background: color-mix(in srgb, var(--card-background-color) 12%, transparent); opacity: 1; }
 .sched-write { border: 0; border-radius: 12px; padding: 10px 20px; background: var(--hl-brand); color: #fff; font-weight: 600; }
 .sched-write:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }
-.fab-wrap.raised { bottom: 96px; }
 .sched-changed { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .fab-wrap { position: fixed; right: 24px; bottom: 24px; z-index: 4; }
 .fab { width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 0; background: var(--hl-brand); color: #fff; }
 .fab:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }
 .fab .icon-wrap { --mdc-icon-size: 26px; }
-.fab-backdrop { position: fixed; inset: 0; }
-.fab-menu { position: absolute; right: 0; bottom: 66px; min-width: 260px; display: flex; flex-direction: column; padding: 6px; border-radius: 16px; background: var(--card-background-color); border: 1px solid var(--divider-color); }
-.fab-menu button { justify-content: flex-start; gap: 10px; border: 0; border-radius: 10px; padding: 12px; background: transparent; }
-.fab-menu button:hover:not(:disabled) { background: var(--hl-soft); }
 .sheet-time { font: inherit; font-size: 28px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; text-align: center; }
 .sheet-note { margin: -6px 0 0; text-align: center; }
+/* Schedule versions and profiles (ScheduleLibrary.tsx). */
+.lib-sheet { max-height: calc(100vh - 32px); overflow-y: auto; gap: 14px; }
+.lib-sheet .sheet-title .muted { max-width: 360px; }
+.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; }
+.lib-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.lib-row + .lib-row { border-top: 1px solid var(--divider-color); }
+.lib-icon { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }
+.lib-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lib-name { display: flex; align-items: center; gap: 8px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-chip { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); }
+.lib-row > button { flex: none; }
+.lib-empty { margin: 0; text-align: center; }
+.lib-save { display: flex; flex-direction: column; gap: 8px; }
+.lib-save-row { display: flex; gap: 8px; }
+.lib-save-row input { flex: 1; min-width: 0; }
 .room-sheet { max-height: calc(100vh - 32px); overflow-y: auto; }
 .room-sheet .sheet-live .heating { color: var(--hl-heat); }
 .room-sheet-actions { display: flex; justify-content: space-between; align-items: center; }
@@ -261,11 +297,9 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .room-schedule-mode-text { flex: 1; }
 .room-schedule-mode .icon-wrap { color: var(--secondary-text-color); }
 .room-schedule-notes { margin: 0; padding: 10px 14px 10px 28px; border-radius: 10px; background: color-mix(in srgb, var(--warning-color, #ffa600) 12%, transparent); display: flex; flex-direction: column; gap: 4px; }
-/* In a dialog the save bar and the ... button stick to its bottom instead of the page's. */
+/* In a dialog the save bar sticks to its bottom instead of the page's. */
 .sched.embedded { padding-bottom: 0; }
 .sched.embedded .sched-save { bottom: 0; }
-.sched.embedded .fab-wrap { position: sticky; right: auto; bottom: 0; align-self: flex-end; }
-.sched.embedded .fab-wrap.raised { bottom: 64px; }
 .valve-count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--hl-brand) 14%, transparent); color: var(--hl-brand); }
 .valve-picker { display: flex; flex-direction: column; gap: 8px; }
 .valve-search { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }
@@ -450,9 +484,7 @@ code { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--
   .fab-wrap { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); }
   /* Above the bottom tab bar. */
   .sched-save { bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .fab-wrap.raised { bottom: calc(156px + env(safe-area-inset-bottom)); }
-  .sched.embedded .sched-save, .sched.embedded .fab-wrap { bottom: 0; right: auto; }
-  .sched.embedded .fab-wrap.raised { bottom: 64px; }
+  .sched.embedded .sched-save { bottom: 0; right: auto; }
   .sheet { max-width: none; border-radius: 24px 24px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); animation: hl-rise .2s ease-out; }
   /* Phones: the tabs become a bar along the bottom, in thumb reach. */
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; margin: 0; gap: 0; justify-content: space-around;

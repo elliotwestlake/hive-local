@@ -52,6 +52,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
     () => ({
       noun: "valves",
       embedded: !page,
+      library: { room_id: room.id },
       // Like the heating's Schedule tab: whether it's in use, from the room's mode (its Control tab).
       statusLine:
         room.mode === "schedule"

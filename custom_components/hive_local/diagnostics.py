@@ -18,6 +18,7 @@ from .data import HiveConfigEntry
 from .room_boost_controller import DATA_ROOM_BOOSTS
 from .room_manager import DATA_ROOMS
 from .room_preheat_controller import DATA_ROOM_PREHEAT
+from .schedule_library_store import DATA_SCHEDULE_LIBRARY
 from .settings import DATA_SETTINGS
 from .tidy import DATA_TIDY
 from .valve_sensor_controller import DATA_VALVE_SENSORS
@@ -64,6 +65,8 @@ async def async_get_config_entry_diagnostics(
         "room_preheat": rph.diagnostics() if (rph := hass.data.get(DATA_ROOM_PREHEAT)) else None,
         "house_settings": _settings(hass),
         "tidy": dict(tidy.changed) if (tidy := hass.data.get(DATA_TIDY)) else None,
+        # How many schedule versions are kept, and the profiles' names (issue #7).
+        "schedule_library": lib.diagnostics() if (lib := hass.data.get(DATA_SCHEDULE_LIBRARY)) else None,
     }
 
 
