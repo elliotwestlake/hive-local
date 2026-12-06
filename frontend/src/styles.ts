@@ -387,8 +387,8 @@ button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 .hero-status { display: flex; align-items: center; gap: 5px; font-size: 15px; opacity: .85; --mdc-icon-size: 18px; text-align: center; }
 .card.hero-over { position: relative; margin-top: -48px; gap: 14px; padding: 14px 16px 16px; }
 @media (max-width: 600px) {
-  .hero-top { margin: -20px -16px 0; border-radius: 0; padding: 24px 16px 64px; }
-  .room-page .hero-top { margin-top: -24px; }
+  .hero-top { margin: -12px -8px 0; border-radius: 0; padding: 24px 16px 64px; }
+  .room-page .hero-top { margin-top: -16px; }
 }
 .hero-target { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
 .hero-tg { display: flex; align-items: center; gap: 10px; }
@@ -403,6 +403,21 @@ button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 .hero-modes .device-action { min-width: 0; height: auto; padding: 0 14px; border-radius: 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; flex: none; --mdc-icon-size: 18px; }
 .hero-modes .device-action.boosting { color: #fff; }
 .card.hero-over .room-mode-note, .card.hero-over .room-sensor-note { margin: 0; }
+.preheat-line { display: flex; align-items: center; gap: 8px; margin: 0 -16px -4px; padding: 10px 16px 0; border-top: 1px solid var(--divider-color); }
+.preheat-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0; border: 0; background: transparent; color: var(--primary-text-color); font-size: 14px; text-align: left; --mdc-icon-size: 20px; }
+.preheat-open:hover:not(:disabled) { background: transparent; }
+.preheat-open .preheat-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preheat-open .icon-wrap { flex: none; color: var(--secondary-text-color); }
+.preheat-open .preheat-text + .icon-wrap { --mdc-icon-size: 18px; }
+.preheat-line.on .preheat-open { color: var(--hl-brand); font-weight: 500; }
+.preheat-line.on .preheat-open .icon-wrap { color: var(--hl-brand); }
+.preheat-switch { flex: none; padding: 6px 0 6px 6px; border: 0; background: transparent; }
+.preheat-switch:hover:not(:disabled) { background: transparent; }
+.preheat-stop { flex: none; height: 34px; padding: 0 12px; border-radius: 17px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.preheat-body { display: flex; flex-direction: column; gap: 16px; }
+.preheat-explain { margin: 0; text-align: center; }
+.preheat-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); font-size: 16px; }
+.preheat-row:hover:not(:disabled) { background: var(--hl-soft); }
 .ed-inline .ed-body { gap: 10px; }
 .page-stack { display: flex; flex-direction: column; gap: 10px; }
 button.sum-card { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; gap: 12px; padding: 16px 18px; }
@@ -581,7 +596,7 @@ code { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--
 
 @media (max-width: 600px) {
   /* Room at the bottom for the tab bar (and the phone's home indicator). */
-  main { padding: 12px 8px calc(88px + env(safe-area-inset-bottom)); gap: 12px; }
+  main { padding: 12px 8px calc(88px + env(safe-area-inset-bottom)); gap: 12px; overflow-x: clip; }
   .card { padding: 14px; }
   .grid { grid-template-columns: 1fr; }
   .device-grid { grid-template-columns: 1fr; }

@@ -23,7 +23,7 @@ Tap a heating or hot water card to open its page. Tap a room card to open the ro
 Each channel has its own page, all on one screen:
 
 - **The top:** the temperature now, big, and what it's doing ("Heating to 21° · about 35 min", the time from [Pre-heat](/docs/pre-heat/)'s learned warm-up rate), on a background that's orange while it heats and grey otherwise.
-- **The controls:** a card with the target − / + (heating and rooms), then Schedule, Manual or Off and Boost. Taps on − / + are gathered for a moment and sent together. While it's on Schedule, the Pre-heat card follows (heating and rooms).
+- **The controls:** a card with the target − / + (heating and rooms), then Schedule, Manual or Off and Boost. Taps on − / + are gathered for a moment and sent together. While it's on Schedule, a Pre-heat line closes the card (heating and rooms): what's next and a switch, or Stop while it runs; tap it for how early it may start.
 - **Schedule:** today's schedule as a strip, with the next change. Tap it to open the [schedule editor](/docs/schedules/). The strip shows the schedule last read or saved, so opening the page doesn't wake the receiver or the valves.
 - **History:** the last 7 days' heating (or hot water on) as small bars. Tap it for the full [stats](/docs/stats/).
 

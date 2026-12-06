@@ -3,7 +3,6 @@ import type { DeviceTab } from "./DevicePage";
 import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { RoomCard } from "./Overview";
-import { RoomPreheatCard } from "./Preheat";
 import { PAGE_TITLES, RoomControl, RoomEditor, roomModeText, type EdPage } from "./Rooms";
 import { RoomScheduleDialog, VALVE_LIMITS } from "./RoomSchedule";
 import { Stats } from "./Stats";
@@ -121,7 +120,6 @@ export function RoomPage({
                   head={headEl}
                   control={(boost) => <RoomControl getHass={getHass} room={room} page boost={boost} />}
                 />
-                {(room.mode === "schedule" || room.preheat?.active_for) && <RoomPreheatCard getHass={getHass} room={room} />}
                 <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} onOpen={() => onTab("schedule")} />
                 <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />
               </div>

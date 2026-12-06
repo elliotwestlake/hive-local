@@ -7,7 +7,7 @@ order: 5
 
 A schedule that says 20° at 07:00 normally *starts* warming up at 07:00. Pre-heat starts early instead, so it's 20° by 07:00.
 
-Turn it on with the **Pre-heat** card on the heating page (or the Pre-heat switch entity).
+Turn it on with the **Pre-heat** switch at the bottom of the controls on the heating page (or the Pre-heat switch entity). The line beside it says what's next ("Pre-heat starts 15:52 for 16:30"); tap it for the detail and how early it may start.
 
 ## How it works
 
@@ -31,12 +31,12 @@ The Pre-heat switch entity has `warm_up_rate` and `warm_ups_seen` attributes, so
 
 ## Rooms
 
-A room on its valves' own [schedule](/docs/rooms/) can pre-heat too. Turn it on with the **Pre-heat** card on the room's page; each room has its own setting, off by default.
+A room on its valves' own [schedule](/docs/rooms/) can pre-heat too. Turn it on with the **Pre-heat** switch at the bottom of the controls on the room's page; each room has its own setting, off by default.
 
 - **It learns how fast that room warms up** from the room's own history, the same way as the heating, counting only the times its valves were open *and* the boiler was firing. A valve open with the boiler off barely warms the room, and counting that would make it start too early.
 - **When the time comes, it sets the room's valves to the coming temperature early.** The valves hold that until their own scheduled change, which sets the same temperature, so there's nothing to undo afterwards. If Home Assistant stops, the room just carries on with its schedule.
 - **The boiler is asked for heat** while the room pre-heats, even with *Rooms call for heat* off, as for a room boost. It isn't, while the heating is Off.
 - It only runs while the room is on **Schedule**. It needs the room's schedule: opening the room's schedule reads it, and turning pre-heat on reads it if it hasn't been read yet (press a valve's dial to wake it).
-- **Stop pre-heating** on the card puts the valves back to what the schedule holds now and skips that change. Turning a valve (or the room's target) also ends it, and the valves stay as you set them. A room boost, Manual, Off or Away ends it too.
+- **Stop** on the pre-heat line puts the valves back to what the schedule holds now and skips that change. Turning a valve (or the room's target) also ends it, and the valves stay as you set them. A room boost, Manual, Off or Away ends it too.
 
 While it runs, the room says **Pre-heating for 07:00**, and its climate entity has a `preheat` attribute.
