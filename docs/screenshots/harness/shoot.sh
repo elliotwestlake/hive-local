@@ -34,6 +34,11 @@ shot overview 900,760 "tab=Overview"
 shot schedule 900,860 "tab=Overview&open=1&click=Schedule"
 shot controls 900,760 "tab=Overview&click=Boost"
 shot rooms 900,760 "tab=Overview&room=Lounge"
+# Open windows (#9): the room card and page with a window sensor open, a guess from a drop, and the editor.
+shot window-card 900,760 "tab=Overview&window=sensor"
+shot window-page 900,900 "tab=Overview&window=sensor&room=Lounge"
+shot window-drop 900,900 "tab=Overview&window=drop&room=Lounge"
+shot window-editor 900,1300 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room"
 shot room-schedule 900,900 "tab=Overview&room=Lounge&click=Schedule%20on%20the%20valves"
 # Rooms call for heat (#4): the card, its sheet, the device page and the Settings rows.
 shot demand 900,760 "tab=Overview&demand=1"
@@ -125,7 +130,8 @@ for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
-           "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding"):
+           "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
+           "window-card", "window-page", "window-drop", "window-editor"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(
     f"{docs}/logo/social-preview.png", optimize=True)

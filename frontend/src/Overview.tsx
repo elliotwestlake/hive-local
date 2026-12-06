@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { awayText, formatMinutes, formatUntil, roomsLabel, useSender } from "./api";
 import { HolidaySheet } from "./Holiday";
 import { Icon } from "./Icon";
+import { windowText } from "./Rooms";
 import { errorText, type Room } from "./types";
 import {
   CHANNEL_LABEL,
@@ -243,7 +244,8 @@ export function RoomCard({
     }
   };
   const boost = room.boost ?? null;
-  const target = boost ? `${boost.temperature}°` : room.target != null ? `${room.target}°` : room.target_range ? `${room.target_range[0]}–${room.target_range[1]}°` : null;
+  const windowOpen = windowText(room);
+  const target = boost ? `${boost.temperature}°` : room.window_target != null ? `${room.window_target}°` : room.target != null ? `${room.target}°` : room.target_range ? `${room.target_range[0]}–${room.target_range[1]}°` : null;
   const valves = boost
     ? `Boost · ${formatMinutes(boost.remaining)} left`
     : room.preheat?.active_for
@@ -261,7 +263,7 @@ export function RoomCard({
             <span>{room.name}</span>
             <span className="muted small">
               {showReceiver && room.receiver_name ? `${room.receiver_name} · ${valves}` : valves}
-              {room.battery_low ? <span className="warn"> · battery {room.lowest_battery}%</span> : room.unavailable.length ? <span className="warn"> · {room.unavailable.length} not responding</span> : null}
+              {windowOpen ? <span className="warn"> · {windowOpen}</span> : room.battery_low ? <span className="warn"> · battery {room.lowest_battery}%</span> : room.unavailable.length ? <span className="warn"> · {room.unavailable.length} not responding</span> : null}
             </span>
           </div>
           <span className="device-status">

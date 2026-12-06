@@ -249,6 +249,9 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .sensor-toggle-main { justify-content: flex-start; gap: 12px; padding: 11px 14px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; text-align: left; }
 .sensor-toggle-main:hover:not(:disabled) { background: transparent; }
 .sensor-toggle .warn { color: var(--warning-color, #ffa600); }
+.window-list { display: flex; flex-direction: column; gap: 6px; max-width: 420px; max-height: 240px; overflow-y: auto; margin-top: 6px; }
+.window-pick { padding: 8px 14px; }
+.page-title .warn { color: var(--warning-color, #ffa600); font-weight: 500; }
 .room-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; text-align: left; justify-content: flex-start; }
 .room-sheet-row > span:nth-child(2) { flex: 1; }
 .room-sheet-row .icon-wrap { color: var(--secondary-text-color); }

@@ -30,6 +30,18 @@ Tap a room's card on the Overview to open it:
 
 The card's subtitle warns about a low battery (20% or less) or valves that aren't responding.
 
+## Open windows
+
+A room can stop heating while a window's open. It finds out in one of three ways, best first:
+
+- **Window sensors:** in the room editor, under **Open windows**, tick any window, door or opening sensors in the room. When one has been open for a minute, the room's valves go to frost protection (the receiver's, 12° by default). When they're all closed, each valve goes back to its own target.
+- **The valves themselves:** a Hive valve (a Danfoss Ally) can spot a sharp drop and close itself for a while. Where ZHA or Zigbee2MQTT shows that detection, Hive Local leaves it to the valve and just says so.
+- **A sharp drop:** in a room with neither, a fall of 1.5° within 5 minutes turns the valves down for 30 minutes, or until the room warms 0.5° from its lowest.
+
+The card says **Window open** (a sensor) or **Window open?** (a guess) in amber. The room's page explains what's happening. While a window's open, the room doesn't ask the boiler for heat or start a pre-heat. Changing the target meanwhile sets what the valves go back to. So does anything that turns a valve up, such as its schedule or a boost; the valve is then turned down again.
+
+**Turn the valves down when a window's open** (on by default) is per room. Turning it off stops Hive Local turning the valves down. A valve's own detection still works, as that's the valve's doing.
+
 ## What rooms don't do yet
 
 Rooms set the valves' targets. They don't yet ask the boiler for heat when a room is cold, or send the room sensor's reading to the valves. Both are planned.

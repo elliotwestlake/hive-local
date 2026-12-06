@@ -159,6 +159,76 @@ function ValvePicker({ getHass, valves, info, roomName, thisRoom, chosen, onTogg
   );
 }
 
+/**
+ * Open windows (#9): the room's window sensors, if any, and the toggle for turning the valves
+ * down. Sensors in an area matching the room's name come first, then the chosen ones.
+ */
+function WindowFields({
+  candidates,
+  chosen,
+  onToggle,
+  enabled,
+  onEnabled,
+  method,
+  roomName,
+}: {
+  candidates: Candidate[];
+  chosen: Set<string>;
+  onToggle: (id: string) => void;
+  enabled: boolean;
+  onEnabled: (on: boolean) => void;
+  method: Room["window_method"];
+  roomName: string;
+}) {
+  const room = roomName.trim().toLowerCase();
+  const rank = (c: Candidate) => (chosen.has(c.entity_id) ? 0 : room && c.area?.toLowerCase() === room ? 1 : 2);
+  const sorted = [...candidates].sort((a, b) => rank(a) - rank(b));
+  const how = chosen.size
+    ? "When a window sensor's been open for a minute, the valves go to frost protection until it's closed."
+    : method === "valves"
+      ? "The valves see open windows themselves and close for a while; the boiler won't fire for the room meanwhile."
+      : "Without a window sensor: when the room cools 1.5° in 5 minutes, the valves go to frost protection for 30 minutes (unless the valves see open windows themselves).";
+  return (
+    <fieldset className="field">
+      <legend>
+        Open windows
+        {chosen.size > 0 && <span className="valve-count">{chosen.size} sensor{chosen.size === 1 ? "" : "s"}</span>}
+      </legend>
+      <div className="sensor-toggle">
+        <button type="button" role="checkbox" aria-checked={enabled} className="sensor-toggle-main" onClick={() => onEnabled(!enabled)}>
+          <span className={`valve-check ${enabled ? "on" : ""}`} aria-hidden="true">{enabled && <Icon name="check" />}</span>
+          <span className="valve-pick-text">
+            <span>Turn the valves down when a window's open</span>
+            <span className="muted small">{enabled ? how : "Off: the valves carry on heating. A valve that sees an open window itself still closes."}</span>
+          </span>
+        </button>
+      </div>
+      {sorted.length > 0 ? (
+        <div className="window-list">
+          {sorted.map((c) => (
+            <button
+              key={c.entity_id}
+              type="button"
+              role="checkbox"
+              aria-checked={chosen.has(c.entity_id)}
+              className="sensor-toggle-main window-pick"
+              onClick={() => onToggle(c.entity_id)}
+            >
+              <span className={`valve-check ${chosen.has(c.entity_id) ? "on" : ""}`} aria-hidden="true">{chosen.has(c.entity_id) && <Icon name="check" />}</span>
+              <span className="valve-pick-text">
+                <span>{c.name}</span>
+                {c.area && <span className="muted small">{c.area}</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span className="muted small">No window or door sensors in Home Assistant. Add one to tell for certain when a window's open.</span>
+      )}
+    </fieldset>
+  );
+}
+
 /** A card, or a dialog (a sheet from the bottom on phones). Top level, so typing doesn't remount the form. */
 function EditorFrame({ dialog, label, onClose, children }: { dialog: boolean; label: string; onClose: () => void; children: React.ReactNode }) {
   if (!dialog) return <section className="card room-editor">{children}</section>;
@@ -185,12 +255,14 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [dialog, onDone]);
 
-  const [candidates, setCandidates] = useState<{ valves: Candidate[]; sensors: Candidate[]; receivers: Receiver[] } | null>(null);
+  const [candidates, setCandidates] = useState<{ valves: Candidate[]; sensors: Candidate[]; windows?: Candidate[]; receivers: Receiver[] } | null>(null);
   const [receiver, setReceiver] = useState(room?.receiver ?? "");
   const [name, setName] = useState(room?.name ?? "");
   const [valves, setValves] = useState<Set<string>>(new Set(room?.valves ?? []));
   const [sensor, setSensor] = useState(room?.sensor ?? "");
   const [onValves, setOnValves] = useState(room?.sensor_on_valves ?? true);
+  const [windows, setWindows] = useState<Set<string>>(new Set(room?.windows ?? []));
+  const [windowDetection, setWindowDetection] = useState(room?.window_detection ?? true);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState("");
@@ -199,7 +271,7 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
   const [info, setInfo] = useState<Map<string, ValveInfo>>(new Map());
   useEffect(() => {
     getHass()
-      .callWS<{ valves: Candidate[]; sensors: Candidate[]; receivers: Receiver[] }>({ type: "hive_local/rooms/candidates" })
+      .callWS<{ valves: Candidate[]; sensors: Candidate[]; windows?: Candidate[]; receivers: Receiver[] }>({ type: "hive_local/rooms/candidates" })
       .then(setCandidates)
       .catch((e) => setError(errorText(e)));
     getHass()
@@ -246,6 +318,8 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
             sensor: sensor || null,
             receiver: receiver || null,
             sensor_on_valves: onValves,
+            windows: [...windows],
+            window_detection: windowDetection,
           });
         }}
       >
@@ -291,6 +365,22 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
             {editorNote && <span className={`small ${editorNote.warn ? "warn" : "muted"}`}>{editorNote.text}.</span>}
           </div>
         )}
+
+        <WindowFields
+          candidates={candidates?.windows ?? []}
+          chosen={windows}
+          onToggle={(id) =>
+            setWindows((w) => {
+              const next = new Set(w);
+              next.has(id) ? next.delete(id) : next.add(id);
+              return next;
+            })
+          }
+          enabled={windowDetection}
+          onEnabled={setWindowDetection}
+          method={room && (room.windows ?? []).length === windows.size ? room.window_method ?? null : null}
+          roomName={name}
+        />
 
         {manyReceivers && (
           <label className="field">
@@ -350,6 +440,31 @@ const ROOM_MODES: { id: RoomMode; label: string }[] = [
   { id: "off", label: "Off" },
 ];
 
+/** "Window open" (a sensor says so) or "Window open?" (we guessed, or a valve did), for cards. */
+export function windowText(room: Room): string | null {
+  if (!room.window) return null;
+  return room.window.source === "sensor" ? "Window open" : "Window open?";
+}
+
+const clock = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null);
+
+/** The longer story, for the room's Control tab. */
+function windowNote(room: Room): string | null {
+  const w = room.window;
+  if (!w) return null;
+  const frost = `${(room.frost ?? 12).toFixed(0)}°`;
+  if (w.source === "sensor") {
+    const what = w.sensors.length ? w.sensors.join(", ") : "A window";
+    return `${what} ${w.sensors.length > 1 ? "are" : "is"} open: the valves are at ${frost} until it's closed`;
+  }
+  if (w.source === "drop") {
+    const until = clock(w.until);
+    return `The room cooled quickly, so a window may be open: the valves are at ${frost}${until ? ` until ${until}` : ""}, or until it warms up again`;
+  }
+  const valves = w.valves.join(", ") || "A valve";
+  return `${valves} closed itself for an open window. The boiler won't fire for this room meanwhile`;
+}
+
 /** What a room's mode means, for its page's subtitle. */
 export function roomModeText(room: Room): string {
   if (room.boost) return `Boost · ${formatMinutes(room.boost.remaining)} left`;
@@ -375,7 +490,7 @@ export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room
     return `Didn't take on ${names.join(", ")}. It may be asleep: press its dial to wake it and try again.`;
   };
 
-  const shown = pending ?? room.boost?.temperature ?? room.target ?? room.target_range?.[1] ?? 20;
+  const shown = pending ?? room.boost?.temperature ?? room.window_target ?? room.target ?? room.target_range?.[1] ?? 20;
   const canAdjust = mode !== "off" || !!room.boost;
   const change = (value: number) => {
     const next = Math.min(32, Math.max(5, value));
@@ -406,9 +521,12 @@ export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room
     }
   };
   const note = sensorNote(room);
+  const windowMsg = windowNote(room);
   const targetHint = room.boost
     ? "Keeps the boost's time left"
-    : mode === "off"
+    : room.window_target != null && mode !== "off"
+      ? "What the valves go back to when the window's closed"
+      : mode === "off"
       ? "Turn the room on to set a target"
       : mode === "schedule"
         ? "Until the valves' next scheduled change"
@@ -418,6 +536,11 @@ export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room
 
   return (
     <section className="card room-control">
+      {windowMsg && (
+        <div className="room-sensor-note small warn">
+          <Icon name="window-open-variant" /> {windowMsg}.
+        </div>
+      )}
       {note && (
         <div className={`room-sensor-note small ${note.warn ? "warn" : "muted"}`}>
           <Icon name={note.warn ? "thermometer-alert" : "thermometer-check"} /> {note.text}
