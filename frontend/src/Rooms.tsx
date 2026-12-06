@@ -146,8 +146,8 @@ function ValvePicker({ getHass, valves, info, roomName, thisRoom, chosen, onTogg
                 </span>
               </button>
               {v?.identify && (
-                <button type="button" className={`valve-find ${flashing === c.entity_id ? "on" : ""}`} onClick={() => find(c)} disabled={flashing === c.entity_id} aria-label={`Find ${c.name}: flash its light`}>
-                  <Icon name="lightbulb-on-outline" /> <span className="valve-find-label">{flashing === c.entity_id ? "Flashing" : "Find"}</span>
+                <button type="button" className={`valve-find ${flashing === c.entity_id ? "on" : ""}`} onClick={() => find(c)} disabled={flashing === c.entity_id} title="Find: flash its light" aria-label={`Find ${c.name}: flash its light`}>
+                  <Icon name="lightbulb-on-outline" />
                 </button>
               )}
             </div>
@@ -160,12 +160,12 @@ function ValvePicker({ getHass, valves, info, roomName, thisRoom, chosen, onTogg
 }
 
 /** A card, or a dialog (a sheet from the bottom on phones). Top level, so typing doesn't remount the form. */
-function EditorFrame({ dialog, label, onClose, children }: { dialog: boolean; label: string; onClose: () => void; children: React.ReactNode }) {
-  if (!dialog) return <section className="card room-editor">{children}</section>;
+function EditorFrame({ dialog, label, onClose, children, className = "" }: { dialog: boolean; label: string; onClose: () => void; children: React.ReactNode; className?: string }) {
+  if (!dialog) return <section className={`card room-editor ${className}`}>{children}</section>;
   return (
     <div className="sheet-backdrop" onClick={(e) => { e.stopPropagation(); onClose(); }}>
-      <div className="sheet room-sheet room-editor" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet-handle" />
+      <div className={`sheet room-sheet room-editor ${className}`} role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
+        {!className && <span className="sheet-handle" />}
         {children}
       </div>
     </div>
@@ -177,13 +177,96 @@ export function RoomEditorDialog(props: Omit<EditorProps, "dialog">) {
   return <RoomEditor {...props} dialog />;
 }
 
+/** An on / off switch, drawn as a track and knob; the row it sits in is the button. */
+function SwitchKnob({ on }: { on: boolean }) {
+  return <span className={`hl-switch ${on ? "on" : ""}`} aria-hidden="true"><span /></span>;
+}
+
+/** A row that turns something on or off: a title, a short line, the switch. */
+export function SwitchRow({ title, sub, on, onChange }: { title: string; sub?: React.ReactNode; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className="ed-row" onClick={() => onChange(!on)}>
+      <span className="ed-text">
+        <span>{title}</span>
+        {sub && <span className="muted small">{sub}</span>}
+      </span>
+      <SwitchKnob on={on} />
+    </button>
+  );
+}
+
+/** A row on the editor's first page that opens a sub-page: an icon, a title, what's set now, a chevron. */
+function NavRow({ icon, title, value, warn, onOpen }: { icon: string; title: string; value: React.ReactNode; warn?: boolean; onOpen: () => void }) {
+  return (
+    <button type="button" className="ed-row ed-nav" onClick={onOpen}>
+      <span className="ed-icon"><Icon name={icon} /></span>
+      <span className="ed-text"><span>{title}</span></span>
+      <span className={`ed-value ${warn ? "warn" : ""}`}>{value}</span>
+      <Icon name="chevron-right" className="ed-chev" />
+    </button>
+  );
+}
+
+/** A row in a pick-one list (a sensor, a receiver): a radio, a title and line, and something on the right. */
+function RadioRow({ on, title, sub, right, onPick }: { on: boolean; title: string; sub?: string | null; right?: React.ReactNode; onPick: () => void }) {
+  return (
+    <div className={`valve-pick ${on ? "on" : ""}`}>
+      <button type="button" role="radio" aria-checked={on} className="valve-pick-main" onClick={onPick}>
+        <span className={`ed-radio ${on ? "on" : ""}`} aria-hidden="true" />
+        <span className="valve-pick-text">
+          <span>{title}</span>
+          {sub && <span className="muted small">{sub}</span>}
+        </span>
+        {right != null && <span className="valve-pick-read small">{right}</span>}
+      </button>
+    </div>
+  );
+}
+
+/** A section of the editor: a small heading (and a count), then its rows. */
+function EdSection({ title, count, note, children }: { title?: string; count?: string | null; note?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="ed-section">
+      {title && (
+        <h3>
+          {title}
+          {count && <span className="valve-count">{count}</span>}
+        </h3>
+      )}
+      {children}
+      {note && <p className="ed-note muted small">{note}</p>}
+    </section>
+  );
+}
+
+/** A sensor's reading for the list: "20.4°", or nothing when it hasn't one. */
+function reading(c: Candidate): string | null {
+  const n = Number(c.state);
+  if (c.state == null || c.state === "" || Number.isNaN(n)) return c.state === "unavailable" ? "Not responding" : null;
+  return `${n.toFixed(1)}°`;
+}
+
+/** The editor's sub-pages, opened from the rows on its first page. */
+type EdPage = "valves" | "temperature" | "heating";
+const PAGE_TITLES: Record<EdPage, string> = { valves: "Radiator valves", temperature: "Temperature", heating: "Heated by" };
+
 export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
+  // The first page, or one of its sub-pages; Escape goes back before it closes.
+  const [page, setPage] = useState<EdPage | null>(null);
+  const [back, setBack] = useState(false);
+  const open = (p: EdPage | null) => {
+    setBack(p == null);
+    setPage(p);
+  };
   useEffect(() => {
     if (!dialog) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onDone();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      page ? open(null) : onDone();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [dialog, onDone]);
+  }, [dialog, onDone, page]);
 
   const [candidates, setCandidates] = useState<{ valves: Candidate[]; sensors: Candidate[]; receivers: Receiver[] } | null>(null);
   const [receiver, setReceiver] = useState(room?.receiver ?? "");
@@ -231,13 +314,64 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
     });
 
 
+  const title = room ? `Edit ${room.name}` : "New room";
+  const ready = !busy && !!name.trim() && valves.size > 0 && (!manyReceivers || !!receiver);
+  const sensorName = candidates?.sensors.find((c) => c.entity_id === sensor)?.name ?? (sensor ? sensor : null);
+  const receiverName = candidates?.receivers.find((r) => r.entry_id === receiver)?.name ?? null;
+  // The sensors in an area named like the room first.
+  const roomArea = name.trim().toLowerCase();
+  const sensors = [...(candidates?.sensors ?? [])].sort((a, b) => Number(b.area?.toLowerCase() === roomArea) - Number(a.area?.toLowerCase() === roomArea));
+
+  const pages: Record<EdPage, () => React.ReactNode> = {
+    valves: () => (
+      <EdSection note="Tap the bulb to make a valve flash its light.">
+        {!candidates && !error && <span className="muted small">Loading…</span>}
+        {candidates && !candidates.valves.length && <span className="muted small">No Hive radiator valves yet. Pair them with ZHA or Zigbee2MQTT first.</span>}
+        <ValvePicker getHass={getHass} valves={candidates?.valves ?? []} info={info} roomName={name} thisRoom={room?.name ?? null} chosen={valves} onToggle={toggle} />
+      </EdSection>
+    ),
+    temperature: () => (
+      <>
+        <EdSection title="Reading from">
+          <div className="valve-list ed-list" role="radiogroup" aria-label="Room temperature from">
+            <RadioRow on={!sensor} title="The valves" sub="Their average, taken beside the radiators" onPick={() => setSensor("")} />
+            {sensors.map((c) => (
+              <RadioRow key={c.entity_id} on={sensor === c.entity_id} title={c.name} sub={c.area} right={reading(c)} onPick={() => setSensor(c.entity_id)} />
+            ))}
+          </div>
+        </EdSection>
+        {sensor && (
+          <EdSection>
+            <div className="ed-group">
+              <SwitchRow
+                title="Send it to the valves"
+                sub={editorNote ? <span className={editorNote.warn ? "warn" : ""}>{editorNote.text}</span> : "They heat to it, not their own reading"}
+                on={onValves}
+                onChange={setOnValves}
+              />
+            </div>
+          </EdSection>
+        )}
+      </>
+    ),
+    heating: () => (
+      <EdSection note="The receiver whose heating zone the room's radiators are on.">
+        <div className="valve-list ed-list" role="radiogroup" aria-label="Heated by">
+          {(candidates?.receivers ?? []).map((r) => (
+            <RadioRow key={r.entry_id} on={receiver === r.entry_id} title={r.name} onPick={() => setReceiver(r.entry_id)} />
+          ))}
+        </div>
+      </EdSection>
+    ),
+  };
+
   return (
-    <EditorFrame dialog={!!dialog} label={room ? `Edit ${room.name}` : "New room"} onClose={onDone}>
-      <h2>{room ? `Edit ${room.name}` : "New room"}</h2>
+    <EditorFrame dialog={!!dialog} label={title} onClose={onDone} className="ed">
       <form
-        className="stack"
+        className="ed-form"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!ready) return;
           run({
             type: "hive_local/rooms/save",
             ...(room ? { room_id: room.id } : {}),
@@ -249,92 +383,85 @@ export function RoomEditor({ getHass, room, onDone, dialog }: EditorProps) {
           });
         }}
       >
-        <label className="field">
-          <span>Name</span>
-          <input id={`room-name-${room?.id ?? "new"}`} type="text" value={name} maxLength={40} placeholder="Lounge" onChange={(e) => setName(e.target.value)} />
-        </label>
-
-        <fieldset className="field">
-          <legend>
-            Hive radiator valves
-            {valves.size > 0 && <span className="valve-count">{valves.size} chosen</span>}
-          </legend>
-          {!candidates && !error && <span className="muted small">Loading…</span>}
-          {candidates && !candidates.valves.length && (
-            <span className="muted small">No Hive radiator valves found. Pair them with ZHA or Zigbee2MQTT first.</span>
-          )}
-          <ValvePicker getHass={getHass} valves={candidates?.valves ?? []} info={info} roomName={name} thisRoom={room?.name ?? null} chosen={valves} onToggle={toggle} />
-        </fieldset>
-
-        <label className="field">
-          <span>Room temperature from</span>
-          <select id={`room-sensor-${room?.id ?? "new"}`} value={sensor} onChange={(e) => setSensor(e.target.value)}>
-            <option value="">The valves (their average)</option>
-            {(candidates?.sensors ?? []).map((s) => (
-              <option key={s.entity_id} value={s.entity_id}>
-                {s.name}
-                {s.area ? ` · ${s.area}` : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {sensor && (
-          <div className="sensor-toggle">
-            <button type="button" role="checkbox" aria-checked={onValves} className="sensor-toggle-main" onClick={() => setOnValves((v) => !v)}>
-              <span className={`valve-check ${onValves ? "on" : ""}`} aria-hidden="true">{onValves && <Icon name="check" />}</span>
-              <span className="valve-pick-text">
-                <span>Use the room sensor on the valves</span>
-                <span className="muted small">The valves heat to this reading instead of their own, taken beside the radiator.</span>
-              </span>
-            </button>
-            {editorNote && <span className={`small ${editorNote.warn ? "warn" : "muted"}`}>{editorNote.text}.</span>}
-          </div>
-        )}
-
-        {manyReceivers && (
-          <label className="field">
-            <span>Heated by</span>
-            <select id={`room-receiver-${room?.id ?? "new"}`} value={receiver} onChange={(e) => setReceiver(e.target.value)}>
-              <option value="" disabled>
-                Choose the receiver for this room's radiators
-              </option>
-              {candidates!.receivers.map((r) => (
-                <option key={r.entry_id} value={r.entry_id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        {error && <div className="status error">{error}</div>}
-
-        <div className="actions">
-          <button className="primary" type="submit" disabled={busy || !name.trim() || !valves.size || (manyReceivers && !receiver)}>
-            {room ? "Save" : "Add room"}
-          </button>
-          <button type="button" className="ghost" onClick={onDone} disabled={busy}>
-            Cancel
-          </button>
-          <span className="spacer" />
-          {room &&
-            (confirmDelete ? (
-              <>
-                <span className="muted small">Delete {room.name}? The valves aren't changed.</span>
-                <button type="button" className="danger" disabled={busy} onClick={() => run({ type: "hive_local/rooms/delete", room_id: room.id })}>
-                  Delete
-                </button>
-                <button type="button" className="ghost" onClick={() => setConfirmDelete(false)}>
-                  Keep
-                </button>
-              </>
-            ) : (
-              <button type="button" className="danger" onClick={() => setConfirmDelete(true)} disabled={busy}>
-                <Icon name="delete-outline" /> Delete room
+        <header className="ed-head">
+          <span className="sheet-handle" />
+          <div className="ed-title">
+            {page ? (
+              <button type="button" className="ghost round" aria-label="Back" onClick={() => open(null)}>
+                <Icon name="chevron-left" />
               </button>
-            ))}
+            ) : (
+              <span className="ed-title-pad" />
+            )}
+            <h2>{page ? PAGE_TITLES[page] : title}</h2>
+            <button type="button" className="ghost round" aria-label="Close" onClick={onDone}>
+              <Icon name="close" />
+            </button>
+          </div>
+        </header>
+
+        <div className={`ed-body ${back ? "back" : ""}`} key={page ?? "main"}>
+          {page ? (
+            pages[page]()
+          ) : (
+            <>
+              <EdSection title="Name">
+                <input className="ed-name" id={`room-name-${room?.id ?? "new"}`} type="text" value={name} maxLength={40} placeholder="Lounge" aria-label="Name" onChange={(e) => setName(e.target.value)} />
+              </EdSection>
+              <EdSection title="Set up">
+                <div className="ed-group">
+                  <NavRow
+                    icon="radiator"
+                    title="Radiator valves"
+                    value={valves.size ? `${valves.size} valve${valves.size === 1 ? "" : "s"}` : "Choose some"}
+                    warn={!valves.size}
+                    onOpen={() => open("valves")}
+                  />
+                  <NavRow icon="thermometer" title="Temperature" value={sensorName ?? "The valves"} onOpen={() => open("temperature")} />
+                  {manyReceivers && <NavRow icon="fire" title="Heated by" value={receiverName ?? "Choose one"} warn={!receiver} onOpen={() => open("heating")} />}
+                </div>
+              </EdSection>
+            </>
+          )}
+          {error && <div className="status error">{error}</div>}
         </div>
+
+        <footer className="ed-foot">
+          {confirmDelete && room ? (
+            <>
+              <span className="ed-confirm small">Delete {room.name}? The valves keep their settings.</span>
+              <button type="button" className="ghost" onClick={() => setConfirmDelete(false)}>
+                Keep
+              </button>
+              <button type="button" className="danger solid" disabled={busy} onClick={() => run({ type: "hive_local/rooms/delete", room_id: room.id })}>
+                Delete
+              </button>
+            </>
+          ) : (
+            <>
+              {room && !page && (
+                <button type="button" className="ghost round danger-text" onClick={() => setConfirmDelete(true)} disabled={busy} title="Delete room" aria-label={`Delete ${room.name}`}>
+                  <Icon name="delete-outline" />
+                </button>
+              )}
+              <span className="spacer" />
+              {page ? (
+                <button type="button" className="primary" onClick={() => open(null)}>
+                  Done
+                </button>
+              ) : (
+                <>
+                  <button type="button" className="ghost" onClick={onDone} disabled={busy}>
+                    Cancel
+                  </button>
+                  <button className="primary" type="submit" disabled={!ready}>
+                    {room ? "Save" : "Add room"}
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </footer>
       </form>
     </EditorFrame>
   );

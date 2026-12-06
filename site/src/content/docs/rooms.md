@@ -14,9 +14,9 @@ Rooms work with Hive radiator valves (UK7004240) on either Zigbee2MQTT or ZHA. H
 Go to **Settings → Rooms**.
 
 - **Set up rooms from your areas:** Hive Local suggests a room for each Home Assistant area that has Hive valves not yet in a room, with the area's temperature sensor if it has one. Tick the ones you want. With several receivers, choose which one heats each room.
-- **Add a room:** name it, tick its valves, and optionally pick a sensor.
+- **Add a room:** name it, then open **Radiator valves** to tick its valves and, optionally, **Temperature** to pick a sensor.
 
-In the valve list, **Find** makes a valve flash its light, to tell which is which (if Home Assistant has an Identify button for it). Valves are listed with the ones in the matching area first, then valves in no room, then valves already in another room. With more than eight, there's a search box.
+In the valve list, the bulb button (**Find**) makes a valve flash its light, to tell which is which (if Home Assistant has an Identify button for it). Valves are listed with the ones in the matching area first, then valves in no room, then valves already in another room. With more than eight, there's a search box.
 
 Tap a room in Settings to edit or delete it.
 
