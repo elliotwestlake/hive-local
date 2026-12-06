@@ -13,7 +13,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from . import services, websocket
+from . import intents, services, websocket
 from .const import (
     CHANNEL_HEAT,
     CONF_BASE_TOPIC,
@@ -65,6 +65,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     websocket.async_register(hass)
     services.async_register(hass)
+    intents.async_register(hass)
     # Rooms are house-wide, not per receiver.
     rooms = RoomManager(hass)
     await rooms.async_load()
