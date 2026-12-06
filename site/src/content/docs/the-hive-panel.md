@@ -11,8 +11,8 @@ The panel follows your Home Assistant theme, light or dark.
 
 ## Overview
 
-- **Quick actions** boost each channel with its defaults, or put everything back to schedule.
-- **Your devices** has a card for heating, hot water and each room, with filter pills along the top.
+- **Quick actions** boost each channel with its defaults (boosting the heating also boosts every room it heats, at the same temperature and length, as the heating Boost button and action do), or put everything back to schedule.
+- **Your devices** has a card for heating, hot water and each room, with filter pills along the top (rooms show under Heating).
 
 Each card shows the mode, what it's doing and the temperature. The **Boost** button opens the boost sheet: pick a temperature (heating) and how long (30 min, 1, 2 or 3 hours, or your default). While it's boosting the sheet shows the time left and **Stop boost**, and the card says how long is left.
 

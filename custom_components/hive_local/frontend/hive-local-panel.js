@@ -6121,11 +6121,6 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 			id: "water",
 			label: "Hot water",
 			icon: "water-boiler"
-		}] : [],
-		...o.length ? [{
-			id: "rooms",
-			label: "Rooms",
-			icon: "home-thermometer-outline"
 		}] : []
 	];
 	return /* @__PURE__ */ (0, f.jsx)("div", {
@@ -6171,7 +6166,7 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 					showDevice: m,
 					limits: r,
 					onOpen: () => i(t.entry_id, a)
-				}, `${t.entry_id}-${a}`)), (c === "all" || c === "rooms") && o.map((i) => {
+				}, `${t.entry_id}-${a}`)), (c === "all" || c === "heat") && o.map((i) => {
 					let o = n[i.receiver ?? t[0]?.entry_id ?? ""]?.heat;
 					return /* @__PURE__ */ (0, f.jsx)(ne, {
 						getHass: e,

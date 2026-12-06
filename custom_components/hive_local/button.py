@@ -33,4 +33,4 @@ class CancelBoostButton(HiveStatusEntity, ButtonEntity):
         super().__init__(entry, channel, "cancel_boost")
 
     async def async_press(self) -> None:
-        await self._data.transport.async_cancel_boost(self._channel)
+        await self._data.async_cancel_boost(self._channel)

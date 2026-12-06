@@ -73,6 +73,7 @@ class Demand:
         self.reason: str | None = "off"
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.demand.{self.entry_id}")
         self._settle_until = 0.0
+        self._hold_until = 0.0  # a heating boost was just sent: don't start one of our own over it
         self._busy = False
         # Asked to look again while busy sending: look once it's sent.
         self._again = False
@@ -141,6 +142,12 @@ class Demand:
         self._evaluate()
 
     @callback
+    @callback
+    def receiver_boosted(self) -> None:
+        """A heating boost (button, action, panel) was just sent: the room boosts that go with it
+        mustn't start a boost of ours before the receiver reports it (ours would replace it)."""
+        self._hold_until = dt_util.utcnow().timestamp() + SETTLE_SECONDS
+
     def room_boosted(self) -> None:
         """Someone boosted a room: a fresh request, so an earlier "Stop for now" no longer holds."""
         if self.suppressed:
@@ -371,7 +378,9 @@ class Demand:
         )
         self.reason = self._why(verdict, status, schedule_off, now)
         setpoint = d.boost_setpoint(self.calling or needs, scheduled, status.get("current_temperature"))
-        if verdict == d.START:
+        if verdict == d.START and now < self._hold_until:
+            self.reason = "waiting"  # a heating boost was just sent; the next check sees it
+        elif verdict == d.START:
             rooms = tuple(n.room for n in self.calling)
             _LOGGER.info("%s calling for heat: boosting the heating to %s °C for %s min", ", ".join(rooms), setpoint, lease)
             self._claim(d.Run(started=now, lease_end=now + lease * 60, setpoint=setpoint, rooms=rooms), lease)

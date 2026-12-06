@@ -168,3 +168,46 @@ async def test_room_boost_heats_in_the_schedules_off_period_but_not_when_off(has
     await tick(hass, freezer, t0 + timedelta(minutes=13))
     assert calls[-1].data["temperature"] == 21.0
     assert sets(mqtt_mock) == []
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+async def test_heating_boost_boosts_the_rooms_too(hass, mqtt_mock, freezer):
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry, room, calls = await setup(hass, freezer, t0)
+    mqtt_mock.async_publish.reset_mock()
+
+    # The boost_heating action (like the Boost button and the panel): the receiver, then the room.
+    await hass.services.async_call("hive_local", "boost_heating", {"minutes": 90, "temperature": 22.5}, blocking=True)
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock) == [boost(90, 22.5)]
+    assert [c.data["temperature"] for c in calls] == [22.5]
+    assert room_status(hass)["boost"] == {**room_status(hass)["boost"], "temperature": 22.5, "remaining": 90}
+
+    # Changing the temperature mid-boost changes the receiver's only.
+    await report(hass, boosting(22.5, left=90))
+    await entry.runtime_data.async_set_target("heat", 23)
+    assert [c.data["temperature"] for c in calls] == [22.5]
+    assert sets(mqtt_mock) == [boost(90, 22.5), boost(90, 23.0)]
+
+    # A minute on, rooms calling for heat still leaves the receiver's boost alone.
+    await report(hass, boosting(23, left=89))
+    await tick(hass, freezer, t0 + timedelta(minutes=1))
+    assert sets(mqtt_mock)[2:] == []
+
+    # Cancelling the heating boost ends the room's too: the valve's own 18° goes back.
+    await hass.services.async_call("hive_local", "cancel_boost_heating", {}, blocking=True)
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock)[2:] == [BACK_TO_SCHEDULE]
+    assert calls[-1].data["temperature"] == 18.0 and room_status(hass)["boost"] is None
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+async def test_heating_boost_leaves_rooms_that_are_off(hass, mqtt_mock, freezer):
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry, room, calls = await setup(hass, freezer, t0)
+    await hass.data["hive_local_rooms"].async_set_mode(room["id"], "off")
+    calls.clear()
+    await entry.runtime_data.async_boost("heat")
+    await hass.async_block_till_done()
+    assert calls == [] and room_status(hass)["boost"] is None
+    await tick(hass, freezer, t0 + timedelta(minutes=1))

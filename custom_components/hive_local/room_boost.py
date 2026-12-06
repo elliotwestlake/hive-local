@@ -79,3 +79,22 @@ def start(room_id: str, valves: dict[str, float | None], minutes: int, temperatu
 def restore(boost: Boost, valves_now: list[str]) -> dict[str, float]:
     """What to set each valve back to: those still in the room with a target to go back to."""
     return {e: t for e, t in boost.previous.items() if e in valves_now and t is not None}
+
+
+def fit(minutes: int, temperature: float) -> tuple[int, float]:
+    """A receiver boost's length and temperature, brought inside what a room boost takes."""
+    return (min(MAX_MINUTES, max(MIN_MINUTES, int(minutes))),
+            min(VALVE_MAX, max(VALVE_MIN, round(float(temperature) * 2) / 2)))
+
+
+def rooms_for_receiver(rooms: list[dict[str, Any]], entry_id: str) -> list[str]:
+    """The rooms a heating boost on this receiver also boosts: the ones it heats (a room with
+    no receiver counts for any, as for demand), with valves, not away and not turned off."""
+    return [
+        room["id"]
+        for room in rooms
+        if room.get("receiver") in (entry_id, None)
+        and room.get("valves")
+        and "away_restore" not in room
+        and room.get("mode") != "off"
+    ]

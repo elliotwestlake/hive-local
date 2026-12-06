@@ -45,3 +45,23 @@ def test_store_round_trip():
     assert rb.Boost.from_store(boost.as_store()) == boost
     assert rb.Boost.from_store({"room_id": "a1"}) is None
     assert rb.Boost.from_store(None) is None
+
+
+def test_fit_brings_a_receiver_boost_inside_a_room_boost():
+    assert rb.fit(60, 21.3) == (60, 21.5)
+    assert rb.fit(5, 3) == (15, 5.0)
+    assert rb.fit(500, 35) == (360, 32.0)
+
+
+def test_rooms_for_receiver_skips_other_receivers_away_off_and_empty_rooms():
+    rooms = [
+        {"id": "a", "receiver": "e1", "valves": ["climate.a"]},
+        {"id": "b", "receiver": "e2", "valves": ["climate.b"]},
+        {"id": "c", "receiver": None, "valves": ["climate.c"]},
+        {"id": "d", "receiver": "e1", "valves": []},
+        {"id": "e", "receiver": "e1", "valves": ["climate.e"], "mode": "off"},
+        {"id": "f", "receiver": "e1", "valves": ["climate.f"], "mode": "off", "away_restore": "manual"},
+        {"id": "g", "receiver": "e1", "valves": ["climate.g"], "mode": "schedule"},
+    ]
+    assert rb.rooms_for_receiver(rooms, "e1") == ["a", "c", "g"]
+    assert rb.rooms_for_receiver(rooms, "e2") == ["b", "c"]

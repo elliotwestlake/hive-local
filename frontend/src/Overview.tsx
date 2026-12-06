@@ -17,7 +17,7 @@ import {
 // "How long" in the boost sheet (plus the default boost length, if it isn't one of these).
 const BOOST_MINUTES = [30, 60, 120, 180];
 
-type Filter = "all" | Channel | "rooms";
+type Filter = "all" | Channel;
 
 export function Overview({
   getHass,
@@ -52,7 +52,6 @@ export function Overview({
     { id: "all", label: "All", icon: "" },
     { id: "heat", label: "Heating", icon: "radiator" },
     ...(channels.some(({ c }) => c === "water") ? [{ id: "water" as Filter, label: "Hot water", icon: "water-boiler" }] : []),
-    ...(rooms.length ? [{ id: "rooms" as Filter, label: "Rooms", icon: "home-thermometer-outline" }] : []),
   ];
 
   return (
@@ -88,7 +87,7 @@ export function Overview({
                   onOpen={() => onOpenDevice(d.entry_id, c)}
                 />
               ))}
-            {(filter === "all" || filter === "rooms") &&
+            {(filter === "all" || filter === "heat") &&
               rooms.map((r) => {
                 // The room's receiver's heating boost defaults (the only one with a single receiver).
                 const heat = status[r.receiver ?? devices[0]?.entry_id ?? ""]?.heat;
@@ -146,6 +145,7 @@ function QuickActions({ getHass, devices, status, limits }: { getHass: () => Has
       const info = status[d.entry_id]?.[c];
       if (info?.status?.mode === "boost" && !info?.holiday?.holding) continue;
       const mins = formatMinutes(info?.boost_minutes ?? 30);
+      // A heating boost also boosts every room the receiver heats (done by the integration).
       const what = c === "water" ? "hot water" : "heating";
       actions.push({
         id: `boost-${d.entry_id}-${c}`,
