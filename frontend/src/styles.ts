@@ -202,16 +202,31 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 /* Schedule: a status line, a strip of day circles, and the day's time slots */
 .sched { display: flex; flex-direction: column; gap: 14px; position: relative; padding-bottom: 72px; }
 
-.sched-head { display: flex; align-items: flex-start; gap: 12px; }
-.sched-status { flex: 1; min-width: 0; margin: 0; font-size: 14px; padding-top: 8px; }
-/* Read, Earlier versions, Profiles and Copy: small icon buttons at the end of the status line. */
-.sched-tools { flex: none; display: flex; gap: 6px; }
-.sched-tool { width: 36px; height: 36px; padding: 0; border-radius: 10px; color: var(--secondary-text-color); }
-.sched-tool .icon-wrap { --mdc-icon-size: 20px; }
-.sched-tool[aria-expanded="true"] { background: var(--hl-soft); }
-.sched-copy { position: relative; }
+.sched-head { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.sched-status { margin: 0; font-size: 14px; }
+/* Read, Earlier versions, Profiles and Copy: one row of labelled pills under the status line that scrolls sideways when it doesn't fit. */
+.sched-tools { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sched-tools::-webkit-scrollbar { display: none; }
+.sched-tool { flex: none; gap: 6px; padding: 8px 14px 8px 11px; border-radius: 999px; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.sched-tool .icon-wrap { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
+.sched-tool:hover:not(:disabled) { background: var(--hl-soft); }
+.sched-tool[aria-expanded="true"] { background: var(--hl-soft); border-color: var(--secondary-text-color); }
+.sched-tools-wrap { position: relative; }
+/* On a phone the row runs to the screen's edges. */
+@media (max-width: 600px) { .sched-tools-wrap { margin: 0 -16px; } .sched-tools { padding: 0 16px; scroll-padding: 0 16px; } }
+/* On a phone the row fades out at an end with more to scroll to, and a grey chevron there scrolls it along. */
+.sched-tools.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
+.sched-tools.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
+.sched-tools.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
+.sched-more { position: absolute; top: 0; bottom: 0; z-index: 1; width: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--secondary-text-color); }
+.sched-more .icon-wrap { --mdc-icon-size: 26px; }
+.sched-more.right { right: 0; justify-content: flex-end; padding-right: 10px; }
+.sched-more.left { left: 0; justify-content: flex-start; padding-left: 10px; }
+.sched-more:hover:not(:disabled) { background: none; color: var(--primary-text-color); }
+/* The menu hangs off the head, not the pill, so the scrolling row doesn't clip it. */
+.sched-copy { display: contents; }
 .sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }
-.sched-menu { position: absolute; right: 0; top: 42px; z-index: 5; min-width: 240px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }
+.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }
 .sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }
 .sched-menu button:hover:not(:disabled) { background: var(--hl-soft); }
 .sched-days { display: flex; justify-content: space-between; gap: 4px; padding: 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }

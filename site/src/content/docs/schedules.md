@@ -11,7 +11,7 @@ Open it from the heating or hot water card: **Schedule** tab.
 
 ## Reading
 
-Press **Read from the receiver**, the first of the small buttons at the end of the line at the top (a download arrow). The receiver sends one reply per day, all within a second or so. Always read before your first edit, so you start from what the receiver really holds.
+Press **Read**, the first of the buttons under the line at the top. On a phone the row of buttons scrolls sideways: swipe it, or tap the arrow at its end. The receiver sends one reply per day, all within a second or so. Always read before your first edit, so you start from what the receiver really holds.
 
 If the panel says **No reply**, see [Troubleshooting](/docs/troubleshooting/).
 
@@ -23,7 +23,7 @@ Each row is one stretch of the day, like `07:00 – 12:00`, with its temperature
 
 - **Tap a row** to change when it starts, its temperature, or to turn it off. **Remove** deletes it.
 - **Add a time** adds a new change. A day can have up to six.
-- **Copy** (the last of the small buttons) copies the day to the weekdays, the weekend or every day.
+- **Copy day** (the last of the buttons) copies the day to the weekdays, the weekend or every day.
 
 On hot water, each time is on or off.
 
@@ -43,13 +43,13 @@ Edits survive switching tabs, so you can check something on Control and come bac
 
 Every time Hive Local reads or saves a schedule, it keeps a copy of the whole week. The last 20 different weeks are kept, for each receiver's heating and hot water and for each room's valves. Reading the same schedule again doesn't add a copy.
 
-Press **Earlier versions** (the clock icon) to see them, newest first, each with when it was read or saved and which days differ from what's shown now. **Restore** puts that week back in the editor as unsaved changes, so you can check it before you press **Save**. Only the days that differ are written.
+Press **Versions** to see them, newest first, each with when it was read or saved and which days differ from what's shown now. **Restore** puts that week back in the editor as unsaved changes, so you can check it before you press **Save**. Only the days that differ are written.
 
 If a save ever changes more than you expected, this is the way back.
 
 ## Profiles
 
-Profiles are weeks you switch between, like *Winter*, *Summer* or *Working from home*. Press **Profiles** (the bookmark icon):
+Profiles are weeks you switch between, like *Winter*, *Summer* or *Working from home*. Press **Profiles**:
 
 - **Save** stores the schedule shown now under a name, including any changes you haven't saved to the receiver yet, so you can draft a profile without using it. Saving with a name that's already there replaces that profile.
 - **Apply** puts a profile in the editor as unsaved changes. Press **Save** to write it; only the days that differ are written.

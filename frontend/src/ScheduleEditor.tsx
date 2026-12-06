@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DAYS,
   errorText,
@@ -192,6 +192,24 @@ export function ScheduleEditor({
   const [menu, setMenu] = useState(false);
   const [sheet, setSheet] = useState<"versions" | "profiles" | null>(null);
   const which: LibraryKey | null = source?.library ?? (entryId ? { entry_id: entryId, channel: channel ?? "heat" } : null);
+  // The tool pills scroll sideways on a phone; arrows show which way there's more.
+  const tools = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = tools.current;
+    if (!el) return;
+    const check = () => setMore({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const resize = new ResizeObserver(check);
+    resize.observe(el);
+    for (const pill of el.children) resize.observe(pill);
+    return () => {
+      el.removeEventListener("scroll", check);
+      resize.disconnect();
+    };
+  }, [which != null]);
+  const nudge = (dir: 1 | -1) => tools.current?.scrollBy({ left: dir * tools.current.clientWidth * 0.7, behavior: "smooth" });
   // An earlier version or a profile goes into the editor as unsaved changes; Save writes the days that differ.
   const load = (from: Schedule, what: string) => {
     setSchedule((s) => ({ ...s, ...from }));
@@ -219,34 +237,50 @@ export function ScheduleEditor({
     <div className={`sched ${source?.embedded ? "embedded" : ""}`}>
       <div className="sched-head">
         <p className="sched-status muted">{statusLine}</p>
-        <div className="sched-tools">
-          <button className="sched-tool" title={`Read from the ${noun}`} aria-label={`Read from the ${noun}`} onClick={read} disabled={status.kind === "busy"}>
-            <Icon name="download" />
-          </button>
-          {which && (
-            <>
-              <button className="sched-tool" title="Earlier versions" aria-label="Earlier versions" onClick={() => setSheet("versions")} disabled={reading}>
-                <Icon name="history" />
-              </button>
-              <button className="sched-tool" title="Profiles" aria-label="Profiles" onClick={() => setSheet("profiles")} disabled={reading}>
-                <Icon name="bookmark-outline" />
-              </button>
-            </>
-          )}
-          <div className="sched-copy">
-            <button className="sched-tool" title={`Copy ${label(day)} to…`} aria-label={`Copy ${label(day)} to…`} aria-expanded={menu} onClick={() => setMenu(!menu)} disabled={reading || !transitions.length}>
-              <Icon name="content-copy" />
+        <div className="sched-tools-wrap">
+          {more.left && (
+            <button className="sched-more left" aria-label="Scroll back" tabIndex={-1} onClick={() => nudge(-1)}>
+              <Icon name="chevron-left" />
             </button>
-            {menu && (
+          )}
+          {more.right && (
+            <button className="sched-more right" aria-label="Scroll for more" tabIndex={-1} onClick={() => nudge(1)}>
+              <Icon name="chevron-right" />
+            </button>
+          )}
+          <div className={`sched-tools ${more.left ? "more-left" : ""} ${more.right ? "more-right" : ""}`} ref={tools}>
+            <button className="sched-tool" title={`Read from the ${noun}`} aria-label={`Read from the ${noun}`} onClick={read} disabled={status.kind === "busy"}>
+              <Icon name="download" />
+              <span>Read</span>
+            </button>
+            {which && (
               <>
-                <div className="sched-menu-backdrop" onClick={() => setMenu(false)} />
-                <div className="sched-menu" role="menu">
-                  <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKDAYS); }}>Copy {label(day)} to weekdays</button>
-                  <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKEND); }}>Copy {label(day)} to the weekend</button>
-                  <button role="menuitem" onClick={() => { setMenu(false); copyTo([...DAYS]); }}>Copy {label(day)} to every day</button>
-                </div>
+                <button className="sched-tool" title="Earlier versions" aria-label="Earlier versions" onClick={() => setSheet("versions")} disabled={reading}>
+                  <Icon name="history" />
+                  <span>Versions</span>
+                </button>
+                <button className="sched-tool" title="Profiles" aria-label="Profiles" onClick={() => setSheet("profiles")} disabled={reading}>
+                  <Icon name="bookmark-outline" />
+                  <span>Profiles</span>
+                </button>
               </>
             )}
+            <div className="sched-copy">
+              <button className="sched-tool" title={`Copy ${label(day)} to…`} aria-label={`Copy ${label(day)} to…`} aria-expanded={menu} onClick={() => setMenu(!menu)} disabled={reading || !transitions.length}>
+                <Icon name="content-copy" />
+                <span>Copy day</span>
+              </button>
+              {menu && (
+                <>
+                  <div className="sched-menu-backdrop" onClick={() => setMenu(false)} />
+                  <div className="sched-menu" role="menu">
+                    <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKDAYS); }}>Copy {label(day)} to weekdays</button>
+                    <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKEND); }}>Copy {label(day)} to the weekend</button>
+                    <button role="menuitem" onClick={() => { setMenu(false); copyTo([...DAYS]); }}>Copy {label(day)} to every day</button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
