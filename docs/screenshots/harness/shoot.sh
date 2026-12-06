@@ -83,11 +83,13 @@ shot phone-room-boost 390,770 "tab=Overview&narrow=1&roomboost=1&room=Lounge"
 shot room-sensor 900,760 "tab=Overview&room=Lounge"
 shot room-sensor-partly 900,760 "tab=Overview&room=Lounge&valvesensor=partly"
 shot room-sensor-lost 900,760 "tab=Overview&room=Lounge&valvesensor=lost"
-shot room-editor-sensor 900,900 "tab=Overview&room=Lounge&click=Edit%20room&click=Temperature"
-# The room editor: its first page, the valves page, and a phone with two receivers (Heated by).
-shot room-editor 900,900 "tab=Overview&room=Lounge&click=Edit%20room"
-shot room-editor-valves 900,1100 "tab=Overview&room=Lounge&click=Edit%20room&click=Radiator%20valves"
-shot phone-room-editor 390,844 "tab=Overview&receivers=2&room=Lounge&click=Edit%20room"
+shot room-editor-sensor 900,900 "tab=Overview&room=Lounge&roomtab=Settings&click=Temperature"
+# The room page's Settings tab: its first page, the valves page, and a phone with two receivers (Heated by).
+shot room-editor 900,900 "tab=Overview&room=Lounge&roomtab=Settings"
+shot room-editor-valves 900,1100 "tab=Overview&room=Lounge&roomtab=Settings&click=Radiator%20valves"
+shot phone-room-editor 390,844 "tab=Overview&receivers=2&room=Lounge&roomtab=Settings"
+# Adding a room still uses the dialog.
+shot room-new 900,900 "tab=Settings&click=Add%20a%20room"
 # Schedule versions and profiles (#7): the icon buttons, Copy's menu, the two sheets, a restored version and on a phone.
 shot schedule-tools 900,760 "tab=Overview&open=1&click=Schedule"
 shot schedule-copy 900,760 "tab=Overview&open=1&click=Schedule&click=Copy%20Mon%20to%E2%80%A6"
@@ -134,7 +136,7 @@ for src, dst in (("hero", "hero"), ("frame-schedule", "schedule"), ("frame-contr
     dithered(src, f"{docs}/screenshots/{dst}.png")
 # Only for a PR, unquantized: 256 colours lose the light grey boxes.
 for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
-           "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor", "room-editor", "room-editor-valves", "phone-room-editor",
+           "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor", "room-editor", "room-editor-valves", "phone-room-editor", "room-new",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",

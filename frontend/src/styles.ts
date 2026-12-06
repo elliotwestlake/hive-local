@@ -372,6 +372,15 @@ button.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-o
 .ed-foot button.danger-text { color: var(--error-color, #db4437); }
 .ed-confirm { flex: 1; min-width: 0; }
 button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
+/* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */
+.ed-inline { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 640px; margin: 0 auto; }
+.ed-inline .ed-body { flex: none; overflow: visible; padding: 4px 0 24px; }
+.ed-back { align-self: flex-start; display: flex; align-items: center; gap: 4px; padding: 6px 10px 6px 2px; border: 0; background: transparent; color: var(--primary-text-color); font-size: 17px; font-weight: 600; --mdc-icon-size: 22px; }
+.ed-back:hover:not(:disabled) { background: transparent; }
+button.ed-delete, button.ed-delete .ed-text { color: var(--error-color, #db4437); }
+.ed-delete .icon-wrap { --mdc-icon-size: 20px; }
+.ed-saved { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 20px; --mdc-icon-size: 16px; }
+.ed-saved.warn { color: var(--warning-color, #ffa600); }
 .hl-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--secondary-text-color) 35%, transparent); transition: background .15s; }
 .hl-switch > span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .hl-switch.on { background: var(--hl-brand); }

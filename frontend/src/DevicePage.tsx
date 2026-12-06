@@ -7,7 +7,7 @@ import { ScheduleEditor } from "./ScheduleEditor";
 import { Stats } from "./Stats";
 import { CHANNEL_LABEL, type Channel, type ChannelInfo, type Device, type Hass, type Limits } from "./types";
 
-export type DeviceTab = "control" | "schedule" | "history";
+export type DeviceTab = "control" | "schedule" | "history" | "settings";
 
 const TABS: { id: DeviceTab; label: string }[] = [
   { id: "control", label: "Control" },

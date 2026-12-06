@@ -393,6 +393,12 @@ if (room) {
   [...panel.shadowRoot.querySelectorAll(".room-device .device-head")].find((e) => e.textContent.includes(room))?.click();
   await wait(400);
 }
+// ?roomtab=Settings picks one of the room page's tabs.
+const roomTab = params.get("roomtab");
+if (roomTab) {
+  [...panel.shadowRoot.querySelectorAll(".page-tabs button")].find((b) => b.textContent.trim() === roomTab)?.click();
+  await wait(400);
+}
 // ?roomclick=Lounge presses that room card's Boost button.
 const roomClick = params.get("roomclick");
 if (roomClick) {

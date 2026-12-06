@@ -3,7 +3,7 @@ import type { DeviceTab } from "./DevicePage";
 import { Icon } from "./Icon";
 import { RoomCard } from "./Overview";
 import { RoomPreheatCard } from "./Preheat";
-import { RoomControl, roomModeText } from "./Rooms";
+import { RoomControl, RoomEditor, roomModeText } from "./Rooms";
 import { RoomScheduleDialog } from "./RoomSchedule";
 import { Stats } from "./Stats";
 import type { Device, Hass, Limits, Room, StatusMap } from "./types";
@@ -12,12 +12,14 @@ const TABS: { id: DeviceTab; label: string }[] = [
   { id: "control", label: "Control" },
   { id: "schedule", label: "Schedule" },
   { id: "history", label: "History" },
+  { id: "settings", label: "Settings" },
 ];
 
 /**
  * A room on its own page, the same as heating's (Elliot: "an identical idea"): a back arrow
  * and its name, then Control (temperature and Boost, the target, Schedule / Manual / Off,
- * the valves), Schedule (the one kept on its valves) and History (its climate entity).
+ * the valves), Schedule (the one kept on its valves), History (its climate entity) and Settings
+ * (the room editor's rows and pages, saved as they change).
  */
 export function RoomPage({
   getHass,
@@ -99,7 +101,7 @@ export function RoomPage({
             defaultTemp={heat?.boost_temperature ?? 21}
             page
           />
-          <RoomControl getHass={getHass} room={room} />
+          <RoomControl getHass={getHass} room={room} onEdit={() => onTab("settings")} />
           <RoomPreheatCard getHass={getHass} room={room} />
         </>
       )}
@@ -109,6 +111,7 @@ export function RoomPage({
         </div>
       )}
       {tab === "history" && <Stats getHass={getHass} devices={devices} roomId={room.id} />}
+      {tab === "settings" && <RoomEditor key={room.id} getHass={getHass} room={room} onDone={() => {}} inline />}
     </div>
   );
 }
