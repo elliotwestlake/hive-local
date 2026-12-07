@@ -90,6 +90,20 @@ export interface PreheatInfo {
   active_for: string | null; // "07:00" while pre-heating
   setpoint?: number | null; // rooms: the temperature it's pre-heating to
   next: { at: string; setpoint: number; start: string; skipped?: boolean } | null;
+  /** Today's runs, oldest first: when each started and ended, and when it got warm. */
+  runs?: PreheatRun[];
+}
+
+/** One pre-heat today (times "HH:MM", local). */
+export interface PreheatRun {
+  at: string; // the scheduled change it warmed for
+  start: string;
+  end: string | null;
+  setpoint: number;
+  outcome: "running" | "done" | "stopped" | "cancelled" | "failed";
+  ready: string | null; // when it got within 0.3° of the setpoint
+  late: number | null; // minutes after `at` that was
+  watching: boolean; // not warm yet, still looking
 }
 
 /** entry_id -> channel -> info, pushed by hive_local/subscribe. */

@@ -29,6 +29,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import preheat_log
 from .const import (
     CHANNEL_HEAT,
     DEFAULT_PREHEAT_MAX_LEAD,
@@ -75,6 +76,8 @@ class Preheat:
         # The scheduled change (UTC) we're pre-heating for, and ones someone cancelled.
         self.active_for: datetime | None = None
         self._skipped: set[datetime] = set()
+        # Today's runs (and yesterday's), for the Schedule card.
+        self.runs: list[preheat_log.Run] = []
         # The next scheduled rise worth pre-heating for, and when it is (UTC, on the minute).
         self._plan: Plan | None = None
         self._plan_at: datetime | None = None
@@ -109,6 +112,7 @@ class Preheat:
             # A pre-heat that was running when HA stopped (the receiver kept boosting).
             if (at := dt_util.parse_datetime(stored.get("active_for") or "")) and at > dt_util.utcnow():
                 self.active_for = at
+            self.runs = preheat_log.prune(preheat_log.load(stored.get("runs")), dt_util.utcnow())
         self._unsubs += [
             async_track_time_interval(self.hass, self._tick, timedelta(minutes=1)),
             async_track_time_interval(self.hass, self._learn_later, PREHEAT_LEARN_INTERVAL),
@@ -145,6 +149,7 @@ class Preheat:
             return
         self.enabled = enabled
         if not enabled and self.active_for is not None:
+            self._log_end(self.active_for, preheat_log.CANCELLED)
             self._set_active(None)
             if (self.transport.status(CHANNEL_HEAT) or {}).get("mode") == MODE_BOOST:
                 await self.transport.async_cancel_boost(CHANNEL_HEAT)
@@ -206,11 +211,15 @@ class Preheat:
             await self.transport.async_cancel_boost(CHANNEL_HEAT)
         except Exception:  # noqa: BLE001
             _LOGGER.warning("Pre-heat couldn't cancel its boost", exc_info=True)
+        if self.active_for is not None:
+            self._log_end(self.active_for, preheat_log.CANCELLED)
         self._set_active(None)
         self._notify()
         self._evaluate()
 
     async def _async_retarget(self, at: datetime, setpoint: float) -> None:
+        if preheat_log.retarget(self.runs, at, setpoint):
+            self._save()
         try:
             await self.transport.async_boost(CHANNEL_HEAT, self._minutes_until(at), setpoint)
         except Exception:  # noqa: BLE001
@@ -273,6 +282,7 @@ class Preheat:
                 CHANNEL_HEAT: self.schedule,
                 "rate": {"per_hour": self.rate.per_hour, "warmups": self.rate.warmups},
                 "active_for": self.active_for.isoformat() if self.active_for else None,
+                "runs": preheat_log.store(self.runs),
             },
             5,
         )
@@ -297,12 +307,14 @@ class Preheat:
                 # Someone ended our boost early: leave this change alone.
                 _LOGGER.info("Pre-heat boost cancelled; skipping %s", self.active_for)
                 self._skipped.add(self.active_for)
+            self._log_end(self.active_for, preheat_log.STOPPED)
             self._set_active(None)
             self._notify()
         if prev in (MODE_MANUAL, MODE_OFF) and mode == MODE_SCHEDULE and self._skipped:
             # Put back on the schedule by hand: pre-heat for its changes again.
             _LOGGER.info("Heating back on schedule; pre-heat can run again")
             self._skipped.clear()
+        self._observe(status)
         if mode != prev:
             self._evaluate()  # don't wait for the next minute
 
@@ -310,9 +322,11 @@ class Preheat:
     def _evaluate(self) -> None:
         now = dt_util.now()
         if self.active_for is not None and now >= self.active_for:
+            self._log_end(self.active_for, preheat_log.DONE)
             self._set_active(None)
         self._skipped = {t for t in self._skipped if t > now}
         status = self.transport.status(CHANNEL_HEAT) or {}
+        self._observe(status)
         mode = status.get("mode")
         new_plan = None
         if self.enabled and mode in (MODE_SCHEDULE, MODE_BOOST):
@@ -359,13 +373,31 @@ class Preheat:
     async def _async_begin(self, at: datetime, p: Plan) -> None:
         minutes = self._minutes_until(at)
         _LOGGER.info("Pre-heating to %s °C for %s (%s min)", p.setpoint, dt_util.as_local(at).strftime("%H:%M"), minutes)
+        self.runs = preheat_log.begin(preheat_log.prune(self.runs, dt_util.utcnow()), at, dt_util.utcnow(), p.setpoint)
+        self._save()
         try:
             await self.transport.async_boost(CHANNEL_HEAT, minutes, p.setpoint)
         except Exception:  # noqa: BLE001
             _LOGGER.warning("Pre-heat couldn't start the boost", exc_info=True)
+            self._log_end(at, preheat_log.FAILED)
             self._set_active(None)
             self._skipped.add(at)
         self._notify()
+
+    # -- today's runs ---------------------------------------------------------------
+
+    @callback
+    def _log_end(self, at: datetime, outcome: str) -> None:
+        if preheat_log.finish(self.runs, at, dt_util.utcnow(), outcome):
+            self._save()
+            self._notify()
+
+    @callback
+    def _observe(self, status: dict[str, Any]) -> None:
+        """Note when each run got warm (and keep watching a while after it's done)."""
+        if preheat_log.observe(self.runs, dt_util.utcnow(), status.get("current_temperature")):
+            self._save()
+            self._notify()
 
     # -- reporting --------------------------------------------------------------
 
@@ -396,6 +428,7 @@ class Preheat:
             "schedule_known": self._complete(),
             "active_for": dt_util.as_local(self.active_for).strftime("%H:%M") if self.active_for else None,
             "next": nxt,
+            "runs": preheat_log.today(self.runs, dt_util.utcnow(), dt_util.as_local),
         }
 
     def diagnostics(self) -> dict[str, Any]:
