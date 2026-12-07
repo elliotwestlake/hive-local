@@ -93,12 +93,13 @@ shot phone-room-editor 390,1600 "tab=Overview&receivers=2&room=Lounge"
 shot room-new 900,900 "tab=Settings&click=Add%20a%20room"
 # Schedule versions and profiles (#7): the icon buttons, Copy's menu, the two sheets, a restored version and on a phone.
 shot schedule-tools 900,760 "tab=Overview&open=1&view=Schedule"
-shot schedule-copy 900,760 "tab=Overview&open=1&view=Schedule&click=Copy%20Mon%20to%E2%80%A6"
+shot schedule-copy 900,760 "tab=Overview&open=1&view=Schedule&click=More"
 shot phone-schedule-tools 390,770 "tab=Overview&narrow=1&open=1&view=Schedule"
-shot schedule-versions 900,900 "tab=Overview&open=1&view=Schedule&click=Earlier%20versions"
-shot schedule-profiles 900,900 "tab=Overview&open=1&view=Schedule&click=Profiles"
-shot schedule-restored 900,860 "tab=Overview&open=1&view=Schedule&click=Earlier%20versions&click=Restore"
-shot phone-schedule-profiles 390,770 "tab=Overview&narrow=1&open=1&view=Schedule&click=Profiles"
+shot schedule-versions 900,900 "tab=Overview&open=1&view=Schedule&click=More&click=Earlier%20versions"
+shot schedule-profiles 900,900 "tab=Overview&open=1&view=Schedule&click=More&click=Profiles"
+shot schedule-restored 900,860 "tab=Overview&open=1&view=Schedule&click=More&click=Earlier%20versions&click=Restore"
+shot phone-schedule-profiles 390,770 "tab=Overview&narrow=1&open=1&view=Schedule&click=More&click=Profiles"
+shot phone-schedule-preheat 390,770 "tab=Overview&narrow=1&open=1&view=Schedule&click=Pre-heat%20settings"
 
 # Framed versions, the hero and the social preview.
 frame_h() { echo $((34 + $1 + 56 + 72)); }

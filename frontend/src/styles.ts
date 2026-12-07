@@ -202,29 +202,25 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 /* Schedule: a status line, a strip of day circles, and the day's time slots */
 .sched { display: flex; flex-direction: column; gap: 14px; position: relative; padding-bottom: 72px; }
 
-.sched-head { position: relative; display: flex; flex-direction: column; gap: 10px; }
-.sched-status { margin: 0; font-size: 14px; }
 /* Read, Earlier versions, Profiles and Copy: one row of labelled pills under the status line that scrolls sideways when it doesn't fit. */
-.sched-tools { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.sched-tools::-webkit-scrollbar { display: none; }
-.sched-tool { flex: none; gap: 6px; padding: 8px 14px 8px 11px; border-radius: 999px; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); font-size: 14px; font-weight: 500; white-space: nowrap; }
-.sched-tool .icon-wrap { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
-.sched-tool:hover:not(:disabled) { background: var(--hl-soft); }
-.sched-tool[aria-expanded="true"] { background: var(--hl-soft); border-color: var(--secondary-text-color); }
-.sched-tools-wrap { position: relative; }
 /* On a phone the row runs to the screen's edges. */
-@media (max-width: 600px) { .sched-tools-wrap { margin: 0 -16px; } .sched-tools { padding: 0 16px; scroll-padding: 0 16px; } }
 /* On a phone the row fades out at an end with more to scroll to, and a grey chevron there scrolls it along. */
-.sched-tools.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
-.sched-tools.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
-.sched-tools.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); }
-.sched-more { position: absolute; top: 0; bottom: 0; z-index: 1; width: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--secondary-text-color); }
-.sched-more .icon-wrap { --mdc-icon-size: 26px; }
-.sched-more.right { right: 0; justify-content: flex-end; padding-right: 10px; }
-.sched-more.left { left: 0; justify-content: flex-start; padding-left: 10px; }
-.sched-more:hover:not(:disabled) { background: none; color: var(--primary-text-color); }
 /* The menu hangs off the head, not the pill, so the scrolling row doesn't clip it. */
-.sched-copy { display: contents; }
+.sched-copy { position: relative; }
+.sched-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sched-bar-gap { flex: 1; }
+.sched-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 10px; border-radius: 16px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font-size: 13.5px; font-weight: 500; white-space: nowrap; --mdc-icon-size: 17px; }
+.sched-chip .icon-wrap { color: var(--secondary-text-color); }
+.sched-chip.ok .icon-wrap { color: var(--success-color, #43a047); }
+.sched-chip.hot { border-color: color-mix(in srgb, var(--hl-brand) 45%, transparent); background: color-mix(in srgb, var(--hl-brand) 8%, var(--card-background-color)); color: var(--hl-accent); }
+.sched-chip.hot .icon-wrap { color: var(--hl-accent); }
+.sched-chip.idle { color: var(--secondary-text-color); }
+button.sched-chip:hover:not(:disabled) { background: var(--hl-soft); }
+button.sched-chip .icon-wrap:last-child { --mdc-icon-size: 16px; margin-left: -2px; }
+.sched-icon { flex: none; width: 40px; height: 40px; --mdc-icon-size: 22px; color: var(--secondary-text-color); }
+.sched-menu button { gap: 10px; --mdc-icon-size: 18px; }
+.sched-menu button .icon-wrap { color: var(--secondary-text-color); }
+.sched-menu-sep { height: 1px; margin: 4px 6px; background: var(--divider-color); }
 .sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }
 .sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }
 .sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }
@@ -403,7 +399,7 @@ button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 .hero-modes .device-action { min-width: 0; height: auto; padding: 0 14px; border-radius: 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; flex: none; --mdc-icon-size: 18px; }
 .hero-modes .device-action.boosting { color: #fff; }
 .card.hero-over .room-mode-note, .card.hero-over .room-sensor-note { margin: 0; }
-.preheat-set { background: var(--card-background-color); margin-bottom: 12px; }
+.preheat-set { background: var(--card-background-color); }
 .preheat-set > * + * { border-top: 1px solid var(--divider-color); }
 .preheat-lead { flex-wrap: wrap; }
 .preheat-chips { display: flex; gap: 6px; }

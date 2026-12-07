@@ -59,6 +59,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page, preheat }: { 
         room.mode === "schedule"
           ? "Your schedule is running. It's kept on each valve, so it runs without Home Assistant; saving writes the changed days to every valve."
           : `Your schedule isn't being used: the room is ${room.mode === "off" ? "off" : "on Manual"}. Choose Schedule on the room's page to use it.`,
+      chip: room.mode === "schedule" ? { text: "Running", icon: "check-circle", kind: "ok" } : { text: room.mode === "off" ? "Off" : "Manual", icon: "pause-circle-outline", kind: "idle" },
       read: async () => {
         const r = await getHass().callWS<{ schedule: Schedule; complete: boolean; differs: string[]; valves: ValveRead[]; limits: Partial<Limits> }>({
           type: "hive_local/rooms/schedule/get",
