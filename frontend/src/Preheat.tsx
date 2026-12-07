@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { errorText, type Hass, type PreheatInfo } from "./types";
 
@@ -59,10 +60,10 @@ export function PreheatSettings({ control }: { control: PreheatControl }) {
   const leads = [...new Set([...LEADS, info.max_lead])].sort((a, b) => a - b);
   const what = room ? "this room" : "your home";
   let line: string;
-  if (!info.enabled) line = "Start early, so it's warm on time";
+  if (!info.enabled) line = "Off";
   else if (info.rate == null && info.rate_known === false) line = `Working out how fast ${what} warms up…`;
   else if (info.rate == null) line = `Learning how fast ${what} warms up (${info.warmups} of ${info.warmups_needed})`;
-  else line = `Warm by each time below · ${info.rate.toFixed(1)}° an hour`;
+  else line = `${room ? "This room" : "Your home"} warms about ${info.rate.toFixed(1)}° an hour`;
   return (
     <div className="ed-group preheat-set">
       <button type="button" role="switch" aria-checked={info.enabled} className="ed-row" disabled={busy} onClick={() => send({ enabled: !info.enabled })}>
@@ -86,6 +87,37 @@ export function PreheatSettings({ control }: { control: PreheatControl }) {
         </div>
       )}
       {error && <div className="status error">{error}</div>}
+    </div>
+  );
+}
+
+/** The pre-heat chip's words: off, learning, or how early it may start. */
+export function preheatChip(info: PreheatInfo): string {
+  if (!info.enabled) return "Pre-heat off";
+  if (info.active_for) return "Pre-heating";
+  if (info.rate == null) return "Pre-heat · learning";
+  return `Pre-heat · ${info.max_lead % 60 ? `${Math.floor(info.max_lead / 60) || ""}½ h` : `${info.max_lead / 60} h`}`;
+}
+
+/** The pre-heat chip's sheet: the switch and how early, the same for heating and rooms. */
+export function PreheatSheet({ control, onClose }: { control: PreheatControl; onClose: () => void }) {
+  useBack(true, onClose);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet heat" role="dialog" aria-modal="true" aria-label="Pre-heat" onClick={(e) => e.stopPropagation()}>
+        <span className="sheet-handle" />
+        <div className="sheet-title">
+          <h2>Pre-heat</h2>
+          <span className="muted">Start early, so it's warm at each time</span>
+        </div>
+        <PreheatSettings control={control} />
+        <button className="ghost sheet-cancel" onClick={onClose}>Done</button>
+      </div>
     </div>
   );
 }

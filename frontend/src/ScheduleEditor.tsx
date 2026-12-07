@@ -13,7 +13,7 @@ import {
   type Transition,
 } from "./types";
 import { Icon } from "./Icon";
-import { clock, leadMinutes, PreheatSettings, type PreheatControl } from "./Preheat";
+import { clock, leadMinutes, preheatChip, PreheatSheet, type PreheatControl } from "./Preheat";
 import { ProfilesSheet, VersionsSheet, type LibraryKey } from "./ScheduleLibrary";
 
 type Status = { kind: "idle" | "busy" | "ok" | "error"; text?: string };
@@ -34,6 +34,8 @@ export interface ScheduleSource {
   write: (changed: Schedule) => Promise<{ schedule: Schedule; note?: string; error?: boolean }>;
   /** The line at the top, instead of the receiver's mode. */
   statusLine?: string;
+  /** The status as a chip: a few words. */
+  chip?: { text: string; icon: string; kind: "ok" | "hot" | "idle" };
   /** Inside a dialog: the ⋯ button and the save bar stick to the dialog, not the page. */
   embedded?: boolean;
   /** Told when a read starts and ends (so the dialog can hold its own controls). */
@@ -195,26 +197,8 @@ export function ScheduleEditor({
   const today = DAYS[(new Date().getDay() + 6) % 7];
   const [editing, setEditing] = useState<number | null>(null);
   const [menu, setMenu] = useState(false);
-  const [sheet, setSheet] = useState<"versions" | "profiles" | null>(null);
+  const [sheet, setSheet] = useState<"versions" | "profiles" | "preheat" | null>(null);
   const which: LibraryKey | null = source?.library ?? (entryId ? { entry_id: entryId, channel: channel ?? "heat" } : null);
-  // The tool pills scroll sideways on a phone; arrows show which way there's more.
-  const tools = useRef<HTMLDivElement>(null);
-  const [more, setMore] = useState({ left: false, right: false });
-  useEffect(() => {
-    const el = tools.current;
-    if (!el) return;
-    const check = () => setMore({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
-    check();
-    el.addEventListener("scroll", check, { passive: true });
-    const resize = new ResizeObserver(check);
-    resize.observe(el);
-    for (const pill of el.children) resize.observe(pill);
-    return () => {
-      el.removeEventListener("scroll", check);
-      resize.disconnect();
-    };
-  }, [which != null]);
-  const nudge = (dir: 1 | -1) => tools.current?.scrollBy({ left: dir * tools.current.clientWidth * 0.7, behavior: "smooth" });
   // An earlier version or a profile goes into the editor as unsaved changes; Save writes the days that differ.
   const load = (from: Schedule, what: string) => {
     setSchedule((s) => ({ ...s, ...from }));
@@ -250,60 +234,64 @@ export function ScheduleEditor({
   else if (mode === "boost" && preheatFor) statusLine = `Your schedule is running, starting early so it's warm by ${preheatFor}.`;
   else if (mode === "boost" && demandFor) statusLine = `Your schedule is running, with extra heat for ${demandFor}.`;
   else if (mode === "boost") statusLine = "Boosting now. Your schedule carries on after the boost.";
+  // The same as a chip: a few words, the whole line in its tooltip.
+  const chip: { text: string; icon: string; kind: "ok" | "hot" | "idle" } = source?.chip
+    ? source.chip
+    : mode === "schedule"
+      ? { text: "Running", icon: "check-circle", kind: "ok" }
+      : mode === "boost" && preheatFor
+        ? { text: `Pre-heating for ${preheatFor}`, icon: "sun-clock", kind: "hot" }
+        : mode === "boost" && demandFor
+          ? { text: `Heating for ${demandFor}`, icon: "home-thermometer-outline", kind: "hot" }
+          : mode === "boost"
+            ? { text: "Boosting", icon: "rocket-launch", kind: "hot" }
+            : mode === "manual"
+              ? { text: isWater ? "Always on" : "Manual", icon: "pause-circle-outline", kind: "idle" }
+              : mode === "off"
+                ? { text: "Off", icon: "pause-circle-outline", kind: "idle" }
+                : { text: "On the receiver", icon: "check-circle", kind: "idle" };
 
   return (
     <div className={`sched ${source?.embedded ? "embedded" : ""}`}>
-      <div className="sched-head">
-        <p className="sched-status muted">{statusLine}</p>
-        <div className="sched-tools-wrap">
-          {more.left && (
-            <button className="sched-more left" aria-label="Scroll back" tabIndex={-1} onClick={() => nudge(-1)}>
-              <Icon name="chevron-left" />
-            </button>
+      <div className="sched-bar">
+        <span className={`sched-chip ${chip.kind}`} title={statusLine}>
+          <Icon name={chip.icon} />
+          {chip.text}
+        </span>
+        {preheat && (
+          <button type="button" className={`sched-chip ${preheat.info.enabled ? "hot" : ""}`} onClick={() => setSheet("preheat")} aria-label="Pre-heat settings">
+            <Icon name="sun-clock" />
+            {preheatChip(preheat.info)}
+            <Icon name="chevron-down" />
+          </button>
+        )}
+        <span className="sched-bar-gap" />
+        <button className="round ghost sched-icon" title={`Read from the ${noun}`} aria-label={`Read from the ${noun}`} onClick={read} disabled={status.kind === "busy"}>
+          <Icon name="download" />
+        </button>
+        <div className="sched-copy">
+          <button className="round ghost sched-icon" title="More" aria-label="More" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <Icon name="dots-vertical" />
+          </button>
+          {menu && (
+            <>
+              <div className="sched-menu-backdrop" onClick={() => setMenu(false)} />
+              <div className="sched-menu" role="menu">
+                {which && (
+                  <>
+                    <button role="menuitem" disabled={reading} onClick={() => { setMenu(false); setSheet("versions"); }}><Icon name="history" /> Earlier versions</button>
+                    <button role="menuitem" disabled={reading} onClick={() => { setMenu(false); setSheet("profiles"); }}><Icon name="bookmark-outline" /> Profiles</button>
+                    <span className="sched-menu-sep" />
+                  </>
+                )}
+                <button role="menuitem" disabled={reading || !transitions.length} onClick={() => { setMenu(false); copyTo(WEEKDAYS); }}><Icon name="content-copy" /> Copy {label(day)} to weekdays</button>
+                <button role="menuitem" disabled={reading || !transitions.length} onClick={() => { setMenu(false); copyTo(WEEKEND); }}><Icon name="content-copy" /> Copy {label(day)} to the weekend</button>
+                <button role="menuitem" disabled={reading || !transitions.length} onClick={() => { setMenu(false); copyTo([...DAYS]); }}><Icon name="content-copy" /> Copy {label(day)} to every day</button>
+              </div>
+            </>
           )}
-          {more.right && (
-            <button className="sched-more right" aria-label="Scroll for more" tabIndex={-1} onClick={() => nudge(1)}>
-              <Icon name="chevron-right" />
-            </button>
-          )}
-          <div className={`sched-tools ${more.left ? "more-left" : ""} ${more.right ? "more-right" : ""}`} ref={tools}>
-            <button className="sched-tool" title={`Read from the ${noun}`} aria-label={`Read from the ${noun}`} onClick={read} disabled={status.kind === "busy"}>
-              <Icon name="download" />
-              <span>Read</span>
-            </button>
-            {which && (
-              <>
-                <button className="sched-tool" title="Earlier versions" aria-label="Earlier versions" onClick={() => setSheet("versions")} disabled={reading}>
-                  <Icon name="history" />
-                  <span>Versions</span>
-                </button>
-                <button className="sched-tool" title="Profiles" aria-label="Profiles" onClick={() => setSheet("profiles")} disabled={reading}>
-                  <Icon name="bookmark-outline" />
-                  <span>Profiles</span>
-                </button>
-              </>
-            )}
-            <div className="sched-copy">
-              <button className="sched-tool" title={`Copy ${label(day)} to…`} aria-label={`Copy ${label(day)} to…`} aria-expanded={menu} onClick={() => setMenu(!menu)} disabled={reading || !transitions.length}>
-                <Icon name="content-copy" />
-                <span>Copy day</span>
-              </button>
-              {menu && (
-                <>
-                  <div className="sched-menu-backdrop" onClick={() => setMenu(false)} />
-                  <div className="sched-menu" role="menu">
-                    <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKDAYS); }}>Copy {label(day)} to weekdays</button>
-                    <button role="menuitem" onClick={() => { setMenu(false); copyTo(WEEKEND); }}>Copy {label(day)} to the weekend</button>
-                    <button role="menuitem" onClick={() => { setMenu(false); copyTo([...DAYS]); }}>Copy {label(day)} to every day</button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
         </div>
       </div>
-
-      {preheat && <PreheatSettings control={preheat} />}
 
       <div className="sched-days" role="tablist" aria-label="Day">
         {DAYS.map((d) => (
@@ -374,6 +362,7 @@ export function ScheduleEditor({
           onClose={() => setSheet(null)}
         />
       )}
+      {preheat && sheet === "preheat" && <PreheatSheet control={preheat} onClose={() => setSheet(null)} />}
       {which && sheet === "profiles" && (
         <ProfilesSheet
           getHass={getHass}

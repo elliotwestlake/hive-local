@@ -9,9 +9,11 @@ The weekly schedule lives **on the receiver**, so it keeps running if Home Assis
 
 Open it from the heating or hot water page: tap the **Schedule** card under the controls.
 
+At the top, a chip says whether the schedule is in use (**Running**, or **Manual** / **Off** when the heating isn't following it), and on heating a **Pre-heat** chip opens [Pre-heat](/docs/pre-heat/)'s settings. On the right are **Read** (the download icon) and **⋯**, a menu with earlier versions, profiles and copying a day.
+
 ## Reading
 
-Press **Read**, the first of the buttons under the line at the top. On a phone the row of buttons scrolls sideways: swipe it, or tap the arrow at its end. The receiver sends one reply per day, all within a second or so. Always read before your first edit, so you start from what the receiver really holds.
+Press **Read** (the download icon at the top right). The receiver sends one reply per day, all within a second or so. Always read before your first edit, so you start from what the receiver really holds.
 
 If the panel says **No reply**, see [Troubleshooting](/docs/troubleshooting/).
 
@@ -23,7 +25,7 @@ Each row is one stretch of the day, like `07:00 – 12:00`, with its temperature
 
 - **Tap a row** to change when it starts, its temperature, or to turn it off. **Remove** deletes it.
 - **Add a time** adds a new change. A day can have up to six.
-- **Copy day** (the last of the buttons) copies the day to the weekdays, the weekend or every day.
+- **Copy** (in the **⋯** menu) copies the day to the weekdays, the weekend or every day.
 
 On hot water, each time is on or off.
 

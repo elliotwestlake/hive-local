@@ -7,7 +7,7 @@ order: 5
 
 A schedule that says 20° at 07:00 normally *starts* warming up at 07:00. Pre-heat starts early instead, so it's 20° by 07:00.
 
-Turn it on at the top of the heating **schedule** (or with the Pre-heat switch entity), where you also choose how early it may start. Once it has learned how fast your home warms up, each rise in the schedule says when it starts warming ("Warms from 15:52"), so you can see what a change will do. The heating page's Schedule card shows the next one as a striped stretch before the rise, with "Pre-heat from 15:52, ready by 16:30" under it.
+Turn it on from the **Pre-heat** chip at the top of the heating **schedule** (or with the Pre-heat switch entity); its sheet also sets how early it may start. Once it has learned how fast your home warms up, each rise in the schedule says when it starts warming ("Warms from 15:52"), so you can see what a change will do. The heating page's Schedule card shows the next one as a striped stretch before the rise, with "Pre-heat from 15:52, ready by 16:30" under it.
 
 ## How it works
 
@@ -31,7 +31,7 @@ The Pre-heat switch entity has `warm_up_rate` and `warm_ups_seen` attributes, so
 
 ## Rooms
 
-A room on its valves' own [schedule](/docs/rooms/) can pre-heat too. Turn it on at the top of the room's schedule; each room has its own setting, off by default.
+A room on its valves' own [schedule](/docs/rooms/) can pre-heat too. Turn it on from the Pre-heat chip at the top of the room's schedule; each room has its own setting, off by default.
 
 - **It learns how fast that room warms up** from the room's own history, the same way as the heating, counting only the times its valves were open *and* the boiler was firing. A valve open with the boiler off barely warms the room, and counting that would make it start too early.
 - **When the time comes, it sets the room's valves to the coming temperature early.** The valves hold that until their own scheduled change, which sets the same temperature, so there's nothing to undo afterwards. If Home Assistant stops, the room just carries on with its schedule.
