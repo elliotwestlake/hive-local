@@ -214,7 +214,20 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .sched-chip.ok .icon-wrap { color: var(--success-color, #43a047); }
 .sched-chip.hot { border-color: color-mix(in srgb, var(--hl-brand) 45%, transparent); background: color-mix(in srgb, var(--hl-brand) 8%, var(--card-background-color)); color: var(--hl-accent); }
 .sched-chip.hot .icon-wrap { color: var(--hl-accent); }
-.sched-chip.idle { color: var(--secondary-text-color); }
+.sched-chip.idle, .sched-chip.busy { color: var(--secondary-text-color); }
+.sched-chip.done .icon-wrap { color: var(--success-color, #43a047); }
+.sched-chip.error { border-color: color-mix(in srgb, var(--error-color, #db4437) 45%, transparent); background: color-mix(in srgb, var(--error-color, #db4437) 8%, var(--card-background-color)); color: var(--error-color, #db4437); }
+.sched-chip.error .icon-wrap { color: var(--error-color, #db4437); }
+button.sched-chip.error:hover { background: color-mix(in srgb, var(--error-color, #db4437) 14%, var(--card-background-color)); }
+.sched-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--hl-brand) 30%, transparent); border-top-color: var(--hl-brand); animation: sched-spin 0.9s linear infinite; }
+@keyframes sched-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sched-spin { animation-duration: 3s; } }
+.sched-icon.flag { position: relative; }
+.sched-icon.flag::after { content: ""; position: absolute; top: 5px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }
+.sched-icon.flag.error::after { background: var(--error-color, #db4437); }
+.sched-note { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; color: var(--primary-text-color); white-space: normal; --mdc-icon-size: 18px; }
+.sched-note .icon-wrap { flex: none; color: var(--warning-color, #ffa600); }
+.sched-note.error .icon-wrap { color: var(--error-color, #db4437); }
 button.sched-chip:hover:not(:disabled) { background: var(--hl-soft); }
 button.sched-chip .icon-wrap:last-child { --mdc-icon-size: 16px; margin-left: -2px; }
 .sched-icon { flex: none; width: 40px; height: 40px; --mdc-icon-size: 22px; color: var(--secondary-text-color); }
@@ -222,7 +235,7 @@ button.sched-chip .icon-wrap:last-child { --mdc-icon-size: 16px; margin-left: -2
 .sched-menu button .icon-wrap { color: var(--secondary-text-color); }
 .sched-menu-sep { height: 1px; margin: 4px 6px; background: var(--divider-color); }
 .sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }
-.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }
+.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; max-width: min(340px, calc(100vw - 32px)); display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }
 .sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }
 .sched-menu button:hover:not(:disabled) { background: var(--hl-soft); }
 .sched-days { display: flex; justify-content: space-between; gap: 4px; padding: 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }
@@ -293,7 +306,6 @@ button.sched-chip .icon-wrap:last-child { --mdc-icon-size: 16px; margin-left: -2
 .room-schedule-mode { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color); }
 .room-schedule-mode-text { flex: 1; }
 .room-schedule-mode .icon-wrap { color: var(--secondary-text-color); }
-.room-schedule-notes { margin: 0; padding: 10px 14px 10px 28px; border-radius: 10px; background: color-mix(in srgb, var(--warning-color, #ffa600) 12%, transparent); display: flex; flex-direction: column; gap: 4px; }
 /* In a dialog the save bar sticks to its bottom instead of the page's. */
 .sched.embedded { padding-bottom: 0; }
 .sched.embedded .sched-save { bottom: 0; }

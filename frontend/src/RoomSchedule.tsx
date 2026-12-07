@@ -49,11 +49,28 @@ export function RoomScheduleDialog({ getHass, room, onClose, page, preheat }: { 
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, page]);
 
+  // Anything worth knowing about the valves, from the last read.
+  const notes: string[] = [];
+  for (const v of valves) {
+    if (v.error) notes.push(`${v.name} didn't answer: ${v.error}`);
+    else if (!v.complete) notes.push(`${v.name} sent ${v.days} of 7 days.`);
+    if (v.clock && !v.clock.ok && !v.error) notes.push(`${v.name}: ${clockText(v.clock.offset)}. It's set when you save.`);
+  }
+  // On Schedule, a valve that didn't take the mode (asleep at the time) still holds its target.
+  const notFollowing = room.mode === "schedule" ? valves.filter((v) => v.schedule_mode === false) : [];
+  if (notFollowing.length) {
+    notes.push(`${notFollowing.map((v) => v.name).join(", ")} ${notFollowing.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the room's page.`);
+  }
+  if (differs.length && valves.length > 1) {
+    notes.push(`The valves have different times on ${differs.map(short).join(", ")}. This shows ${valves.find((v) => v.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
+  }
+
   const source = useMemo<ScheduleSource>(
     () => ({
       noun: "valves",
       embedded: !page,
       library: { room_id: room.id },
+      notes,
       // Like the heating's Schedule tab: whether it's in use, from the room's mode (its Control tab).
       statusLine:
         room.mode === "schedule"
@@ -101,24 +118,10 @@ export function RoomScheduleDialog({ getHass, room, onClose, page, preheat }: { 
         return { schedule: r.schedule, note: parts.filter(Boolean).join(" "), error: failed.length > 0 };
       },
     }),
-    [getHass, room.id, room.mode],
+    // notes is rebuilt every render: compare its text.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [getHass, room.id, room.mode, notes.join("\n")],
   );
-
-  // Anything worth knowing about the valves, from the last read.
-  const notes: string[] = [];
-  for (const v of valves) {
-    if (v.error) notes.push(`${v.name} didn't answer: ${v.error}`);
-    else if (!v.complete) notes.push(`${v.name} sent ${v.days} of 7 days.`);
-    if (v.clock && !v.clock.ok && !v.error) notes.push(`${v.name}: ${clockText(v.clock.offset)}. It's set when you save.`);
-  }
-  // On Schedule, a valve that didn't take the mode (asleep at the time) still holds its target.
-  const notFollowing = room.mode === "schedule" ? valves.filter((v) => v.schedule_mode === false) : [];
-  if (notFollowing.length) {
-    notes.push(`${notFollowing.map((v) => v.name).join(", ")} ${notFollowing.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the room's page.`);
-  }
-  if (differs.length && valves.length > 1) {
-    notes.push(`The valves have different times on ${differs.map(short).join(", ")}. This shows ${valves.find((v) => v.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
-  }
 
   const body = (
     <>
@@ -132,12 +135,6 @@ export function RoomScheduleDialog({ getHass, room, onClose, page, preheat }: { 
             <span className="muted small">{room.name} · {room.valves.length} valve{room.valves.length === 1 ? "" : "s"}</span>
           </div>
         </div>
-        )}
-
-        {notes.length > 0 && (
-          <ul className="room-schedule-notes small">
-            {notes.map((n) => <li key={n}>{n}</li>)}
-          </ul>
         )}
 
         <ScheduleEditor getHass={getHass} limits={limits} source={source} preheat={preheat} />
