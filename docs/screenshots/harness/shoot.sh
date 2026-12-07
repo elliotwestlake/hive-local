@@ -143,7 +143,7 @@ for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "heating-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
-           "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles", "phone-room-schedule-notes"):
+           "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles", "phone-schedule-preheat", "phone-room-schedule-notes"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(
     f"{docs}/logo/social-preview.png", optimize=True)
