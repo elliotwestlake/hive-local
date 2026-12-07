@@ -16,7 +16,10 @@ import { Icon } from "./Icon";
 import { clock, leadMinutes, preheatChip, PreheatSheet, type PreheatControl } from "./Preheat";
 import { ProfilesSheet, VersionsSheet, type LibraryKey } from "./ScheduleLibrary";
 
-type Status = { kind: "idle" | "busy" | "ok" | "error"; text?: string };
+/** What the status chip says for a while: a few words, and what tapping it does (try again). */
+type Status = { kind: "idle" | "busy" | "ok" | "error"; text?: string; retry?: "read" | "write" };
+/** The whole message behind it, kept in the ⋯ menu until the next read, save or load. */
+type Message = { text: string; error: boolean } | null;
 
 const WEEKDAYS: Day[] = ["monday", "tuesday", "wednesday", "thursday", "friday"];
 const WEEKEND: Day[] = ["saturday", "sunday"];
@@ -38,6 +41,8 @@ export interface ScheduleSource {
   chip?: { text: string; icon: string; kind: "ok" | "hot" | "idle" };
   /** Inside a dialog: the ⋯ button and the save bar stick to the dialog, not the page. */
   embedded?: boolean;
+  /** Things to check from the last read (a valve's clock, valves that differ), listed in the ⋯ menu. */
+  notes?: string[];
   /** Told when a read starts and ends (so the dialog can hold its own controls). */
   onReading?: (reading: boolean) => void;
   /** Where its earlier versions and profiles are kept (hive_local/schedules), e.g. `{room_id}`. */
@@ -77,6 +82,7 @@ export function ScheduleEditor({
   const [loaded, setLoaded] = useState<Schedule>({});
   const [day, setDay] = useState<Day>("monday");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [message, setMessage] = useState<Message>(null);
   // While reading, nothing can be edited or saved: the read would overwrite it.
   const [reading, setReading] = useState(false);
 
@@ -86,7 +92,8 @@ export function ScheduleEditor({
   const noun = source?.noun ?? "receiver";
 
   const read = useCallback(async () => {
-    setStatus({ kind: "busy", text: `Reading from the ${noun}…` });
+    setStatus({ kind: "busy", text: "Reading…" });
+    setMessage(null);
     setReading(true);
     source?.onReading?.(true);
     try {
@@ -108,17 +115,22 @@ export function ScheduleEditor({
       setSchedule(r.edited ?? r.schedule);
       setLoaded(r.edited ? r.schedule : loadedNow);
       const n = Object.keys(r.schedule).length;
-      setStatus(
-        r.complete && r.note
-          ? { kind: "ok", text: r.note }
-          : r.complete
-          ? { kind: "ok", text: `Schedule read from the ${noun}` }
-          : n
-            ? { kind: "error", text: `Only got ${n}/7 days — try reading again` }
-            : { kind: "error", text: source ? `No reply from the ${noun}. They sleep between check-ins: press a valve's dial to wake it and try again.` : "No reply. On Zigbee2MQTT, check the receiver's friendly name; on ZHA, check the receiver is online." },
-      );
+      if (r.complete) {
+        setStatus({ kind: "ok", text: "Read just now" });
+        if (r.note) setMessage({ text: r.note, error: false });
+      } else if (n) {
+        setStatus({ kind: "error", text: `Only ${n} of 7 days · Try again`, retry: "read" });
+        setMessage({ text: `Only ${n} of 7 days came back from the ${noun}. Read again to get the rest.`, error: true });
+      } else {
+        setStatus({ kind: "error", text: "No reply · Try again", retry: "read" });
+        setMessage({
+          text: source ? `No reply from the ${noun}. They sleep between check-ins: press a valve's dial to wake it and try again.` : "No reply. On Zigbee2MQTT, check the receiver's friendly name; on ZHA, check the receiver is online.",
+          error: true,
+        });
+      }
     } catch (e) {
-      setStatus({ kind: "error", text: errorText(e) });
+      setStatus({ kind: "error", text: "Couldn't read · Try again", retry: "read" });
+      setMessage({ text: errorText(e), error: true });
     } finally {
       setReading(false);
       source?.onReading?.(false);
@@ -131,7 +143,7 @@ export function ScheduleEditor({
     read();
   }, [read]);
 
-  // Success messages fade after a few seconds; errors stay until the next action.
+  // "Read just now" and "Saved" go back to the schedule's state after a few seconds; errors stay until the next action.
   useEffect(() => {
     if (status.kind !== "ok") return;
     const id = setTimeout(() => setStatus({ kind: "idle" }), 4000);
@@ -145,7 +157,8 @@ export function ScheduleEditor({
       DAYS.filter((d) => JSON.stringify(schedule[d]) !== JSON.stringify(loaded[d]) && schedule[d]?.length).map((d) => [d, schedule[d]]),
     ) as Schedule;
     if (!Object.keys(changed).length) return;
-    setStatus({ kind: "busy", text: `Writing to the ${noun}…` });
+    setStatus({ kind: "busy", text: "Saving…" });
+    setMessage(null);
     try {
       const r: { schedule: Schedule; note?: string; error?: boolean } = source
         ? await source.write(changed)
@@ -159,12 +172,11 @@ export function ScheduleEditor({
       setSchedule(merged);
       setLoaded(merged);
       const names = Object.keys(r.schedule).map((d) => d[0].toUpperCase() + d.slice(1, 3));
-      setStatus({
-        kind: r.error ? "error" : "ok",
-        text: r.note ?? `Wrote ${names.join(", ")}. Read back to confirm the ${noun} kept it.`,
-      });
+      setStatus(r.error ? { kind: "error", text: "Not all saved", retry: undefined } : { kind: "ok", text: "Saved" });
+      setMessage({ text: r.note ?? `Wrote ${names.join(", ")}. Read back to confirm the ${noun} kept it.`, error: !!r.error });
     } catch (e) {
-      setStatus({ kind: "error", text: errorText(e) });
+      setStatus({ kind: "error", text: "Not saved · Try again", retry: "write" });
+      setMessage({ text: errorText(e), error: true });
     }
   };
 
@@ -204,7 +216,8 @@ export function ScheduleEditor({
     setSchedule((s) => ({ ...s, ...from }));
     setEditing(null);
     setSheet(null);
-    setStatus({ kind: "ok", text: `${what}. Check it, then Save to write it to the ${noun}.` });
+    setStatus({ kind: "ok", text: "Loaded" });
+    setMessage({ text: `${what}. Check it, then Save to write it to the ${noun}.`, error: false });
   };
   const changedDays = DAYS.filter((d) => JSON.stringify(schedule[d]) !== JSON.stringify(loaded[d]));
 
@@ -251,13 +264,28 @@ export function ScheduleEditor({
                 ? { text: "Off", icon: "pause-circle-outline", kind: "idle" }
                 : { text: "On the receiver", icon: "check-circle", kind: "idle" };
 
+  // The last message, then the source's things to check: in the ⋯ menu, with a dot on it.
+  const notes = [...(message ? [message.text] : []), ...(source?.notes ?? [])];
+
   return (
     <div className={`sched ${source?.embedded ? "embedded" : ""}`}>
       <div className="sched-bar">
-        <span className={`sched-chip ${chip.kind}`} title={statusLine}>
-          <Icon name={chip.icon} />
-          {chip.text}
-        </span>
+        {status.kind === "idle" ? (
+          <span className={`sched-chip ${chip.kind}`} title={statusLine}>
+            <Icon name={chip.icon} />
+            {chip.text}
+          </span>
+        ) : status.retry ? (
+          <button type="button" className="sched-chip error" title={message?.text} onClick={status.retry === "read" ? read : write}>
+            <Icon name="alert-circle-outline" />
+            {status.text}
+          </button>
+        ) : (
+          <span className={`sched-chip ${status.kind === "error" ? "error" : status.kind === "busy" ? "busy" : "done"}`} role="status" title={message?.text}>
+            {status.kind === "busy" ? <span className="sched-spin" aria-hidden="true" /> : <Icon name={status.kind === "error" ? "alert-circle-outline" : "check"} />}
+            {status.text}
+          </span>
+        )}
         {preheat && (
           <button type="button" className={`sched-chip ${preheat.info.enabled ? "hot" : ""}`} onClick={() => setSheet("preheat")} aria-label="Pre-heat settings">
             <Icon name="sun-clock" />
@@ -270,13 +298,24 @@ export function ScheduleEditor({
           <Icon name="download" />
         </button>
         <div className="sched-copy">
-          <button className="round ghost sched-icon" title="More" aria-label="More" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <button className={`round ghost sched-icon ${notes.length ? (message?.error ? "flag error" : "flag") : ""}`} title={notes.length ? `More · ${notes.length} to check` : "More"} aria-label="More" aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <Icon name="dots-vertical" />
           </button>
           {menu && (
             <>
               <div className="sched-menu-backdrop" onClick={() => setMenu(false)} />
               <div className="sched-menu" role="menu">
+                {notes.length > 0 && (
+                  <>
+                    {notes.map((n, i) => (
+                      <div key={i} className={`sched-note ${message?.error && i === 0 ? "error" : ""}`} role="note">
+                        <Icon name="alert-circle-outline" />
+                        <span>{n}</span>
+                      </div>
+                    ))}
+                    <span className="sched-menu-sep" />
+                  </>
+                )}
                 {which && (
                   <>
                     <button role="menuitem" disabled={reading} onClick={() => { setMenu(false); setSheet("versions"); }}><Icon name="history" /> Earlier versions</button>
@@ -309,7 +348,6 @@ export function ScheduleEditor({
         ))}
       </div>
 
-      {status.text && status.kind !== "idle" && <div className={`status ${status.kind}`}>{status.text}</div>}
 
       <div className="sched-list">
         {transitions.length === 0 && <p className="muted sched-empty">Nothing scheduled on {day[0].toUpperCase() + day.slice(1)} yet.</p>}

@@ -100,6 +100,7 @@ shot schedule-profiles 900,900 "tab=Overview&open=1&view=Schedule&click=More&cli
 shot schedule-restored 900,860 "tab=Overview&open=1&view=Schedule&click=More&click=Earlier%20versions&click=Restore"
 shot phone-schedule-profiles 390,770 "tab=Overview&narrow=1&open=1&view=Schedule&click=More&click=Profiles"
 shot phone-schedule-preheat 390,770 "tab=Overview&narrow=1&open=1&view=Schedule&click=Pre-heat%20settings"
+shot phone-room-schedule-notes 390,770 "tab=Overview&narrow=1&room=Lounge&view=Schedule&click=More"
 
 # Framed versions, the hero and the social preview.
 frame_h() { echo $((34 + $1 + 56 + 72)); }
@@ -142,7 +143,7 @@ for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "heating-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
-           "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles"):
+           "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles", "phone-room-schedule-notes"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(
     f"{docs}/logo/social-preview.png", optimize=True)

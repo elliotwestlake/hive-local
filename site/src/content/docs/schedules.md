@@ -11,6 +11,8 @@ Open it from the heating or hot water page: tap the **Schedule** card under the 
 
 At the top, a chip says whether the schedule is in use (**Running**, or **Manual** / **Off** when the heating isn't following it), and on heating a **Pre-heat** chip opens [Pre-heat](/docs/pre-heat/)'s settings. On the right are **Read** (the download icon) and **⋯**, a menu with earlier versions, profiles and copying a day.
 
+While it reads or saves, the status chip says so, then **Read just now** or **Saved** for a few seconds. If something goes wrong it turns red, for example **No reply · Try again**; tap it to try again. Anything more to say (why there was no reply, or for a room, a valve whose clock is out or valves that differ on a day) is listed at the top of the **⋯** menu, which shows a dot while there's something there.
+
 ## Reading
 
 Press **Read** (the download icon at the top right). The receiver sends one reply per day, all within a second or so. Always read before your first edit, so you start from what the receiver really holds.
