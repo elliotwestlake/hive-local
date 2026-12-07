@@ -322,7 +322,7 @@ class RoomManager:
             return []
         failed: set[str] = set()
         preheat = self.hass.data.get(f"{DOMAIN}_room_preheat")  # room_preheat_controller.DATA_ROOM_PREHEAT
-        if preheat is not None and (target := preheat.hand_over(room_id, skip=False)) is not None:
+        if preheat is not None and (target := preheat.hand_over(room_id, skip=False, outcome="stopped")) is not None:
             # Leaving the schedule mid pre-heat: the valves back to what the schedule holds now
             # first, so Manual holds (and Off later puts back) that, not the pre-heat's temperature.
             failed |= set(await self._async_set_valves(room["valves"], target))

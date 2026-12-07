@@ -107,6 +107,11 @@ shot schedule-restored 900,860 "tab=Overview&open=1&view=Schedule&click=More&cli
 shot phone-schedule-profiles 390,770 "tab=Overview&narrow=1&open=1&view=Schedule&click=More&click=Profiles"
 shot phone-schedule-preheat 390,770 "tab=Overview&narrow=1&open=1&view=Schedule&click=Pre-heat%20settings"
 shot phone-room-schedule-notes 390,770 "tab=Overview&narrow=1&room=Lounge&view=Schedule&click=More"
+# Today's pre-heat runs on the Schedule card: on time, late, stopped, and a room's.
+shot phone-preheat-done 390,1000 "tab=Overview&narrow=1&open=1&preheat=done"
+shot phone-preheat-late 390,1000 "tab=Overview&narrow=1&open=1&preheat=late"
+shot phone-preheat-stopped 390,1000 "tab=Overview&narrow=1&open=1&preheat=stopped"
+shot phone-room-preheat-done 390,1000 "tab=Overview&narrow=1&room=Lounge&roommode=schedule&roompreheat=done"
 
 # Framed versions, the hero and the social preview.
 frame_h() { echo $((34 + $1 + 56 + 72)); }
@@ -150,7 +155,8 @@ for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "heating-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
            "window-card", "window-page", "window-drop", "window-editor", "window-editor-drop",
-           "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles", "phone-schedule-preheat", "phone-room-schedule-notes"):
+           "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles", "phone-schedule-preheat", "phone-room-schedule-notes",
+           "phone-preheat-done", "phone-preheat-late", "phone-preheat-stopped", "phone-room-preheat-done"):
     Image.open(f"{work}/{pr}.png").convert("RGB").save(f"{docs}/screenshots/raw/{pr}.png", optimize=True)
 Image.open(f"{work}/social.png").convert("RGB").resize((1280, 640), Image.LANCZOS).save(
     f"{docs}/logo/social-preview.png", optimize=True)

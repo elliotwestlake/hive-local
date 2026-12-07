@@ -7,7 +7,9 @@ order: 5
 
 A schedule that says 20° at 07:00 normally *starts* warming up at 07:00. Pre-heat starts early instead, so it's 20° by 07:00.
 
-Turn it on from the **Pre-heat** chip at the top of the heating **schedule** (or with the Pre-heat switch entity); its sheet also sets how early it may start. Once it has learned how fast your home warms up, each rise in the schedule says when it starts warming ("Warms from 15:52"), so you can see what a change will do. The heating page's Schedule card shows the next one as a striped stretch before the rise, with "Pre-heat from 15:52, ready by 16:30" under it.
+Turn it on from the **Pre-heat** chip at the top of the heating **schedule** (or with the Pre-heat switch entity); its sheet also sets how early it may start. Once it has learned how fast your home warms up, each rise in the schedule says when it starts warming ("Warms from 15:52"), so you can see what a change will do. The heating page's Schedule card shows the next one as a striped stretch before the rise, with "Pre-heat from 16:22, ready by 17:00" under it.
+
+It also shows how today's pre-heats went. A finished one is a solid stripe and says when it ran and when it was warm ("Pre-heated 05:46 – 06:30, 20.5° by 06:24"). If it wasn't warm in time, an amber stretch shows how late it was ("20.5° at 06:42 (12 min late)"), which is a sign to let it start earlier. One that was stopped or couldn't start says so. For an hour after the scheduled time it keeps checking whether it got warm. A room's Schedule card works the same way.
 
 ## How it works
 

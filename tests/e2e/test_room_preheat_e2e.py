@@ -131,6 +131,7 @@ async def test_room_preheat_warms_the_room_early_and_fires_the_boiler(hass, mqtt
     await hass.async_block_till_done()
     info = room_status(hass)["preheat"]
     assert info["active_for"] is None and info["next"]["skipped"]
+    assert [r["outcome"] for r in info["runs"]] == ["stopped"]
     assert len(calls) == 1  # we didn't put it back
     # Nothing calls for heat now ("Rooms call for heat" is off): the boiler's boost is cancelled.
     assert sets(mqtt_mock)[-1] == {"system_mode": "heat", "temperature_setpoint_hold": False}
@@ -150,6 +151,7 @@ async def test_room_preheat_stop_and_leaving_the_schedule_put_the_valves_back(ha
     await hass.async_block_till_done()
     info = preheat.as_dict(room["id"])
     assert info["active_for"] is None and info["next"]["skipped"]
+    assert [r["outcome"] for r in info["runs"]] == ["stopped"]
     assert calls[-1].data["temperature"] == 12.0
 
     # Turned off and on again: it starts again; Manual mid-way puts the valve back first.
@@ -161,6 +163,9 @@ async def test_room_preheat_stop_and_leaving_the_schedule_put_the_valves_back(ha
     await hass.async_block_till_done()
     assert calls[-1].data["temperature"] == 12.0
     assert room_status(hass)["preheat"]["active_for"] is None
+    # Choosing Manual stopped it (the second start replaced the first run for 06:30).
+    [run] = room_status(hass)["preheat"]["runs"]
+    assert run["outcome"] == "stopped" and run["at"] == "06:30"
 
 
 @pytest.mark.freeze_time("2026-11-30 04:00:00")
@@ -172,6 +177,8 @@ async def test_room_preheat_hands_over_to_the_schedule(hass, mqtt_mock, freezer)
     # 06:30: the valves' own schedule takes over at the same 20°; nothing is sent.
     await tick(hass, freezer, T0 + timedelta(hours=2, minutes=30, seconds=5))
     assert room_status(hass)["preheat"]["active_for"] is None
+    [run] = room_status(hass)["preheat"]["runs"]
+    assert (run["at"], run["start"], run["end"], run["outcome"]) == ("06:30", "04:31", "06:30", "done")  # started on the 04:31 check
     assert len(calls) == 1
     # A room boost mid pre-heat (another morning) takes over and puts the schedule's temperature back after.
     preheat.schedule_seen(room["id"], {"tuesday": ROOM_DAY})
@@ -181,5 +188,7 @@ async def test_room_preheat_hands_over_to_the_schedule(hass, mqtt_mock, freezer)
     await boosts.async_boost(room["id"], 15, 22)
     await hass.async_block_till_done()
     assert room_status(hass)["preheat"]["active_for"] is None
+    # Only today's (Tuesday's) run is shown, stopped by the boost.
+    assert [r["outcome"] for r in room_status(hass)["preheat"]["runs"]] == ["stopped"]
     await boosts.async_cancel(room["id"])
     assert calls[-1].data["temperature"] == 12.0

@@ -42,6 +42,7 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import preheat_log
 from .const import (
     CHANNEL_HEAT,
     DEFAULT_PREHEAT_MAX_LEAD,
@@ -86,6 +87,8 @@ class _Room:
     plan: Plan | None = None
     plan_at: datetime | None = None
     reading: bool = False
+    # Today's runs (and yesterday's), for the Schedule card.
+    runs: list[preheat_log.Run] = field(default_factory=list)
     last_learn: dict[str, Any] | None = None
 
     def complete(self) -> bool:
@@ -99,6 +102,7 @@ class _Room:
             "rate": {"per_hour": self.rate.per_hour, "warmups": self.rate.warmups} if self.rate_known else None,
             "active_for": self.active_for.isoformat() if self.active_for else None,
             "setpoint": self.setpoint,
+            "runs": preheat_log.store(self.runs),
         }
 
     @classmethod
@@ -123,6 +127,7 @@ class _Room:
         at = dt_util.parse_datetime(data.get("active_for") or "")
         if at is not None and at > dt_util.utcnow() and isinstance(data.get("setpoint"), (int, float)):
             room.active_for, room.setpoint = at, float(data["setpoint"])
+        room.runs = preheat_log.prune(preheat_log.load(data.get("runs")), dt_util.utcnow())
         return room
 
 
@@ -244,7 +249,7 @@ class RoomPreheat:
             st.skipped.add(at)
 
     @callback
-    def hand_over(self, room_id: str, *, skip: bool = True) -> float | None:
+    def hand_over(self, room_id: str, *, skip: bool = True, outcome: str | None = None) -> float | None:
         """Something else takes the room over (a mode change, a boost, Stop): end the pre-heat
         without touching the valves. Returns what the schedule holds now, to put the valves
         back to (None if we weren't pre-heating, or don't know)."""
@@ -253,7 +258,7 @@ class RoomPreheat:
             return None
         if skip:
             st.skipped.add(st.active_for)
-        self._end(room_id, st)
+        self._end(room_id, st, outcome or (preheat_log.STOPPED if skip else preheat_log.CANCELLED))
         now = dt_util.now()
         try:
             frost = self.rooms.frost(room_id)
@@ -293,6 +298,7 @@ class RoomPreheat:
         elif st.setpoint is None or abs(setpoint - st.setpoint) > 0.25:
             _LOGGER.info("Pre-heating %s to %s °C instead", self._name(room_id), setpoint)
             st.setpoint, st.taken = setpoint, set()
+            preheat_log.retarget(st.runs, st.active_for, setpoint)  # type: ignore[arg-type]
             self._save()
             self.hass.async_create_task(self._async_set(room_id, setpoint))
 
@@ -414,6 +420,7 @@ class RoomPreheat:
             "active_for": dt_util.as_local(st.active_for).strftime("%H:%M") if st.active_for else None,
             "setpoint": st.setpoint if st.active_for else None,
             "next": nxt,
+            "runs": preheat_log.today(st.runs, dt_util.utcnow(), dt_util.as_local),
         }
 
     def diagnostics(self) -> dict[str, Any]:
@@ -451,7 +458,7 @@ class RoomPreheat:
         if st.active_for is not None and now >= st.active_for:
             # Done: the valves' schedule has taken over at the same temperature.
             _LOGGER.debug("Room pre-heat for %s done", room.get("name"))
-            self._end(room_id, st)
+            self._end(room_id, st, preheat_log.DONE)
         st.skipped = {t for t in st.skipped if t > now}
         mode = self.rooms.mode(room_id)
         boosts = self.hass.data.get(f"{DOMAIN}_room_boosts")  # room_boost_controller.DATA_ROOM_BOOSTS
@@ -459,21 +466,26 @@ class RoomPreheat:
 
         if st.active_for is not None:
             if mode != "schedule" or boosted:
-                self._end(room_id, st)  # taken over (the mode change or boost handed over already)
+                self._end(room_id, st, preheat_log.STOPPED)  # taken over (the mode change or boost handed over already)
             else:
                 st.taken, changed = judge(st.setpoint, {v: self.rooms._target(v) for v in room["valves"]}, st.taken)  # type: ignore[arg-type]  # noqa: SLF001
                 if changed:
                     _LOGGER.info("%s's valves were changed while pre-heating; leaving %s alone", room.get("name"), dt_util.as_local(st.active_for).strftime("%H:%M"))
                     st.skipped.add(st.active_for)
-                    self._end(room_id, st)
+                    self._end(room_id, st, preheat_log.STOPPED)
 
+        current = None
+        if st.runs or (st.enabled and mode == "schedule"):
+            valves = [self.rooms._valve(v) for v in room["valves"]]  # noqa: SLF001
+            sensor = self.hass.states.get(room["sensor"]) if room.get("sensor") else None
+            current = summarise(valves, sensor.state if sensor else None).get("current_temperature")
+        if preheat_log.observe(st.runs, dt_util.utcnow(), current):
+            self._save()
+            self._changed()
         new_plan = None
         windows = self.hass.data.get(f"{DOMAIN}_windows")  # window_controller.DATA_WINDOWS
         window_open = windows is not None and windows.is_open(room_id)
         if st.enabled and mode == "schedule" and not boosted and not window_open and "away_restore" not in room:
-            valves = [self.rooms._valve(v) for v in room["valves"]]  # noqa: SLF001
-            sensor = self.hass.states.get(room["sensor"]) if room.get("sensor") else None
-            current = summarise(valves, sensor.state if sensor else None).get("current_temperature")
             new_plan = plan(
                 st.schedule,
                 weekday=now.weekday(),
@@ -497,6 +509,7 @@ class RoomPreheat:
             return
         # Claim it now, so a second evaluation before the valves are set doesn't start it twice.
         st.active_for, st.setpoint, st.taken = new_at, new_plan.setpoint, set()
+        st.runs = preheat_log.begin(preheat_log.prune(st.runs, dt_util.utcnow()), new_at, dt_util.utcnow(), new_plan.setpoint)
         self._save()
         self._changed()
         self.hass.async_create_task(self._async_begin(room_id, new_at, new_plan))
@@ -511,7 +524,7 @@ class RoomPreheat:
         if st is not None and valves and len(failed) == len(valves) and st.active_for == at:
             _LOGGER.warning("No valve in %s took the pre-heat; skipping %s", self._name(room_id), dt_util.as_local(at).strftime("%H:%M"))
             st.skipped.add(at)
-            self._end(room_id, st)
+            self._end(room_id, st, preheat_log.FAILED)
 
     async def _async_set(self, room_id: str, setpoint: float) -> tuple[list[str], list[str]]:
         self._busy.add(room_id)
@@ -526,7 +539,9 @@ class RoomPreheat:
         return failed, valves
 
     @callback
-    def _end(self, room_id: str, st: _Room) -> None:
+    def _end(self, room_id: str, st: _Room, outcome: str) -> None:
+        if st.active_for is not None:
+            preheat_log.finish(st.runs, st.active_for, dt_util.utcnow(), outcome)
         st.active_for, st.setpoint, st.taken = None, None, set()
         self._save()
         self._changed()

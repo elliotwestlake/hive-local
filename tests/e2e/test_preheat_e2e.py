@@ -10,6 +10,8 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from homeassistant.util import dt as dt_util
+
 from custom_components.hive_local.preheat import Rate
 
 TOPIC = "zigbee2mqtt/Receiver"
@@ -84,6 +86,10 @@ async def test_preheat(hass, mqtt_mock, freezer, hass_ws_client):
     assert climate.attributes["preset_mode"] == "boost"
     assert climate.attributes["preheat"] is True
     assert preheat.as_dict()["active_for"] == "06:30"
+    [run] = preheat.as_dict()["runs"]
+    assert (run["at"], run["outcome"], run["setpoint"], run["ready"]) == ("06:30", "running", 20.0, None)
+    hm = lambda t: dt_util.as_local(t).strftime("%H:%M")  # noqa: E731
+    assert run["start"] == hm(monday)
 
     # Panel status carries it.
     await client.send_json({"id": 2, "type": "hive_local/subscribe"})
@@ -105,6 +111,9 @@ async def test_preheat(hass, mqtt_mock, freezer, hass_ws_client):
     async_fire_mqtt_message(hass, TOPIC, json.dumps(SCHEDULE))
     await hass.async_block_till_done()
     assert preheat.as_dict()["active_for"] is None
+    # Today's runs say it was stopped.
+    [run] = preheat.as_dict()["runs"]
+    assert (run["outcome"], run["end"]) == ("stopped", hm(monday + timedelta(minutes=20)))
     freezer.move_to(monday + timedelta(minutes=21))
     async_fire_time_changed(hass, monday + timedelta(minutes=21))
     await hass.async_block_till_done()
@@ -146,6 +155,9 @@ async def test_preheat(hass, mqtt_mock, freezer, hass_ws_client):
     await hass.async_block_till_done()
     sets = [json.loads(c.args[1]) for c in mqtt_mock.async_publish.call_args_list if c.args[0] == f"{TOPIC}/set"]
     assert sets == [{"system_mode": "heat", "temperature_setpoint_hold": False}], sets
+    # Only Tuesday's run is today's, and turning pre-heat off called it off.
+    [run] = preheat.as_dict()["runs"]
+    assert run["outcome"] == "cancelled" and run["start"] == hm(tuesday)
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

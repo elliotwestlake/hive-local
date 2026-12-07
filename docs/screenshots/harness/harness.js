@@ -63,7 +63,7 @@ const STATUS = {
       frost_temperature: 12,
       // Pre-heat on, with a learned warm-up rate and the next rise planned.
       preheat: { enabled: true, max_lead: 120, rate: 1.6, warmups: 9, warmups_needed: 3, rate_known: true, schedule_known: true, active_for: null,
-        next: { at: "16:30", setpoint: 20.5, start: "15:52", skipped: false } },
+        next: { at: "17:00", setpoint: 21, start: "16:22", skipped: false } },
     },
     water: {
       status: { mode: "boost", boost_remaining: 42, current_temperature: null, setpoint: 22, heating: true },
@@ -80,12 +80,20 @@ STATUS.e1.heat.demand = { enabled: !!DEMAND, outside_schedule: false, active: DE
   calling: DEMAND === "1" ? ["Bedroom"] : [], setpoint: DEMAND === "1" ? 22.5 : null, reason: DEMAND === "1" ? null : DEMAND ? "warm" : "off" };
 if (DEMAND === "1") STATUS.e1.heat.status = { ...STATUS.e1.heat.status, mode: "boost", boost_remaining: 24, setpoint: 22.5, heating: true };
 if (DEMAND === "1") STATUS.e1.heat.preheat = { ...STATUS.e1.heat.preheat, next: null };
-// ?preheat=run: pre-heating for 16:30 now; =off: pre-heat turned off.
+// ?preheat=run: pre-heating for 17:00 now; =off: pre-heat turned off.
 if (params.get("preheat") === "run") {
-  STATUS.e1.heat.preheat.active_for = "16:30";
+  STATUS.e1.heat.preheat.active_for = "17:00";
   STATUS.e1.heat.status = { ...STATUS.e1.heat.status, mode: "boost", boost_remaining: 25 };
 }
 if (params.get("preheat") === "off") STATUS.e1.heat.preheat = { ...STATUS.e1.heat.preheat, enabled: false, next: null };
+// ?preheat=done|late|stopped: how this morning's 06:30 pre-heat went (on time, 12 min late, stopped).
+const MORNING = { at: "06:30", start: "05:46", end: "06:30", setpoint: 20.5, outcome: "done", ready: "06:24", late: null, watching: false };
+const RUNS = {
+  done: [MORNING],
+  late: [{ ...MORNING, ready: "06:42", late: 12 }],
+  stopped: [{ ...MORNING, end: "05:58", outcome: "stopped", ready: null }],
+};
+if (RUNS[params.get("preheat")]) STATUS.e1.heat.preheat.runs = RUNS[params.get("preheat")];
 
 // ?holiday=1: away until four days from now at 14:00 (heating on the holiday's 12° boost, hot water off).
 // ?holiday=open: away until you're back (the Away toggle), rooms included.
@@ -125,9 +133,11 @@ const ROOMS = [
 
     // ?roompreheat=1: the Lounge is pre-heating to 21° for 07:00; =next: on, the next one planned.
     preheat: {
-      enabled: ["1", "next"].includes(params.get("roompreheat")), max_lead: 120, rate: 1.4, warmups: 6, warmups_needed: 3, rate_known: true,
+      enabled: ["1", "next", "done"].includes(params.get("roompreheat")), max_lead: 120, rate: 1.4, warmups: 6, warmups_needed: 3, rate_known: true,
       schedule_known: true, active_for: params.get("roompreheat") === "1" ? "07:00" : null, setpoint: params.get("roompreheat") === "1" ? 21 : null,
-      next: params.get("roompreheat") ? { at: "07:00", setpoint: 21, start: "05:50", skipped: false } : null,
+      next: ["1", "next"].includes(params.get("roompreheat")) ? { at: "07:00", setpoint: 21, start: "05:50", skipped: false } : null,
+      // ?roompreheat=done: this morning's 07:00 pre-heat was warm in time.
+      runs: params.get("roompreheat") === "done" ? [{ at: "07:00", start: "05:50", end: "07:00", setpoint: 21, outcome: "done", ready: "06:51", late: null, watching: false }] : [],
     },
   },
   {
