@@ -23,11 +23,14 @@ updates:
     directory: /frontend
     schedule:
       interval: daily
+    # deps, not chore: the panel bundle ships to users, so a bump makes a patch release (release-please's Dependencies section).
     commit-message:
-      prefix: chore(deps)
+      prefix: deps
     groups:
+      # Majors come as their own PRs, so a breaking upgrade is easy to spot and retitle deps!: before merging.
       frontend:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: npm
     directory: /site

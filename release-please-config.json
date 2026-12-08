@@ -13,6 +13,7 @@
     { "type": "fix", "section": "Fixed" },
     { "type": "perf", "section": "Faster" },
     { "type": "revert", "section": "Reverted" },
+    { "type": "deps", "section": "Dependencies" },
     { "type": "docs", "section": "Docs", "hidden": true },
     { "type": "style", "section": "Style", "hidden": true },
     { "type": "refactor", "section": "Refactoring", "hidden": true },
