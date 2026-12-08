@@ -231,11 +231,15 @@ async def _setup(hass: HomeAssistant, hass_storage, valve: FakeValve | None, *, 
 async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_ws_client, valve) -> None:
     await _setup(hass, hass_storage, valve)
     client = await hass_ws_client(hass)
+    rooms = hass.data["hive_local_rooms"]
+    # Nothing known on the valves yet: "Everything back to schedule" leaves the room alone.
+    assert rooms.status()["rooms"][0]["has_schedule"] is False
 
     await client.send_json({"id": 1, "type": "hive_local/rooms/schedule/get", "room_id": "lounge"})
     msg = await client.receive_json()
     assert msg["success"], msg
     result = msg["result"]
+    assert rooms.status()["rooms"][0]["has_schedule"] is True
     # Sent without waiting for a reply, so every day's response reaches the listener.
     assert valve.schedule_requests == [{"days": 0x7F, "expect_reply": False}]
     assert result["complete"] is True and result["differs"] == []

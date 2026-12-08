@@ -187,6 +187,7 @@ class RoomManager:
         names = {r["entry_id"]: r["name"] for r in self.receivers()}
         boosts = self.hass.data.get(f"{DOMAIN}_room_boosts")  # room_boost_controller.DATA_ROOM_BOOSTS
         preheat = self.hass.data.get(f"{DOMAIN}_room_preheat")  # room_preheat_controller.DATA_ROOM_PREHEAT
+        library = self.hass.data.get(f"{DOMAIN}_schedule_library")  # schedule_library_store.DATA_SCHEDULE_LIBRARY
         out = []
         for room in self.rooms:
             valves = [self._valve(v) for v in room["valves"]]
@@ -205,6 +206,10 @@ class RoomManager:
                     "preheat": preheat.as_dict(room["id"]) if preheat else None,
                     "frost": self.frost(room["id"]),
                     "away": "away_restore" in room,
+                    # A schedule has been read from or written to its valves, so "back to
+                    # schedule" has something known to go back to (a new valve's is the factory's).
+                    "has_schedule": room.get("mode") == ROOM_SCHEDULE
+                    or bool(library and library.get(f"room/{room['id']}")["versions"]),
                 }
                 | summarise(valves, sensor.state if sensor else None)
             )

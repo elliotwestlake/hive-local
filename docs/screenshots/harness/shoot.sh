@@ -34,6 +34,8 @@ shot overview 900,760 "tab=Overview"
 shot schedule 900,860 "tab=Overview&open=1&click=Schedule"
 shot controls 900,760 "tab=Overview&click=Boost"
 shot rooms 900,760 "tab=Overview&room=Lounge"
+# A room on Manual with a known valve schedule: "Everything back to schedule" covers it.
+shot back-to-schedule 900,760 "tab=Overview&roomschedule=1"
 # Rooms call for heat (#4): the card, its sheet, the device page and the Settings rows.
 shot demand 900,760 "tab=Overview&demand=1"
 shot demand-sheet 900,760 "tab=Overview&demand=1&click=For%20rooms"

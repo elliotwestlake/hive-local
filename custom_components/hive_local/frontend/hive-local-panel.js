@@ -6134,7 +6134,7 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 				getHass: e,
 				devices: t,
 				status: n,
-				limits: r
+				rooms: o
 			}),
 			/* @__PURE__ */ (0, f.jsx)("h3", {
 				className: "home-section",
@@ -6182,12 +6182,16 @@ function M({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOp
 		] })
 	});
 }
-function N({ getHass: e, devices: t, status: n, limits: r }) {
+function N({ getHass: e, devices: t, status: n, rooms: r }) {
 	let [i, a] = (0, u.useState)(null), [o, s] = (0, u.useState)(null), [c, l] = (0, u.useState)(!1), d = t.length > 1, m = async (t, n, r) => {
 		a(t);
 		try {
-			for (let t of n) await e().callWS(t);
-			return s({
+			let t = 0;
+			for (let r of n) t += (await e().callWS(r))?.failed?.length ?? 0;
+			return s(t ? {
+				ok: !1,
+				text: `${r}, but ${t} valve${t > 1 ? "s" : ""} didn't take it`
+			} : {
 				ok: !0,
 				text: r
 			}), !0;
@@ -6243,13 +6247,20 @@ function N({ getHass: e, devices: t, status: n, limits: r }) {
 	}).map((t) => ({
 		d: e,
 		c: t
-	})));
-	return y.length && h.push({
+	}))), x = r.filter((e) => e.valves.length && !e.away).flatMap((e) => [...e.boost ? [{
+		type: "hive_local/rooms/cancel_boost",
+		room_id: e.id
+	}] : [], ...e.mode !== "schedule" && e.has_schedule ? [{
+		type: "hive_local/rooms/mode",
+		room_id: e.id,
+		mode: "schedule"
+	}] : []]);
+	return (y.length || x.length) && h.push({
 		id: "schedule",
 		label: "Everything back to schedule",
 		icon: "calendar-clock",
 		kind: "neutral",
-		msgs: y.map(({ d: e, c: t }) => n[e.entry_id]?.[t]?.status?.mode === "boost" ? {
+		msgs: [...y.map(({ d: e, c: t }) => n[e.entry_id]?.[t]?.status?.mode === "boost" ? {
 			type: "hive_local/cancel_boost",
 			entry_id: e.entry_id,
 			channel: t
@@ -6258,7 +6269,7 @@ function N({ getHass: e, devices: t, status: n, limits: r }) {
 			entry_id: e.entry_id,
 			channel: t,
 			mode: "schedule"
-		}),
+		}), ...x],
 		done: "Back on the schedule"
 	}), /* @__PURE__ */ (0, f.jsxs)(f.Fragment, { children: [
 		/* @__PURE__ */ (0, f.jsx)("div", {
