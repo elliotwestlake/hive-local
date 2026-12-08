@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.0](https://github.com/elliotwestlake/hive-local/compare/v0.12.0...v0.13.0) (2026-12-06)
+
+
+### New
+
+* **rooms:** a heating boost boosts the receiver's rooms too, and cancelling it ends them ([#57](https://github.com/elliotwestlake/hive-local/issues/57)) ([94f6011](https://github.com/elliotwestlake/hive-local/commit/94f6011669e195c0779fd00ceb4f7c28bad5a4f6))
+* **schedule:** keep earlier versions and named profiles ([#7](https://github.com/elliotwestlake/hive-local/issues/7)) ([#53](https://github.com/elliotwestlake/hive-local/issues/53)) ([c519986](https://github.com/elliotwestlake/hive-local/commit/c5199866bd05744c131e17293abefd395be83cfc))
+
 ## [0.12.0](https://github.com/elliotwestlake/hive-local/compare/v0.11.2...v0.12.0) (2026-12-03)
 
 
