@@ -15,6 +15,6 @@
     "@mdi/js": "^7.4.47",
     "astro": "^7.4.14",
     "pagefind": "^1.6.0",
-    "typescript": "^7.0.2"
+    "typescript": "^6.0.3"
   }
 }
