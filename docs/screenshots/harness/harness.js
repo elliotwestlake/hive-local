@@ -369,6 +369,7 @@ const hass = {
           ],
         };
       case "hive_local/rooms/mode":
+      case "hive_local/rooms/back_to_schedule":
         return { failed: [] };
       default:
         return { ok: true };

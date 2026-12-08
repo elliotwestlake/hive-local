@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { formatMinutes } from "./api";
+import { BackToSchedule } from "./BackToSchedule";
 import { Icon } from "./Icon";
 import { errorText, type Candidate, type Hass, type Receiver, type Room, type RoomMode, type ValveInfo, type ValveState } from "./types";
 
@@ -393,11 +394,13 @@ export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room
       }
     }, 1200);
   };
-  const setMode = async (next: RoomMode) => {
+  const setMode = async (next: RoomMode | "back") => {
     setBusy(true);
     setMessage("");
     try {
-      const r = await getHass().callWS<{ failed: string[] }>({ type: "hive_local/rooms/mode", room_id: room.id, mode: next });
+      const r = await getHass().callWS<{ failed: string[] }>(
+        next === "back" ? { type: "hive_local/rooms/back_to_schedule", room_id: room.id } : { type: "hive_local/rooms/mode", room_id: room.id, mode: next },
+      );
       if (r.failed.length) setMessage(failedText(r.failed));
     } catch (e) {
       setMessage(errorText(e));
@@ -438,6 +441,14 @@ export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room
           </button>
         </div>
       </div>
+      {/* Only with a schedule known to be on the valves: a valve never given one has the factory's. */}
+      {!room.away && room.has_schedule && (room.boost || mode !== "schedule") && (
+        <BackToSchedule
+          text={room.boost ? "Boosting instead of the valves' schedule" : "The valves' schedule isn't being used"}
+          busy={busy}
+          onClick={() => setMode("back")}
+        />
+      )}
       <div className="segmented full" role="radiogroup" aria-label="Mode">
         {ROOM_MODES.map((m) => (
           <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? "on" : ""} disabled={busy} onClick={() => mode !== m.id && setMode(m.id)}>

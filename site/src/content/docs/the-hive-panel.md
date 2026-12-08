@@ -22,7 +22,7 @@ Tap a heating or hot water card to open its page. Tap a room card to open the ro
 
 Each channel has its own page with three tabs:
 
-- **Control:** the target − / + (heating), Schedule, Manual or Off, Boost and, for heating and rooms, [Pre-heat](/docs/pre-heat/). Taps on − / + are gathered for a moment and sent together.
+- **Control:** the target − / + (heating), Schedule, Manual or Off, **Back to schedule** while it isn't on it, Boost and, for heating and rooms, [Pre-heat](/docs/pre-heat/). Taps on − / + are gathered for a moment and sent together.
 - **Schedule:** the [schedule editor](/docs/schedules/).
 - **History:** the [stats](/docs/stats/) for that channel.
 

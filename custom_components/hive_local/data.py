@@ -73,14 +73,32 @@ class HiveData:
             if room_boosts is not None:
                 await room_boosts.async_boost_receiver(self.transport.entry_id, minutes, temperature)
 
-    async def async_cancel_boost(self, channel: str) -> None:
-        """End a boost, back to what was running before. Heating also ends the boosts of the
-        rooms this receiver heats (however they were started)."""
-        await self.transport.async_cancel_boost(channel)
+    async def async_cancel_boost(self, channel: str, *, to_schedule: bool = False) -> None:
+        """End a boost, back to what was running before (or to the schedule). Heating also ends
+        the boosts of the rooms this receiver heats (however they were started)."""
+        await self.transport.async_cancel_boost(channel, to_schedule=to_schedule)
         if channel == CHANNEL_HEAT:
             room_boosts = self.transport.hass.data.get(DATA_ROOM_BOOSTS)
             if room_boosts is not None:
                 await room_boosts.async_cancel_receiver(self.transport.entry_id)
+
+    async def async_back_to_schedule(self, channel: str) -> None:
+        """Back on the schedule now: a boost ends (and with the heating's, its rooms' boosts),
+        and Manual or Off, or what a boost would go back to, becomes the schedule. A pre-heat
+        or rooms calling for heat already is the schedule, so they're left running."""
+        if channel in self.holiday.away:
+            raise ScheduleError("Away: choose I'm back to end it")
+        status = self.transport.status(channel)
+        if not status:
+            raise ScheduleError("The receiver hasn't reported yet")
+        if channel == CHANNEL_HEAT and (self.preheat.is_active or self.demand.is_active):
+            return
+        mode = status["mode"]
+        if mode == MODE_BOOST:
+            # One write, whatever the boost would have gone back to.
+            await self.async_cancel_boost(channel, to_schedule=True)
+        elif mode != MODE_SCHEDULE:
+            await self.async_set_mode(channel, MODE_SCHEDULE)
 
     async def async_set_holiday(self, until: datetime | None, temperature: float | None = None) -> None:
         """Away until `until` (None: until you're back): heating holds `temperature` (default:

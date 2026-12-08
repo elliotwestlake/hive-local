@@ -7,6 +7,7 @@ hive_local/set   {entry_id, channel, schedule}
 hive_local/mode  {entry_id, channel, mode, setpoint?}   mode = schedule | manual | off
 hive_local/boost {entry_id, channel, minutes?, temperature?}
 hive_local/cancel_boost {entry_id, channel}
+hive_local/back_to_schedule {entry_id, channel}  a boost ends and Manual / Off go back to the schedule
 hive_local/target {entry_id, temperature}  like turning the thermostat dial (heating)
 hive_local/preheat {entry_id, channel?, enabled?, max_lead?}  pre-heat settings (heating only)
 hive_local/demand {entry_id, channel?, enabled?, outside_schedule?}  rooms call for heat (heating only, through its switches)
@@ -30,6 +31,7 @@ hive_local/rooms/mode {room_id, mode: schedule|manual|off} -> {"failed": [...]} 
 hive_local/rooms/stats {room_id, days?, offset?}      -> like hive_local/stats, from the room's climate entity
 hive_local/rooms/boost {room_id, minutes, temperature} -> {"failed": [...]} (the valves for a while, and the boiler)
 hive_local/rooms/cancel_boost {room_id}            -> {"ok": true} (the valves' own targets back)
+hive_local/rooms/back_to_schedule {room_id}        -> {"failed": [...]} (a boost ends, then the valves' own schedule)
 hive_local/rooms/preheat {room_id, enabled?, max_lead?, stop?} -> the room's pre-heat (warm it up early for its valves' schedule)
 Schedules on the room's valves (#5; valve_schedule.py):
 hive_local/rooms/schedule/get {room_id}            -> {"schedule", "complete", "differs": [days the valves disagree on], "valves": [per valve: days, error, clock, schedule_mode], "limits"}
@@ -106,6 +108,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_mode,
         ws_boost,
         ws_cancel_boost,
+        ws_back_to_schedule,
         ws_target,
         ws_preheat,
         ws_demand,
@@ -130,6 +133,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_rooms_stats,
         ws_rooms_mode,
         ws_rooms_cancel_boost,
+        ws_rooms_back_to_schedule,
         ws_rooms_preheat,
         ws_rooms_schedule_get,
         ws_rooms_schedule_set,
@@ -332,6 +336,14 @@ async def ws_target(hass: HomeAssistant, connection, msg: dict[str, Any], entry:
 @_with_entry
 async def ws_cancel_boost(hass: HomeAssistant, connection, msg: dict[str, Any], entry: HiveConfigEntry) -> None:
     await entry.runtime_data.async_cancel_boost(msg["channel"])
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hive_local/back_to_schedule"} | ENTRY | CHANNEL)
+@websocket_api.async_response
+@_with_entry
+async def ws_back_to_schedule(hass: HomeAssistant, connection, msg: dict[str, Any], entry: HiveConfigEntry) -> None:
+    await entry.runtime_data.async_back_to_schedule(msg["channel"])
     connection.send_result(msg["id"], {"ok": True})
 
 
@@ -712,6 +724,20 @@ async def ws_rooms_boost(hass, connection, msg: dict[str, Any], rooms: RoomManag
 async def ws_rooms_cancel_boost(hass, connection, msg: dict[str, Any], rooms: RoomManager) -> None:
     await hass.data[DATA_ROOM_BOOSTS].async_cancel(msg["room_id"])
     connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hive_local/rooms/back_to_schedule"} | ROOM)
+@websocket_api.async_response
+@_rooms_handler
+async def ws_rooms_back_to_schedule(hass, connection, msg: dict[str, Any], rooms: RoomManager) -> None:
+    """A room boost ends, then the valves follow their own schedule (Manual / Off / Away)."""
+    if _being_read(hass, ("room", msg["room_id"])):
+        connection.send_error(msg["id"], "busy", STILL_READING)
+        return
+    rooms._room(msg["room_id"])  # noqa: SLF001 - unknown room -> "invalid"
+    await hass.data[DATA_ROOM_BOOSTS].async_cancel(msg["room_id"])
+    failed = await rooms.async_set_mode(msg["room_id"], "schedule")
+    connection.send_result(msg["id"], {"failed": failed})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hive_local/rooms/schedule/get"} | ROOM)
