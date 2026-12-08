@@ -27,8 +27,10 @@ updates:
     commit-message:
       prefix: deps
     groups:
+      # Majors come as their own PRs, so a breaking upgrade is easy to spot and retitle deps!: before merging.
       frontend:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: npm
     directory: /site
