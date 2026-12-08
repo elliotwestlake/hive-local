@@ -39,6 +39,8 @@ npm run build
 
 Commit the rebuilt `hive-local-panel.js`. CI rebuilds it and fails if the committed bundle differs.
 
+`npm test` (Playwright) then loads that bundle in the screenshot harness, once per scene in `shoot.sh`, and fails if the panel throws, logs an error, renders nothing, or a scene's tab or button no longer exists. It catches a panel that builds but breaks when it runs, such as after a React upgrade. Run `npx playwright install chromium-headless-shell` once first. When you add a screenshot to `shoot.sh`, it's tested too.
+
 ## Screenshots
 
 Screenshots are the real built panel with sample data, rendered by the harness in `docs/screenshots/harness/` (`shoot.sh`). The README and this site both use them.
