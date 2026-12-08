@@ -1,13 +1,5 @@
-# Dependency updates. PR titles are "ci(deps)", "chore(deps)" or "test(deps): bump …", all lower case
-# (updates with several packages are grouped, so no package name lands in the title), which commits.yml
-# accepts and release-please leaves out of the notes.
-# The integration itself has no Python requirements (manifest.json), so pip only covers requirements_test.txt.
 version: 2
 updates:
-  # requirements_test.txt pins Home Assistant (through pytest-homeassistant-custom-component) and the
-  # requirements of the integrations we load, all from one HA version's manifests, so only the HA pin is
-  # watched. Its PR says a new HA is out: update the other pins on that branch from that HA tag's manifests
-  # (CI may fail until they match).
   - package-ecosystem: pip
     directory: /
     schedule:
@@ -27,8 +19,6 @@ updates:
       actions:
         patterns: ["*"]
 
-  # The panel. A bump that changes the built bundle fails validate.yml's frontend job until
-  # hive-local-panel.js is rebuilt and committed on the PR's branch (cd frontend && npm run build).
   - package-ecosystem: npm
     directory: /frontend
     schedule:
