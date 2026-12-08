@@ -62,6 +62,10 @@ The docs at [hivelocal.dev](https://hivelocal.dev/docs/) cover everything in det
 - [Pre-heat](https://hivelocal.dev/docs/pre-heat/) · [Holiday](https://hivelocal.dev/docs/holiday/) · [Entities and actions](https://hivelocal.dev/docs/entities-and-actions/)
 - [Troubleshooting](https://hivelocal.dev/docs/troubleshooting/) (including ZHA's "receiver goes red" fix) · [Development](https://hivelocal.dev/docs/development/)
 
+## Support
+
+Hive Local is free and always will be. If it's useful to you, you can support it on [GitHub Sponsors](https://github.com/sponsors/elliotwestlake) or [Ko-fi](https://ko-fi.com/elliotwestlake). Bug reports and ideas in [Issues](https://github.com/elliotwestlake/hive-local/issues) help just as much.
+
 ## Acknowledgements
 
 - **[Hive Local Thermostat](https://github.com/andrew-codechimp/HA-Hive-Local-Thermostat)** by Andrew Jackson showed how to drive Hive receivers locally through Zigbee2MQTT. Hive Local's boost, cancel-boost and mode entities, its actions and its frost protection setting were designed to match it, so moving across feels familiar.
