@@ -433,3 +433,38 @@ async def test_turning_a_room_down_is_acted_on_at_once(hass, mqtt_mock, freezer)
     await hass.async_block_till_done()
     assert sets(mqtt_mock) == [BACK_TO_SCHEDULE]
     assert demand.run is None and not demand.suppressed
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+@pytest.mark.parametrize("down_after", [2, 12])
+async def test_dial_up_then_app_down(hass, mqtt_mock, freezer, down_after):
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry = await setup(hass, freezer, t0)
+    demand = entry.runtime_data.demand
+    rooms = hass.data["hive_local_rooms"]
+    room_id = rooms.rooms[0]["id"]
+
+    async def set_temperature(call):
+        valve(hass, 19.0, target=call.data["temperature"], action="heating")
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    valve(hass, 19.0, target=19.0)
+    await hass.services.async_call("switch", "turn_on", {"entity_id": SWITCH}, blocking=True)
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock) == []
+
+    valve(hass, 19.0, target=22.0, action="heating")  # the dial
+    await tick(hass, freezer, t0 + timedelta(minutes=1))
+    assert sets(mqtt_mock) == [boost(30, 22.0)]
+    await report(hass, boosting(22))
+    assert demand.is_active
+
+    mqtt_mock.async_publish.reset_mock()
+    await tick(hass, freezer, t0 + timedelta(minutes=1 + down_after, seconds=5))
+    await rooms.async_set_target(room_id, 18.0)  # the app
+    await hass.async_block_till_done()
+    if down_after < 10:
+        assert sets(mqtt_mock) == []  # the minimum on time
+        await tick(hass, freezer, t0 + timedelta(minutes=11, seconds=5))
+    assert sets(mqtt_mock) == [BACK_TO_SCHEDULE]
+    assert demand.run is None
