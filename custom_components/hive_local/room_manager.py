@@ -305,6 +305,7 @@ class RoomManager:
             failed |= set((await valve_schedule.async_set_room_schedule_mode(self.hass, self, room_id, True))["failed"])
         room["mode"] = mode
         await self._async_save()
+        self._poke_demand()
         return sorted(failed)
 
     async def async_away(self, entry_id: str, away: bool) -> None:
@@ -337,7 +338,17 @@ class RoomManager:
 
     async def async_set_target(self, room_id: str, temperature: float) -> list[str]:
         """Set every valve in the room to temperature. Returns the valves that refused."""
-        return await self._async_set_valves(self._room(room_id)["valves"], temperature)
+        failed = await self._async_set_valves(self._room(room_id)["valves"], temperature)
+        self._poke_demand()
+        return failed
+
+    @callback
+    def _poke_demand(self) -> None:
+        """Rooms calling for heat looks again now, not at its next minute: a room turned down
+        (or Off) should let the boiler go as soon as it can."""
+        for entry in self.hass.config_entries.async_loaded_entries(DOMAIN):
+            if (demand := getattr(entry.runtime_data, "demand", None)) is not None:
+                demand.poke()
 
     async def _async_set_valves(self, valves: list[str], temperature: float) -> list[str]:
         failed = []
