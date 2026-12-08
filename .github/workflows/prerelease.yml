@@ -64,6 +64,13 @@ jobs:
               gh release delete "$old" --cleanup-tag --yes
               echo "::notice::Removed the $old pre-release"
             done
+            # A tag left without its pre-release (deleting a release on GitHub keeps the tag),
+            # which would stop the beta's tag being pushed again.
+            git ls-remote --tags origin "*-beta.$PR" | awk '{print $2}' | grep -v '\^{}$' |
+            while read -r ref; do
+              git push -q origin ":$ref"
+              echo "::notice::Removed the leftover ${ref#refs/tags/} tag"
+            done
           }
 
           if [ "$ACTION" = closed ] || [ "$ACTION" = unlabeled ]; then
