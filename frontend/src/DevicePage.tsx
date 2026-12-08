@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { roomsLabel } from "./api";
 import { ChannelCard } from "./Overview";
-import { usePreheatSender, type PreheatControl } from "./Preheat";
+import { PreheatSheet, usePreheatSender, type PreheatControl } from "./Preheat";
 import { ScheduleEditor } from "./ScheduleEditor";
 import { Stats } from "./Stats";
 import { HistorySummary, ScheduleSummary } from "./Summary";
@@ -57,6 +57,7 @@ export function DevicePage({
     if (tab === "schedule") setScheduleOpened(true);
   }, [tab]);
   const top = useRef<HTMLDivElement>(null);
+  const [preSheet, setPreSheet] = useState(false);
   useEffect(() => {
     top.current?.scrollIntoView?.({ block: "nearest" });
   }, [tab]);
@@ -77,8 +78,11 @@ export function DevicePage({
       {tab === "control" && (
         <div className="page-stack">
           <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page />
-          <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} preheat={preheat?.info} current={s?.current_temperature} onOpen={() => onTab("schedule")} />
-          <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
+          <section className="card list page-rows">
+            <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} preheat={preheat?.info} current={s?.current_temperature} onOpen={() => onTab("schedule")} onPreheat={() => setPreSheet(true)} />
+            <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
+          </section>
+          {preSheet && preheat && <PreheatSheet control={preheat} onClose={() => setPreSheet(false)} />}
         </div>
       )}
       {scheduleOpened && (

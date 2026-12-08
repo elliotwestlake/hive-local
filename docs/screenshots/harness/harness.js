@@ -415,7 +415,7 @@ if (room) {
 // ?view=Schedule|History opens that card on a device or room page.
 const view = params.get("view");
 if (view) {
-  [...panel.shadowRoot.querySelectorAll(".sum-card")].find((b) => b.querySelector(".sum-title")?.textContent.trim() === view)?.click();
+  [...panel.shadowRoot.querySelectorAll("button.lrow")].find((b) => b.querySelector(".lrow-title")?.textContent.trim() === view)?.click();
   await wait(500);
 }
 // ?roomclick=Lounge presses that room card's Boost button.

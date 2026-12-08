@@ -20,12 +20,15 @@ Tap a heating or hot water card to open its page. Tap a room card to open the ro
 
 ## Heating and hot water pages
 
-Each channel has its own page, all on one screen, built from the same pieces as Home Assistant's own thermostat controls. The top bar shows its name and a back arrow, and the tabs are hidden until you go back.
+Each channel has its own page, all on one screen, laid out like Home Assistant's own settings pages. The top bar shows its name and a back arrow, and the tabs are hidden until you go back.
 
-- **The tile:** what it's doing ("Heating to 21°") and its mode, with an icon that's orange while it heats.
-- **The controls:** the target, big, with the temperature now under it ("Currently 19.6 °C · warm in about 35 min", the time from [Pre-heat](/docs/pre-heat/)'s learned warm-up rate), a − / + bar, Schedule, Manual or Off, and Boost, which says what it's doing ("42 min left") and opens the boost settings. Taps on − / + are gathered for a moment and sent together. While it's pre-heating, Boost reads Pre-heating; tap it to stop. Hot water shows On or Off instead of a target.
+- **At the top:** the temperature now, big, and what it's doing ("Heating to 21° · about 35 min", the time from [Pre-heat](/docs/pre-heat/)'s learned warm-up rate). Hot water shows On or Off.
+- **Target:** − and + beside the target. Taps are gathered for a moment and sent together. Hot water has no target.
+- **Mode:** Schedule, Manual or Off. Tap it to choose.
+- **Boost:** what it's doing ("42 min left"); tap it for the boost settings. While it's pre-heating it reads Pre-heating; tap it to stop.
 - **Schedule:** today's schedule as a strip, with the next change. Tap it to open the [schedule editor](/docs/schedules/). The strip shows the schedule last read or saved, so opening the page doesn't wake the receiver or the valves.
-- **History:** the last 7 days' heating (or hot water on) as small bars. Tap it for the full [stats](/docs/stats/).
+- **Pre-heat:** how today's [pre-heat](/docs/pre-heat/) went, or when the next one starts. Tap it to turn pre-heat on or off.
+- **History:** how long it heated this week. Tap it for the full [stats](/docs/stats/).
 
 The back arrow takes you back to the page from the schedule or history, and then to where you opened it. Your phone's back gesture (or the browser's Back) does the same, and closes a pop-up first. A room's page has the same layout, with the room's set-up at the bottom as rows that each open their own page: Radiator valves (how many and the lowest battery; the valves themselves are listed there), Temperature, Heated by (with several receivers) and Name (rename it or delete the room).
 
