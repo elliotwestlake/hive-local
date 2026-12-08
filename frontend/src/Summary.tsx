@@ -103,21 +103,22 @@ export function ScheduleSummary({
 
   // Pre-heat: today's runs (how they went), the running one, then the next, planned or estimated.
   const stripes: { from: number; to: number; kind: "plan" | "on" | "done" | "late" }[] = [];
-  const lines: { icon: string; text: string; kind: "" | "on" | "ok" | "warn" | "muted" }[] = [];
+  // Chips: a few words each, the whole sentence as the tooltip.
+  const lines: { icon: string; text: string; title: string; kind: "" | "on" | "ok" | "warn" | "muted" }[] = [];
   if (preheat && !water && (preheat.enabled || preheat.runs?.length)) {
     const runs = preheat.runs ?? [];
     const range = (r: PreheatRun) => `${r.start} – ${r.end ?? r.at}`;
-    for (const r of runs.filter((r) => r.outcome !== "running").slice(-2)) {
+    for (const r of runs.filter((r) => r.outcome !== "running").slice(-1)) {
       if (r.outcome === "done") {
         stripes.push({ from: toMin(r.start), to: toMin(r.end ?? r.at), kind: "done" });
         if (r.late) stripes.push({ from: toMin(r.at), to: toMin(r.at) + r.late, kind: "late" });
-        if (r.ready && !r.late) lines.push({ icon: "check-circle-outline", kind: "ok", text: `Pre-heated ${range(r)}, ${r.setpoint}° by ${r.ready}` });
-        else if (r.ready) lines.push({ icon: "clock-alert-outline", kind: "warn", text: `Pre-heated ${range(r)}, ${r.setpoint}° at ${r.ready} (${r.late} min late)` });
-        else if (r.watching) lines.push({ icon: "sun-clock", kind: "", text: `Pre-heated ${range(r)}, still warming to ${r.setpoint}°` });
-        else lines.push({ icon: "clock-alert-outline", kind: "warn", text: `Pre-heated ${range(r)}, didn't reach ${r.setpoint}°` });
-      } else if (r.outcome === "stopped") lines.push({ icon: "close-circle-outline", kind: "muted", text: `${r.at} skipped: stopped at ${r.end}` });
-      else if (r.outcome === "cancelled") lines.push({ icon: "close-circle-outline", kind: "muted", text: `${r.at} called off at ${r.end}` });
-      else lines.push({ icon: "alert-circle-outline", kind: "warn", text: `${r.at}: pre-heat couldn't start` });
+        if (r.ready && !r.late) lines.push({ icon: "check-circle-outline", kind: "ok", text: `Warm by ${r.ready}`, title: `Pre-heated ${range(r)}, ${r.setpoint}° by ${r.ready}` });
+        else if (r.ready) lines.push({ icon: "clock-alert-outline", kind: "warn", text: `${r.late} min late`, title: `Pre-heated ${range(r)}, ${r.setpoint}° at ${r.ready} (${r.late} min late)` });
+        else if (r.watching) lines.push({ icon: "sun-clock", kind: "", text: `Warming to ${r.setpoint}°`, title: `Pre-heated ${range(r)}, still warming to ${r.setpoint}°` });
+        else lines.push({ icon: "clock-alert-outline", kind: "warn", text: `Didn't reach ${r.setpoint}°`, title: `Pre-heated ${range(r)}, didn't reach ${r.setpoint}°` });
+      } else if (r.outcome === "stopped") lines.push({ icon: "close", kind: "muted", text: `${r.at} skipped`, title: `Pre-heat for ${r.at} stopped at ${r.end}` });
+      else if (r.outcome === "cancelled") lines.push({ icon: "close", kind: "muted", text: `${r.at} called off`, title: `Pre-heat for ${r.at} called off at ${r.end}` });
+      else lines.push({ icon: "alert-circle-outline", kind: "warn", text: "Didn't start", title: `Pre-heat for ${r.at} couldn't start` });
     }
     const said = lines.length > 0;
     const nx = preheat.next;
@@ -125,13 +126,13 @@ export function ScheduleSummary({
       const run = runs.find((r) => r.at === preheat.active_for && r.outcome === "running");
       const start = run?.start ?? (nx && nx.at === preheat.active_for ? nx.start : null);
       stripes.push({ from: start ? toMin(start) : nowMin, to: toMin(preheat.active_for), kind: "on" });
-      lines.push({ icon: "sun-clock", kind: "on", text: start ? `Pre-heating since ${start}, ready ${preheat.active_for}` : `Pre-heating, ready ${preheat.active_for}` });
+      lines.push({ icon: "sun-clock", kind: "on", text: `Pre-heating · ready ${preheat.active_for}`, title: start ? `Pre-heating since ${start}, ready ${preheat.active_for}` : `Pre-heating, ready ${preheat.active_for}` });
     } else if (inUse && preheat.enabled) {
       if (nx?.skipped) {
-        if (!runs.some((r) => r.at === nx.at)) lines.push({ icon: "close-circle-outline", kind: "muted", text: `Pre-heat skipped for ${nx.at}` });
+        if (!runs.some((r) => r.at === nx.at)) lines.push({ icon: "close", kind: "muted", text: `${nx.at} skipped`, title: `Pre-heat skipped for ${nx.at}` });
       } else if (nx) {
         stripes.push({ from: toMin(nx.start), to: toMin(nx.at), kind: "plan" });
-        lines.push({ icon: "sun-clock", kind: "", text: `${said ? "Next from" : "Pre-heat from"} ${nx.start}, ready by ${nx.at}` });
+        lines.push({ icon: "sun-clock", kind: "", text: `${said ? "Next" : "Pre-heat"} ${nx.start}`, title: `Pre-heat from ${nx.start}, ready by ${nx.at}` });
       } else if (preheat.rate != null) {
         // The next rise today, even if a drop comes first: an estimate from the warm-up rate.
         const i = today.findIndex((t, j) => {
@@ -143,9 +144,9 @@ export function ScheduleSummary({
         const lead = rise ? leadMinutes(preheat, rise.setpoint, current) : null;
         if (rise && lead != null) {
           stripes.push({ from: toMin(rise.time) - lead, to: toMin(rise.time), kind: "plan" });
-          lines.push({ icon: "sun-clock", kind: "", text: `${said ? "Next from about" : "Pre-heat from about"} ${clock(toMin(rise.time) - lead)}, ready by ${rise.time}` });
+          lines.push({ icon: "sun-clock", kind: "", text: `${said ? "Next" : "Pre-heat"} ~${clock(toMin(rise.time) - lead)}`, title: `Pre-heat from about ${clock(toMin(rise.time) - lead)}, ready by ${rise.time}` });
         }
-      } else lines.push({ icon: "sun-clock", kind: "", text: "Pre-heat is learning how fast it warms up" });
+      } else lines.push({ icon: "sun-clock", kind: "", text: "Pre-heat learning", title: "Pre-heat is learning how fast it warms up" });
     }
   }
   // Ones that run past midnight only get their line.
@@ -175,11 +176,11 @@ export function ScheduleSummary({
         </span>
       )}
       {lines.length > 0 && today.length > 0 && (
-        <span className="sum-prelines">
+        <span className="sum-chips">
           {lines.map((l, i) => (
-            <span key={i} className={`sum-preline ${l.kind}`}>
+            <span key={i} className={`sum-chip ${l.kind}`} title={l.title}>
               <Icon name={l.icon} />
-              <span>{l.text}</span>
+              {l.text}
             </span>
           ))}
         </span>

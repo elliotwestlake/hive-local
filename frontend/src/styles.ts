@@ -428,15 +428,15 @@ button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 .sum-pre.on { background: repeating-linear-gradient(135deg, var(--hl-brand) 0 3px, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 3px 6px); }
 .sum-pre.done { background: repeating-linear-gradient(135deg, var(--hl-brand) 0 3px, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 3px 6px); }
 .sum-pre.late { background: repeating-linear-gradient(135deg, var(--warning-color, #ffa600) 0 3px, color-mix(in srgb, var(--warning-color, #ffa600) 35%, var(--card-background-color)) 3px 6px); }
-.sum-prelines { align-self: stretch; display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--divider-color); }
-.sum-preline { justify-content: flex-start; text-align: left; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--secondary-text-color); --mdc-icon-size: 18px; }
-.sum-preline .icon-wrap { flex: none; }
-.sum-preline.on { color: var(--hl-accent); }
-.sum-preline.ok { color: var(--primary-text-color); }
-.sum-preline.ok .icon-wrap { color: var(--success-color, #43a047); }
-.sum-preline.warn { color: var(--primary-text-color); }
-.sum-preline.warn .icon-wrap { color: var(--warning-color, #ffa600); }
-.sum-preline.muted { opacity: .8; }
+.sum-chips { align-self: stretch; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--divider-color); }
+.sum-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px 0 8px; border-radius: 14px; border: 1px solid var(--divider-color); font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--primary-text-color); --mdc-icon-size: 16px; }
+.sum-chip .icon-wrap { color: var(--secondary-text-color); }
+.sum-chip.on { border-color: color-mix(in srgb, var(--hl-brand) 45%, transparent); background: color-mix(in srgb, var(--hl-brand) 8%, var(--card-background-color)); color: var(--hl-accent); }
+.sum-chip.on .icon-wrap { color: var(--hl-accent); }
+.sum-chip.ok .icon-wrap { color: var(--success-color, #43a047); }
+.sum-chip.warn { border-color: color-mix(in srgb, var(--warning-color, #ffa600) 50%, transparent); background: color-mix(in srgb, var(--warning-color, #ffa600) 10%, var(--card-background-color)); }
+.sum-chip.warn .icon-wrap { color: var(--warning-color, #ffa600); }
+.sum-chip.muted { color: var(--secondary-text-color); }
 .ed-inline .ed-body { gap: 10px; }
 .page-stack { display: flex; flex-direction: column; gap: 10px; }
 button.sum-card { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; gap: 12px; padding: 16px 18px; }
