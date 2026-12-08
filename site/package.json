@@ -10,14 +10,14 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/figtree": "^5.3.0",
     "@mdi/js": "^7.4.47",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "pagefind": "^1.6.0",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "devDependencies": {
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.171.0"
   }
 }
