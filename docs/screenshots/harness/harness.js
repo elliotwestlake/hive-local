@@ -398,9 +398,12 @@ if (tab) {
   button?.click();
 }
 await wait(500);
-// ?open=1 opens the first device card's controls on the Overview.
+// ?open=1 opens the first device card's page from the Overview, ?open=water the hot water's.
 if (params.get("open") === "1") {
   panel.shadowRoot.querySelector(".device-head")?.click();
+  await wait(300);
+} else if (params.get("open") === "water") {
+  panel.shadowRoot.querySelector(".card.device.water .device-head")?.click();
   await wait(300);
 }
 // ?room=Lounge opens a room's pop-up from its Overview card.

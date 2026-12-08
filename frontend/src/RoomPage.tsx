@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { DeviceTab } from "./DevicePage";
+import { usePageHead, type DeviceTab, type PageHead } from "./DevicePage";
 import { useBack } from "./back";
-import { Icon } from "./Icon";
 import { RoomCard } from "./Overview";
-import { PAGE_TITLES, RoomControl, RoomEditor, roomModeText, type EdPage } from "./Rooms";
+import { PAGE_TITLES, RoomControl, RoomEditor, type EdPage } from "./Rooms";
 import { usePreheatSender } from "./Preheat";
 import { RoomScheduleDialog, VALVE_LIMITS } from "./RoomSchedule";
 import { Stats } from "./Stats";
@@ -26,6 +25,7 @@ export function RoomPage({
   tab,
   onTab,
   onBack,
+  onHead,
 }: {
   getHass: () => Hass;
   roomId: string;
@@ -35,13 +35,14 @@ export function RoomPage({
   tab: DeviceTab;
   onTab: (t: DeviceTab) => void;
   onBack: () => void;
+  onHead: (h: PageHead | null) => void;
 }) {
   const [room, setRoom] = useState<Room | null>(null);
   const [gone, setGone] = useState(false);
   const [edPage, setEdPage] = useState<EdPage | null>(null);
   const preSender = usePreheatSender(getHass, { room_id: roomId });
   useBack(!!edPage, () => setEdPage(null));
-  const head = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const unsub = getHass().connection.subscribeMessage<{ rooms: Room[] }>(
       (msg) => {
@@ -67,31 +68,19 @@ export function RoomPage({
   }, [tab]);
   // Something opened from further down the page starts at its top.
   useEffect(() => {
-    head.current?.scrollIntoView?.({ block: "nearest" });
+    top.current?.scrollIntoView?.({ block: "nearest" });
   }, [tab, edPage]);
 
-  if (!room) return null;
-  const several = devices.length > 1;
-  const heat = status[room.receiver ?? devices[0]?.entry_id ?? ""]?.heat;
-  const subtitle = [several ? room.receiver_name : null, roomModeText(room)].filter(Boolean).join(" · ");
   const sub = edPage ? PAGE_TITLES[edPage] : tab === "schedule" ? "Schedule" : tab === "history" ? "History" : null;
   const back = () => (edPage ? setEdPage(null) : tab !== "control" ? onTab("control") : onBack());
+  const roomName = room?.name ?? "";
+  usePageHead(onHead, !sub ? roomName : edPage ? sub : `${roomName} ${sub.toLowerCase()}`, back, sub ? `Back to ${roomName}` : "Back to the overview");
 
-  const headEl = (
-    <div className="page-head" ref={head}>
-      <button className="round ghost" onClick={back} aria-label={sub ? `Back to ${room.name}` : "Back to the overview"}>
-        <Icon name="arrow-left" />
-      </button>
-      <div className="page-title">
-        <h2>{sub ?? room.name}</h2>
-        <span className="muted small">{sub ? room.name : subtitle}</span>
-      </div>
-    </div>
-  );
-
+  if (!room) return null;
+  const heat = status[room.receiver ?? devices[0]?.entry_id ?? ""]?.heat;
   return (
     <div className="device-page room-page">
-      {(tab !== "control" || edPage) && headEl}
+      <div ref={top} className="page-top" />
 
       {scheduleOpened && (
         <div hidden={tab !== "schedule"}>
@@ -119,8 +108,7 @@ export function RoomPage({
                   defaultMinutes={heat?.boost_minutes ?? 60}
                   defaultTemp={heat?.boost_temperature ?? 21}
                   page
-                  head={headEl}
-                  control={(boost) => <RoomControl getHass={getHass} room={room} page boost={boost} />}
+                  control={(boost, warm) => <RoomControl getHass={getHass} room={room} page boost={boost} warm={warm} />}
                 />
                 <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} preheat={room.preheat ?? undefined} current={room.current_temperature} onOpen={() => onTab("schedule")} />
                 <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />

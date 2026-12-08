@@ -3,7 +3,7 @@ import { useBack } from "./back";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { Overview } from "./Overview";
-import { DevicePage, type DeviceTab } from "./DevicePage";
+import { DevicePage, type DeviceTab, type PageHead } from "./DevicePage";
 import { Devices } from "./Devices";
 import { Onboarding } from "./Onboarding";
 import { RoomPage } from "./RoomPage";
@@ -39,6 +39,8 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
   const [error, setError] = useState("");
   // The first-run walkthrough: shown until it's finished or skipped (stored house-wide).
   const [onboarding, setOnboarding] = useState(false);
+  // An open page's title and back, shown in the top bar like HA's own sub-pages.
+  const [pageHead, setPageHead] = useState<PageHead | null>(null);
 
   useEffect(() => {
     getHass()
@@ -100,15 +102,26 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
     <div className="panel">
       <header>
         <div className="toolbar-row">
-          {narrow && (
-            <button className="menu" onClick={onToggleMenu} aria-label="Menu">
-              <Icon name="menu" />
-            </button>
+          {pageHead && (openedDevice || openedRoom) ? (
+            <>
+              <button className="menu" onClick={pageHead.back} aria-label={pageHead.backLabel}>
+                <Icon name="arrow-left" />
+              </button>
+              <h1 className="page-h1">{pageHead.title}</h1>
+            </>
+          ) : (
+            <>
+              {narrow && (
+                <button className="menu" onClick={onToggleMenu} aria-label="Menu">
+                  <Icon name="menu" />
+                </button>
+              )}
+              <div className="brand">
+                <Logo />
+                <h1>Hive Local</h1>
+              </div>
+            </>
           )}
-          <div className="brand">
-            <Logo />
-            <h1>Hive Local</h1>
-          </div>
           <nav className="tabs" role="tablist">
             {tabs.map((t) => (
               <button key={t.id} role="tab" aria-selected={t.id === tab} className={t.id === tab ? "on" : ""} onClick={() => goTo(t.id)}>
@@ -142,6 +155,7 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
             tab={deviceTab}
             onTab={setDeviceTab}
             onBack={() => setOpened(null)}
+            onHead={setPageHead}
           />
         ) : openedRoom ? (
           <RoomPage
@@ -154,6 +168,7 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
             tab={deviceTab}
             onTab={setDeviceTab}
             onBack={closeRoom}
+            onHead={setPageHead}
           />
         ) : (
           <>

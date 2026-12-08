@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { awayText, roomsLabel } from "./api";
-import { Icon } from "./Icon";
+import { roomsLabel } from "./api";
 import { ChannelCard } from "./Overview";
 import { usePreheatSender, type PreheatControl } from "./Preheat";
 import { ScheduleEditor } from "./ScheduleEditor";
@@ -9,6 +8,19 @@ import { HistorySummary, ScheduleSummary } from "./Summary";
 import { CHANNEL_LABEL, type Channel, type ChannelInfo, type Device, type Hass, type Limits } from "./types";
 
 export type DeviceTab = "control" | "schedule" | "history";
+
+/** What a page puts in the panel's top bar: its title and where back goes. */
+export type PageHead = { title: string; back: () => void; backLabel: string };
+
+/** Puts the page's title and back in the top bar while it's open. */
+export function usePageHead(onHead: (h: PageHead | null) => void, title: string, back: () => void, backLabel: string) {
+  const backRef = useRef(back);
+  backRef.current = back;
+  useEffect(() => {
+    onHead({ title, back: () => backRef.current(), backLabel });
+  }, [onHead, title, backLabel]);
+  useEffect(() => () => onHead(null), [onHead]);
+}
 
 /**
  * Heating or hot water on its own page, opened from its Overview card, all on one page (Elliot,
@@ -25,6 +37,7 @@ export function DevicePage({
   tab,
   onTab,
   onBack,
+  onHead,
 }: {
   getHass: () => Hass;
   device: Device;
@@ -35,6 +48,7 @@ export function DevicePage({
   tab: DeviceTab;
   onTab: (t: DeviceTab) => void;
   onBack: () => void;
+  onHead: (h: PageHead | null) => void;
 }) {
   // The schedule editor stays mounted (hidden) once opened, so going back and forth keeps
   // unwritten changes and doesn't read the receiver again.
@@ -42,17 +56,11 @@ export function DevicePage({
   useEffect(() => {
     if (tab === "schedule") setScheduleOpened(true);
   }, [tab]);
-  const head = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    head.current?.scrollIntoView?.({ block: "nearest" });
+    top.current?.scrollIntoView?.({ block: "nearest" });
   }, [tab]);
   const s = info?.status;
-  const subtitle = [
-    showDevice ? device.name : null,
-    !s ? "Waiting for the receiver" : info?.holiday && (s.mode !== "boost" || info.holiday.holding) ? awayText(info.holiday.until) : s.mode === "schedule" ? "On schedule" : s.mode === "boost" ? (info?.preheat?.active_for ? `Pre-heating for ${info.preheat.active_for}` : info?.demand?.active ? `Heating for ${roomsLabel(info.demand.rooms)}` : "Boosting") : s.mode === "off" ? "Off" : channel === "water" ? "Always on" : "Manual",
-  ]
-    .filter(Boolean)
-    .join(" · ");
   const sub = tab === "schedule" ? "Schedule" : tab === "history" ? "History" : null;
   const name = CHANNEL_LABEL[channel];
   // On schedule, or pre-heating / heating for rooms (both are the schedule at work).
@@ -60,25 +68,15 @@ export function DevicePage({
   const preSender = usePreheatSender(getHass, { entry_id: device.entry_id });
   const preheat: PreheatControl | undefined = channel === "heat" && info?.preheat ? { info: info.preheat, current: s?.current_temperature, ...preSender } : undefined;
 
-  const headEl = (
-    <div className="page-head" ref={head}>
-      <button className="round ghost" onClick={sub ? () => onTab("control") : onBack} aria-label={sub ? `Back to ${name}` : "Back to the overview"}>
-        <Icon name="arrow-left" />
-      </button>
-      <div className="page-title">
-        <h2>{sub ?? name}</h2>
-        <span className="muted small">{sub ? name : subtitle}</span>
-      </div>
-    </div>
-  );
+  usePageHead(onHead, sub ? `${name} ${sub.toLowerCase()}` : showDevice ? `${device.name} ${name.toLowerCase()}` : name, sub ? () => onTab("control") : onBack, sub ? `Back to ${name}` : "Back to the overview");
 
   return (
     <div className="device-page">
-      {tab !== "control" && headEl}
+      <div ref={top} className="page-top" />
 
       {tab === "control" && (
         <div className="page-stack">
-          <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page head={headEl} />
+          <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page />
           <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} preheat={preheat?.info} current={s?.current_temperature} onOpen={() => onTab("schedule")} />
           <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
         </div>

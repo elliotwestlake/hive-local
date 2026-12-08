@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBack } from "./back";
 import { formatMinutes } from "./api";
 import { Icon } from "./Icon";
-import { HeroStep } from "./Overview";
+import { BigValue, ModeSelect, NumberButtons } from "./HaControls";
+import { MODE_ICONS } from "./Overview";
 import { errorText, type Candidate, type Hass, type Receiver, type Room, type RoomMode, type ValveInfo, type ValveState } from "./types";
 
 const LOW_BATTERY = 20;
@@ -595,7 +596,7 @@ export function roomModeText(room: Room): string {
  * A room's Control tab (its page, like the heating's): the target, Schedule / Manual / Off,
  * whether the valves use the room sensor, the valves, and Edit room.
  */
-export function RoomControl({ getHass, room, page = false, boost }: { getHass: () => Hass; room: Room; page?: boolean; boost?: ReactNode }) {
+export function RoomControl({ getHass, room, page = false, boost, warm = null }: { getHass: () => Hass; room: Room; page?: boolean; boost?: ReactNode; warm?: string | null }) {
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -649,10 +650,11 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
           ? `The valves are set to ${fmt(room.target_range[0])}–${fmt(room.target_range[1])}`
           : "Held until you change it";
 
-  // On the room's page, inside its top card (the mock-up): the target bar and the modes, plus a
-  // line only when something needs saying.
+  // On the room's page (option B): the big target with the room's reading, − / +, the modes and
+  // Boost as a preset, plus a line only when something needs saying.
   if (page) {
     const range = room.target_range && pending == null && !room.boost;
+    const reading = room.current_temperature != null ? `Currently ${room.current_temperature.toFixed(1)} °C${warm ? ` · warm in ${warm}` : ""}` : null;
     return (
       <>
         {note?.warn && (
@@ -660,23 +662,17 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
             <Icon name="thermometer-alert" /> {note.text}
           </div>
         )}
-        <HeroStep
-          label={range ? `Valves ${room.target_range![0]}–${room.target_range![1]}°` : room.boost ? "Boost to" : mode === "off" ? "Off" : "Target"}
-          value={canAdjust ? `${shown.toFixed(1)}°` : "–"}
-          disabled={!canAdjust}
+        <BigValue
+          label={range ? "Valves set to" : room.boost ? "Boost to" : mode === "off" ? "Off" : "Target"}
+          value={!canAdjust ? "–" : range ? `${room.target_range![0]}–${room.target_range![1]}` : shown.toFixed(1)}
+          unit={canAdjust ? "°C" : null}
           pending={pending != null}
-          onStep={(d) => change(shown + d)}
+          muted={!canAdjust}
+          sub={reading && <><Icon name="thermometer" />{reading}</>}
         />
-        <div className="hero-modes">
-          <div className="segmented full" role="radiogroup" aria-label="Mode">
-            {ROOM_MODES.map((m) => (
-              <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? "on" : ""} disabled={busy} onClick={() => mode !== m.id && setMode(m.id)}>
-                {m.label}
-              </button>
-            ))}
-          </div>
-          {boost}
-        </div>
+        <NumberButtons disabled={!canAdjust} onStep={(d) => change(shown + d)} />
+        <ModeSelect options={ROOM_MODES.map((m) => ({ ...m, icon: MODE_ICONS[m.id](false) }))} value={mode} disabled={busy} onPick={setMode} />
+        {boost}
         {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°, until you're back.</p>}
         {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold frost protection, {room.frost ?? 12}°.</p>}
         {message && <div className="status error">{message}</div>}
