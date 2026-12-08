@@ -356,7 +356,7 @@ export function ChannelCard({
   // − / + on the dial: like turning the thermostat. Taps are gathered for a moment,
   // then sent once (schedule: until the next change; manual: the hold; boost: keeps the time left).
   const [pending, setPending] = useState<number | null>(null);
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => setPending(null), [s?.setpoint, s?.mode]);
   const canAdjust = !water && !!s && s.mode !== "off";
