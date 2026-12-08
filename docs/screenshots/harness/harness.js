@@ -373,30 +373,33 @@ panel.narrow = params.get("narrow") === "1";
 document.body.append(panel);
 panel.hass = hass;
 
-// Pick the tab, then (optionally) click into something.
+// Pick the tab, then (optionally) click into something. Steps that find nothing to act on
+// are listed in window.harnessMisses (the panel smoke test fails on them).
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const misses = (window.harnessMisses = []);
+const press = (el, step) => (el ? el.click() : misses.push(step));
 await wait(300);
 const tab = params.get("tab");
 if (tab) {
   const button = [...panel.shadowRoot.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === tab);
-  button?.click();
+  press(button, `tab=${tab}`);
 }
 await wait(500);
 // ?open=1 opens the first device card's controls on the Overview.
 if (params.get("open") === "1") {
-  panel.shadowRoot.querySelector(".device-head")?.click();
+  press(panel.shadowRoot.querySelector(".device-head"), "open=1");
   await wait(300);
 }
 // ?room=Lounge opens a room's pop-up from its Overview card.
 const room = params.get("room");
 if (room) {
-  [...panel.shadowRoot.querySelectorAll(".room-device .device-head")].find((e) => e.textContent.includes(room))?.click();
+  press([...panel.shadowRoot.querySelectorAll(".room-device .device-head")].find((e) => e.textContent.includes(room)), `room=${room}`);
   await wait(400);
 }
 // ?roomclick=Lounge presses that room card's Boost button.
 const roomClick = params.get("roomclick");
 if (roomClick) {
-  [...panel.shadowRoot.querySelectorAll(".room-device")].find((e) => e.textContent.includes(roomClick))?.querySelector(".device-action")?.click();
+  press([...panel.shadowRoot.querySelectorAll(".room-device")].find((e) => e.textContent.includes(roomClick))?.querySelector(".device-action"), `roomclick=${roomClick}`);
   await new Promise((r) => setTimeout(r, 300));
 }
 
@@ -404,21 +407,27 @@ if (roomClick) {
 for (const click of params.getAll("click")) {
   const buttons = [...panel.shadowRoot.querySelectorAll("button")];
   const enabled = buttons.filter((b) => !b.disabled);
-  (enabled.find((b) => b.textContent.trim() === click || b.getAttribute("aria-label") === click) ??
-    enabled.find((b) => b.textContent.trim().startsWith(click)))?.click();
+  press(
+    enabled.find((b) => b.textContent.trim() === click || b.getAttribute("aria-label") === click) ??
+      enabled.find((b) => b.textContent.trim().startsWith(click)),
+    `click=${click}`,
+  );
   await wait(500);
 }
 // ?type=… types into the room editor's valve search; ?scroll=N scrolls its valve list.
 const typed = params.get("type");
-if (typed) {
-  const input = panel.shadowRoot.querySelector(".valve-search input");
+const input = typed && panel.shadowRoot.querySelector(".valve-search input");
+if (typed && !input) misses.push(`type=${typed}`);
+if (input) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, typed);
   input.dispatchEvent(new Event("input", { bubbles: true }));
   await wait(300);
 }
 const scroll = params.get("scroll");
 if (scroll) {
-  panel.shadowRoot.querySelector(".valve-list").scrollTop = Number(scroll);
+  const list = panel.shadowRoot.querySelector(".valve-list");
+  if (list) list.scrollTop = Number(scroll);
+  else misses.push(`scroll=${scroll}`);
   await wait(200);
 }
 document.title = "ready";

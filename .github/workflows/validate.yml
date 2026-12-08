@@ -53,3 +53,16 @@ jobs:
             echo "::error title=Panel bundle out of date::Run 'npm run build' in frontend/ and commit hive-local-panel.js."
             exit 1
           fi
+      # tsc and the build can't tell whether the panel still runs (a React upgrade, #67):
+      # load the bundle in the screenshot harness, once per scene in shoot.sh.
+      - run: npx playwright install --with-deps chromium-headless-shell
+        working-directory: frontend
+      - name: Panel smoke test
+        run: npm test
+        working-directory: frontend
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-traces
+          path: frontend/test-results/
+          retention-days: 7

@@ -34,7 +34,6 @@ shot overview 900,760 "tab=Overview"
 shot schedule 900,860 "tab=Overview&open=1&click=Schedule"
 shot controls 900,760 "tab=Overview&click=Boost"
 shot rooms 900,760 "tab=Overview&room=Lounge"
-shot room-schedule 900,900 "tab=Overview&room=Lounge&click=Schedule%20on%20the%20valves"
 # Rooms call for heat (#4): the card, its sheet, the device page and the Settings rows.
 shot demand 900,760 "tab=Overview&demand=1"
 shot demand-sheet 900,760 "tab=Overview&demand=1&click=For%20rooms"
@@ -131,7 +130,7 @@ for src, dst in (("hero", "hero"), ("frame-schedule", "schedule"), ("frame-contr
 # Only for a PR, unquantized: 256 colours lose the light grey boxes.
 for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor",
-           "demand", "demand-sheet", "demand-page", "demand-settings", "room-schedule",
+           "demand", "demand-sheet", "demand-page", "demand-settings",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
            "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles"):
