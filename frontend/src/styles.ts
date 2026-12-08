@@ -395,8 +395,8 @@ button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 .page-header { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 8px; }
 .page-reading { font-size: 64px; font-weight: 400; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .page-reading span { font-size: 28px; vertical-align: top; line-height: 1.5; margin-left: 1px; }
-.page-status { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--secondary-text-color); --mdc-icon-size: 16px; text-align: center; }
-.page-status.hot { color: var(--hl-brand); font-weight: 500; }
+.page-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 5px 12px; border-radius: 999px; font-size: 13px; color: var(--secondary-text-color); background: var(--hl-soft); --mdc-icon-size: 15px; text-align: center; }
+.page-status.hot { color: var(--hl-brand); font-weight: 500; background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }
 .page-status .warn { color: var(--warning-color, #ffa600); }
 .card.list { padding: 0; gap: 0; overflow: hidden; }
 .lrow { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; width: 100%; box-sizing: border-box; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
