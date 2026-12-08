@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Icon } from "./Icon";
+import { ListRow } from "./HaControls";
 import { clock, leadMinutes } from "./Preheat";
 import { DAYS, type Hass, type Limits, type PreheatInfo, type PreheatRun, type Schedule, type Stats, type Transition } from "./types";
 
@@ -7,20 +7,6 @@ const toMin = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;
 };
-
-/** A card on a device or room page that opens the full view when tapped. */
-function SummaryCard({ title, value, onOpen, children }: { title: string; value: React.ReactNode; onOpen: () => void; children?: React.ReactNode }) {
-  return (
-    <button type="button" className="card sum-card" onClick={onOpen}>
-      <span className="sum-head">
-        <span className="sum-title">{title}</span>
-        <span className="sum-value muted">{value}</span>
-        <Icon name="chevron-right" />
-      </span>
-      {children}
-    </button>
-  );
-}
 
 /**
  * Today's schedule as a strip, from the last one read or saved (the schedule library), so
@@ -36,6 +22,7 @@ export function ScheduleSummary({
   preheat,
   current,
   onOpen,
+  onPreheat,
 }: {
   getHass: () => Hass;
   /** `{entry_id, channel}` for a receiver, `{room_id}` for a room's valves. */
@@ -51,6 +38,8 @@ export function ScheduleSummary({
   /** The temperature now, to estimate when the next pre-heat starts. */
   current?: number | null;
   onOpen: () => void;
+  /** Opens pre-heat's settings, from its row. */
+  onPreheat?: () => void;
 }) {
   const [schedule, setSchedule] = useState<Schedule | null | undefined>(undefined);
   const whichKey = JSON.stringify(which);
@@ -152,41 +141,42 @@ export function ScheduleSummary({
   // Ones that run past midnight only get their line.
   const shown = stripes.filter((x) => x.to > x.from && x.to <= 1440).map((x) => ({ ...x, from: Math.max(0, x.from) }));
 
+  // The Pre-heat row says the one thing that matters most now: running, a late or failed run,
+  // the next one, then how the last went; its tooltip has the whole story.
+  const rank = (l: (typeof lines)[number]) => (l.kind === "on" ? 0 : l.kind === "warn" ? 1 : l.icon === "sun-clock" ? 2 : 3);
+  const top = [...lines].sort((x, y) => rank(x) - rank(y))[0];
+  const preValue = !preheat ? null : !preheat.enabled && !top ? "Off" : top?.text ?? "On";
+
   return (
-    <SummaryCard title="Schedule" value={value} onOpen={onOpen}>
-      {today.length > 0 && (
-        <span className="sum-strip-wrap">
-          <span className={`sum-strip ${inUse ? "" : "idle"}`}>
-            {marks.map((m, i) => {
-              const end = marks[i + 1]?.from ?? 1440;
-              return end > m.from ? <i key={i} style={{ flexGrow: end - m.from, background: color(m.sp) }} title={`${String(Math.floor(m.from / 60)).padStart(2, "0")}:${String(m.from % 60).padStart(2, "0")}`} /> : null;
-            })}
-            {shown.map((x, i) => (
-              <b key={i} className={`sum-pre ${x.kind}`} style={{ left: `${(x.from / 1440) * 100}%`, width: `${((x.to - x.from) / 1440) * 100}%` }} />
-            ))}
-            <em style={{ left: `${(nowMin / 1440) * 100}%` }} />
-          </span>
-          <span className="sum-ticks muted">
-            <span>00</span>
-            <span>06</span>
-            <span>12</span>
-            <span>18</span>
-            <span>24</span>
-          </span>
-        </span>
-      )}
-      {lines.length > 0 && today.length > 0 && (
-        <span className="sum-chips">
-          {lines.map((l, i) => (
-            <span key={i} className={`sum-chip ${l.kind}`} title={l.title}>
-              <Icon name={l.icon} />
-              {l.text}
+    <>
+      <ListRow icon="calendar-clock" title="Schedule" value={value} onClick={onOpen}>
+        {today.length > 0 && (
+          <span className="sum-strip-wrap">
+            <span className={`sum-strip ${inUse ? "" : "idle"}`}>
+              {marks.map((m, i) => {
+                const end = marks[i + 1]?.from ?? 1440;
+                return end > m.from ? <i key={i} style={{ flexGrow: end - m.from, background: color(m.sp) }} title={`${String(Math.floor(m.from / 60)).padStart(2, "0")}:${String(m.from % 60).padStart(2, "0")}`} /> : null;
+              })}
+              {shown.map((x, i) => (
+                <b key={i} className={`sum-pre ${x.kind}`} style={{ left: `${(x.from / 1440) * 100}%`, width: `${((x.to - x.from) / 1440) * 100}%` }} />
+              ))}
+              <em style={{ left: `${(nowMin / 1440) * 100}%` }} />
             </span>
-          ))}
-        </span>
+            <span className="sum-ticks muted">
+              <span>00</span>
+              <span>06</span>
+              <span>12</span>
+              <span>18</span>
+              <span>24</span>
+            </span>
+          </span>
+        )}
+        {schedule === null && <span className="muted small sum-note">Open it to read it from the {"room_id" in which ? "valves" : "receiver"}.</span>}
+      </ListRow>
+      {preheat && !water && onPreheat && (
+        <ListRow icon="sun-clock" title="Pre-heat" value={preValue} valueClass={top?.kind ?? ""} tooltip={lines.map((l) => l.title).join("\n") || undefined} onClick={onPreheat} />
       )}
-      {schedule === null && <span className="muted small sum-note">Open it to read it from the {"room_id" in which ? "valves" : "receiver"}.</span>}
-    </SummaryCard>
+    </>
   );
 }
 
@@ -206,18 +196,6 @@ export function HistorySummary({ getHass, query, onOpen }: { getHass: () => Hass
     };
   }, [getHass, queryKey]);
 
-  const days = stats?.days ?? [];
-  const most = Math.max(1, ...days.map((x) => x.heating_minutes ?? 0));
   const value = error ? "Not available" : !stats ? "" : !stats.has_data ? "Nothing yet" : `${stats.heating_minutes < 60 ? `${Math.round(stats.heating_minutes)} min` : `${Math.round(stats.heating_minutes / 60)} h`} this week`;
-  return (
-    <SummaryCard title="History" value={value} onOpen={onOpen}>
-      {stats?.has_data && (
-        <span className="sum-bars" aria-hidden="true">
-          {days.map((x, i) => (
-            <i key={x.start} className={i === days.length - 1 ? "on" : ""} style={{ height: `${Math.max(4, ((x.heating_minutes ?? 0) / most) * 100)}%` }} />
-          ))}
-        </span>
-      )}
-    </SummaryCard>
-  );
+  return <ListRow icon="chart-bar" title="History" value={value} onClick={onOpen} />;
 }

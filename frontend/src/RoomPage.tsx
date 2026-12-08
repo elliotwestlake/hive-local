@@ -3,7 +3,7 @@ import { usePageHead, type DeviceTab, type PageHead } from "./DevicePage";
 import { useBack } from "./back";
 import { RoomCard } from "./Overview";
 import { PAGE_TITLES, RoomControl, RoomEditor, type EdPage } from "./Rooms";
-import { usePreheatSender } from "./Preheat";
+import { PreheatSheet, usePreheatSender } from "./Preheat";
 import { RoomScheduleDialog, VALVE_LIMITS } from "./RoomSchedule";
 import { Stats } from "./Stats";
 import { HistorySummary, ScheduleSummary } from "./Summary";
@@ -40,6 +40,7 @@ export function RoomPage({
   const [room, setRoom] = useState<Room | null>(null);
   const [gone, setGone] = useState(false);
   const [edPage, setEdPage] = useState<EdPage | null>(null);
+  const [preSheet, setPreSheet] = useState(false);
   const preSender = usePreheatSender(getHass, { room_id: roomId });
   useBack(!!edPage, () => setEdPage(null));
   const top = useRef<HTMLDivElement>(null);
@@ -108,10 +109,13 @@ export function RoomPage({
                   defaultMinutes={heat?.boost_minutes ?? 60}
                   defaultTemp={heat?.boost_temperature ?? 21}
                   page
-                  control={(boost, warm) => <RoomControl getHass={getHass} room={room} page boost={boost} warm={warm} />}
+                  control={(boost) => <RoomControl getHass={getHass} room={room} page boost={boost} />}
                 />
-                <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} preheat={room.preheat ?? undefined} current={room.current_temperature} onOpen={() => onTab("schedule")} />
-                <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />
+                <section className="card list page-rows">
+                  <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} preheat={room.preheat ?? undefined} current={room.current_temperature} onOpen={() => onTab("schedule")} onPreheat={() => setPreSheet(true)} />
+                  <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />
+                </section>
+                {preSheet && room.preheat && <PreheatSheet control={{ info: room.preheat, current: room.current_temperature, room: true, ...preSender }} onClose={() => setPreSheet(false)} />}
               </div>
             )
           }

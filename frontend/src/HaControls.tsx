@@ -1,87 +1,135 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useBack } from "./back";
 import { Icon } from "./Icon";
 
 /**
- * The pieces of a device or room page, after Home Assistant's own thermostat dialog and tile
- * card (Elliot, 2026-12-08, option B: "built from Home Assistant things"). Our own copies, in
- * HA's theme variables: HA's elements aren't a public API and aren't always loaded in a panel.
+ * The pieces of a device or room page (Elliot, 2026-12-08, option 5 of six: "settings-style
+ * rows"): the big reading on the page, then plain grouped rows like Home Assistant's Settings
+ * (Target, Mode, Boost, then Schedule, Pre-heat, History). In HA's theme variables.
  */
 
-/** A tile: the round icon (coloured while it's doing something), a name and its state. */
-export function PageTile({ icon, name, state, on }: { icon: string; name: ReactNode; state: ReactNode; on: boolean }) {
+/** The big reading at the top of the page and what it's doing. */
+export function PageHeader({ value, unit = "°", status, icon, hot = false }: { value: string; unit?: string | null; status: ReactNode; icon?: string; hot?: boolean }) {
   return (
-    <section className="card page-tile">
-      <span className={`tile-icon ${on ? "on" : ""}`}>
-        <Icon name={icon} />
-      </span>
-      <div className="tile-text">
-        <span className="tile-name">{name}</span>
-        <span className="tile-state">{state}</span>
-      </div>
-    </section>
-  );
-}
-
-/** The big number: what it's set to, with the reading underneath. */
-export function BigValue({ label, value, unit = "°C", pending = false, muted = false, sub }: { label: string; value: string; unit?: string | null; pending?: boolean; muted?: boolean; sub?: ReactNode }) {
-  return (
-    <div className="big-value">
-      <span className="big-label">{label}</span>
-      <span className={`big-number ${pending ? "pending" : ""} ${muted ? "muted" : ""}`}>
+    <div className="page-header">
+      <span className="page-reading">
         {value}
-        {unit && <span className="big-unit">{unit}</span>}
+        {unit && <span>{unit}</span>}
       </span>
-      {sub && <span className="big-sub">{sub}</span>}
+      <span className={`page-status ${hot ? "hot" : ""}`}>
+        {icon && <Icon name={icon} />}
+        {status}
+      </span>
     </div>
   );
 }
 
-/** − and + in one wide bar, like HA's number buttons. */
-export function NumberButtons({ disabled, onStep, step = 0.5 }: { disabled: boolean; onStep: (delta: number) => void; step?: number }) {
+/** A row: an icon, the title, what it's set to, and a chevron when it opens something. */
+export function ListRow({
+  icon,
+  title,
+  value,
+  valueClass = "",
+  onClick,
+  disabled,
+  tooltip,
+  children,
+  right,
+}: {
+  icon: string;
+  title: ReactNode;
+  value?: ReactNode;
+  valueClass?: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  tooltip?: string;
+  /** Under the row, inside it (a strip). */
+  children?: ReactNode;
+  /** In place of the value and chevron (a − / + control). */
+  right?: ReactNode;
+}) {
+  const body = (
+    <>
+      <span className="lrow-line">
+        <Icon name={icon} />
+        <span className="lrow-title">{title}</span>
+        {right ?? (
+          <>
+            {value != null && <span className={`lrow-value ${valueClass}`}>{value}</span>}
+            {onClick && <Icon name="chevron-right" className="lrow-chev" />}
+          </>
+        )}
+      </span>
+      {children}
+    </>
+  );
+  return onClick ? (
+    <button type="button" className="lrow" onClick={onClick} disabled={disabled} title={tooltip}>
+      {body}
+    </button>
+  ) : (
+    <div className="lrow" title={tooltip}>
+      {body}
+    </div>
+  );
+}
+
+/** − value + inside a row. */
+export function RowStepper({ value, disabled, pending, onStep, step = 0.5 }: { value: string; disabled: boolean; pending: boolean; onStep: (delta: number) => void; step?: number }) {
   return (
-    <div className="number-buttons">
+    <span className={`row-step ${disabled ? "off" : ""}`}>
       <button type="button" disabled={disabled} onClick={() => onStep(-step)} aria-label="Lower the target">
         <Icon name="minus" />
       </button>
+      <b className={pending ? "pending" : ""}>{value}</b>
       <button type="button" disabled={disabled} onClick={() => onStep(step)} aria-label="Raise the target">
         <Icon name="plus" />
       </button>
-    </div>
+    </span>
   );
 }
 
-export type ModeOption<T extends string> = { id: T; label: string; icon: string };
+export type ModeOption<T extends string> = { id: T; label: string; icon: string; sub?: string };
 
-/** Icon buttons in a group, one selected, like HA's mode control. */
-export function ModeSelect<T extends string>({ options, value, disabled, onPick }: { options: ModeOption<T>[]; value: T | null; disabled?: boolean; onPick: (id: T) => void }) {
+/** Pick a mode: a sheet of rows, the chosen one ticked. Tapping one picks it and closes. */
+export function ModeSheet<T extends string>({ title, options, value, onPick, onClose }: { title: string; options: ModeOption<T>[]; value: T | null; onPick: (id: T) => void; onClose: () => void }) {
+  useBack(true, onClose);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
-    <div className="mode-select" role="radiogroup" aria-label="Mode">
-      {options.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          role="radio"
-          aria-checked={value === m.id}
-          className={value === m.id ? "on" : ""}
-          disabled={disabled}
-          onClick={() => value !== m.id && onPick(m.id)}
-        >
-          <Icon name={m.icon} />
-          <span>{m.label}</span>
-        </button>
-      ))}
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet heat" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <span className="sheet-handle" />
+        <div className="sheet-title">
+          <h2>{title}</h2>
+        </div>
+        <div className="mode-list" role="radiogroup" aria-label={title}>
+          {options.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={value === m.id}
+              className={`mode-opt ${value === m.id ? "on" : ""}`}
+              onClick={() => {
+                if (value !== m.id) onPick(m.id);
+                onClose();
+              }}
+            >
+              <Icon name={m.icon} />
+              <span className="mode-opt-text">
+                <span>{m.label}</span>
+                {m.sub && <span className="muted small">{m.sub}</span>}
+              </span>
+              {value === m.id && <Icon name="check" className="mode-check" />}
+            </button>
+          ))}
+        </div>
+        <button className="ghost sheet-cancel" onClick={onClose}>Cancel</button>
+      </div>
     </div>
-  );
-}
-
-/** A preset, shown like HA's dropdown field: the icon, its name, what it's on now. Opens a sheet. */
-export function PresetField({ icon, label, value, active, disabled, onClick }: { icon: string; label: string; value: string; active: boolean; disabled?: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className={`preset-field ${active ? "on" : ""}`} disabled={disabled} onClick={onClick}>
-      <Icon name={icon} />
-      <span className="preset-label">{label}</span>
-      <span className="preset-value">{value}</span>
-      <Icon name="menu-down" />
-    </button>
   );
 }
