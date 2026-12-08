@@ -1,0 +1,37 @@
+# Dependency updates. Every update is grouped, so a PR's title is "chore(deps): bump the … group …"
+# or "ci(deps): …", all lower case, which commits.yml accepts and release-please leaves out of the notes.
+# requirements_test.txt isn't here: it pins Home Assistant and its integrations' requirements together,
+# from one HA version's manifests, so it's bumped by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The panel. A bump that changes the built bundle fails validate.yml's frontend job until
+  # hive-local-panel.js is rebuilt and committed on the PR's branch (cd frontend && npm run build).
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      frontend:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      site:
+        patterns: ["*"]
