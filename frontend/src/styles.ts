@@ -619,6 +619,9 @@ code { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--
   .fab-wrap { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); }
   /* Above the bottom tab bar. */
   .sched-save { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  /* A page has no tab bar: only the home indicator to clear. */
+  .on-page main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .on-page .sched-save { bottom: calc(12px + env(safe-area-inset-bottom)); }
   .sched.embedded .sched-save { bottom: 0; right: auto; }
   .sheet.ed { max-height: calc(100vh - 24px); }
   .ed-head { padding-top: 8px; }
