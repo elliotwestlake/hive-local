@@ -294,7 +294,7 @@ button.sched-chip .icon-wrap:last-child { --mdc-icon-size: 16px; margin-left: -2
 .sensor-toggle-main { justify-content: flex-start; gap: 12px; padding: 11px 14px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; text-align: left; }
 .sensor-toggle-main:hover:not(:disabled) { background: transparent; }
 .sensor-toggle .warn { color: var(--warning-color, #ffa600); }
-.page-title .warn { color: var(--warning-color, #ffa600); font-weight: 500; }
+.page-title .warn, .tile-state .warn { color: var(--warning-color, #ffa600); font-weight: 500; }
 .room-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; text-align: left; justify-content: flex-start; }
 .room-sheet-row > span:nth-child(2) { flex: 1; }
 .room-sheet-row .icon-wrap { color: var(--secondary-text-color); }
@@ -387,35 +387,41 @@ button.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-o
 .ed-confirm { flex: 1; min-width: 0; }
 button.danger.solid { background: var(--error-color, #db4437); color: #fff; }
 /* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */
-/* The top of a device or room page (Elliot, 2026-12-06: "coloured top, like a weather app"): a
-   tinted area fading into the page, orange while it heats, grey otherwise; the controls' card
-   overlaps its bottom edge. Full width on phones, a rounded panel on wider screens. */
-.hero-top { display: flex; flex-direction: column; gap: 8px; padding: 12px 18px 64px; border-radius: 24px; color: var(--primary-text-color);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--secondary-text-color) 16%, var(--primary-background-color)) 0%, color-mix(in srgb, var(--secondary-text-color) 6%, var(--primary-background-color)) 70%, var(--primary-background-color) 100%); }
-.hero-top.hot { background: linear-gradient(180deg, color-mix(in srgb, var(--hl-brand) 58%, var(--primary-background-color)) 0%, color-mix(in srgb, var(--hl-brand) 22%, var(--primary-background-color)) 72%, var(--primary-background-color) 100%); }
-.hero-top .page-head .muted { color: inherit; opacity: .75; }
-.hero-center { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 4px; }
-.hero-big { font-size: 84px; font-weight: 200; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.hero-big span { font-size: 44px; vertical-align: top; line-height: 1.2; }
-.hero-status { display: flex; align-items: center; gap: 5px; font-size: 15px; opacity: .85; --mdc-icon-size: 18px; text-align: center; }
-.card.hero-over { position: relative; margin-top: -48px; gap: 14px; padding: 14px 16px 16px; }
-@media (max-width: 600px) {
-  .hero-top { margin: -12px -8px 0; border-radius: 0; padding: 24px 16px 64px; }
-  .room-page .hero-top { margin-top: -16px; }
-}
-.hero-target { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
-.hero-tg { display: flex; align-items: center; gap: 10px; }
-.hero-tg b { min-width: 64px; text-align: center; font-size: 22px; font-weight: 500; color: var(--hl-brand); font-variant-numeric: tabular-nums; }
-.hero-tg b.pending { opacity: .7; }
-.hero-target.off .hero-tg b { color: var(--secondary-text-color); }
-.hero-pm { width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 14%, transparent); --mdc-icon-size: 22px; }
-.hero-pm:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 24%, transparent); }
-.hero-pm:disabled { opacity: .4; }
-.hero-modes { display: flex; gap: 8px; align-items: stretch; }
-.hero-modes .segmented { flex: 1; min-width: 0; }
-.hero-modes .device-action { min-width: 0; height: auto; padding: 0 14px; border-radius: 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; flex: none; --mdc-icon-size: 18px; }
-.hero-modes .device-action.boosting { color: #fff; }
-.card.hero-over .room-mode-note, .card.hero-over .room-sensor-note { margin: 0; }
+/* A device or room page (option B, Elliot 2026-12-08): after HA's thermostat dialog and tile card. */
+.page-tile { flex-direction: row; align-items: center; gap: 12px; padding: 10px 12px; }
+.tile-icon { width: 40px; height: 40px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; --mdc-icon-size: 22px; color: var(--secondary-text-color); background: color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
+.tile-icon.on { color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 18%, transparent); }
+.tile-text { display: flex; flex-direction: column; min-width: 0; }
+.tile-name { font-size: 14px; font-weight: 500; line-height: 20px; }
+.tile-state { font-size: 12px; line-height: 16px; color: var(--secondary-text-color); }
+.card.page-control { gap: 14px; padding: 16px; }
+.big-value { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 2px; }
+.big-label { font-size: 14px; color: var(--secondary-text-color); }
+.big-number { font-size: 57px; font-weight: 400; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+.big-number.pending { opacity: .6; }
+.big-number.muted { color: var(--secondary-text-color); }
+.big-unit { font-size: 22px; vertical-align: top; margin-left: 2px; line-height: 2; }
+.big-sub { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--secondary-text-color); --mdc-icon-size: 16px; text-align: center; }
+.number-buttons { display: flex; height: 48px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
+.number-buttons button { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent; color: var(--primary-text-color); display: flex; align-items: center; --mdc-icon-size: 22px; padding: 0 20px; }
+.number-buttons button:first-child { justify-content: flex-start; }
+.number-buttons button:last-child { justify-content: flex-end; }
+.number-buttons button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+.number-buttons button:disabled { opacity: .35; }
+.mode-select { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--primary-text-color) 6%, transparent); }
+.mode-select button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 0; border-radius: 9px; background: transparent; color: var(--secondary-text-color); font-size: 12px; --mdc-icon-size: 22px; }
+.mode-select button:hover:not(:disabled):not(.on) { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+.mode-select button.on { background: var(--hl-brand); color: #fff; font-weight: 500; }
+.preset-field { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px 0 16px; border: 1px solid var(--outline-color, color-mix(in srgb, var(--primary-text-color) 25%, transparent)); border-radius: 8px; background: transparent; color: var(--primary-text-color); text-align: left; font-size: 16px; --mdc-icon-size: 22px; }
+.preset-field > .icon-wrap:first-child { color: var(--secondary-text-color); }
+.preset-field.on > .icon-wrap:first-child { color: var(--hl-brand); }
+.preset-label { flex: 1; }
+.preset-value { color: var(--secondary-text-color); font-size: 14px; }
+.preset-field.on .preset-value { color: var(--hl-brand); font-weight: 500; }
+.preset-field:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); }
+.card.page-control .room-mode-note, .card.page-control .room-sensor-note { margin: 0; }
+.toolbar-row .page-h1 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 12px; }
+.page-top { height: 0; scroll-margin-top: 80px; }
 .preheat-set { background: var(--card-background-color); }
 .preheat-set > * + * { border-top: 1px solid var(--divider-color); }
 .preheat-lead { flex-wrap: wrap; }
@@ -506,12 +512,6 @@ button.ed-delete, button.ed-delete .ed-text { color: var(--error-color, #db4437)
 /* A device's own page (heating or hot water), opened from its Overview card */
 .device-page { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }
 .device-page .history { max-width: none; }
-.page-head { display: flex; align-items: center; gap: 6px; }
-.page-head .round { width: 40px; height: 40px; flex: none; margin-right: 6px; background: color-mix(in srgb, var(--primary-text-color) 7%, transparent); }
-.page-head .round:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 12%, transparent); }
-.hero-top .page-head .round { background: color-mix(in srgb, var(--card-background-color) 55%, transparent); }
-.hero-top .page-head .round:hover:not(:disabled) { background: color-mix(in srgb, var(--card-background-color) 80%, transparent); }
-.page-head .round .icon-wrap { --mdc-icon-size: 22px; }
 .page-title { display: flex; flex-direction: column; }
 .page-title h2 { font-size: 24px; font-weight: 700; }
 .page-tabs { margin-top: -6px; }

@@ -3,7 +3,8 @@ import { useBack } from "./back";
 import { awayText, formatMinutes, formatUntil, roomsLabel, useSender } from "./api";
 import { HolidaySheet } from "./Holiday";
 import { Icon } from "./Icon";
-import { windowText } from "./Rooms";
+import { BigValue, ModeSelect, NumberButtons, PageTile, PresetField } from "./HaControls";
+import { roomModeText, windowText } from "./Rooms";
 import { errorText, type Room } from "./types";
 import {
   CHANNEL_LABEL,
@@ -213,47 +214,12 @@ export function timeToWarm(current: number | null | undefined, target: number | 
   return minutes > 180 ? null : `about ${formatMinutes(minutes)}`;
 }
 
-/**
- * The top of a device or room page (Elliot's choice, 2026-12-06, "coloured top, like a weather
- * app"): the page's own head, then the big reading and what it's doing, on a tinted area that
- * fades into the page; orange while it's heating or boosting, grey otherwise. The controls sit
- * in a card overlapping its bottom edge.
- */
-export function HeroTop({ head, value, degrees = true, status, icon, hot = false }: { head?: ReactNode; value: string; degrees?: boolean; status: ReactNode; icon?: string; hot?: boolean }) {
-  return (
-    <div className={`hero-top ${hot ? "hot" : ""}`}>
-      {head}
-      <div className="hero-center">
-        <span className="hero-big">
-          {value}
-          {degrees && <span>°</span>}
-        </span>
-        <span className="hero-status">
-          {icon && <Icon name={icon} />}
-          {status}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/** The page's target, a row: the label, then − value +. */
-export function HeroStep({ label, value, disabled, pending, onStep }: { label: string; value: string; disabled: boolean; pending: boolean; onStep: (delta: number) => void }) {
-  return (
-    <div className={`hero-target ${disabled ? "off" : ""}`}>
-      <span className="hero-target-label">{label}</span>
-      <span className="hero-tg">
-        <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(-0.5)} aria-label="Lower the target">
-          <Icon name="minus" />
-        </button>
-        <b className={pending ? "pending" : ""}>{value}</b>
-        <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(0.5)} aria-label="Raise the target">
-          <Icon name="plus" />
-        </button>
-      </span>
-    </div>
-  );
-}
+/** Mode icons, as on HA's own mode buttons. */
+export const MODE_ICONS: Record<"schedule" | "manual" | "off", (water: boolean) => string> = {
+  schedule: () => "calendar-sync",
+  manual: (water) => (water ? "water-boiler" : "hand-back-right-outline"),
+  off: () => "power",
+};
 
 /** Room boosts: 15 min to 6 h, at what the valves take. */
 const ROOM_BOOST_MINUTES = [30, 60, 120, 180];
@@ -267,7 +233,6 @@ export function RoomCard({
   defaultTemp,
   onOpen,
   page,
-  head,
   control,
 }: {
   getHass: () => Hass;
@@ -277,11 +242,10 @@ export function RoomCard({
   defaultMinutes: number;
   defaultTemp: number;
   onOpen?: () => void;
-  /** On the room's own page: the coloured top (with the page's `head`) and the controls' card. */
+  /** On the room's own page: a tile and the controls' card. */
   page?: boolean;
-  head?: ReactNode;
   /** The room's controls in the card, given the Boost button to put beside the modes. */
-  control?: (boost: ReactNode) => ReactNode;
+  control?: (boost: ReactNode, warm: string | null) => ReactNode;
 }) {
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -335,20 +299,33 @@ export function RoomCard({
     />
   );
   if (page) {
-    const [icon, text, hot] = boost
+    const [icon, text, hot]: [string, string, boolean] = boost
       ? ["rocket-launch", `Boosting to ${boost.temperature}°`, true]
       : room.away
         ? ["bag-suitcase", `Away, ${room.frost ?? 12}°`, false]
         : room.preheat?.active_for
           ? ["sun-clock", `Pre-heating to ${target}`, true]
           : room.heating
-            ? ["fire", [`Heating to ${target}`, timeToWarm(room.current_temperature, room.target, room.preheat?.rate)].filter(Boolean).join(" · "), true]
-            : [undefined, target ? `Target ${target}` : "No target", false];
+            ? ["fire", `Heating to ${target}`, true]
+            : room.mode === "off"
+              ? ["radiator-off", "Off", false]
+              : ["radiator", target ? `Target ${target}` : "No target", false];
+    const warm = room.heating && !boost ? timeToWarm(room.current_temperature, room.target, room.preheat?.rate) : null;
+    const boostField = (
+      <PresetField
+        icon={preheatFor ? "sun-clock" : "rocket-launch-outline"}
+        label="Boost"
+        value={preheatFor ? "Pre-heating" : boost ? `${formatMinutes(boost.remaining)} left` : "Off"}
+        active={!!boost || !!preheatFor}
+        disabled={busy}
+        onClick={() => setSheet(true)}
+      />
+    );
     return (
       <>
-        <HeroTop head={head} value={room.current_temperature != null ? room.current_temperature.toFixed(1) : "–"} status={text} icon={icon} hot={hot} />
-        <section className={`card hero hero-over room-hero ${room.heating ? "heating" : "idle"}`}>
-          {control?.(boostButton)}
+        <PageTile icon={icon} name={text} state={<>{roomModeText(room)}{windowOpen && <span className="warn"> · {windowOpen}</span>}</>} on={hot} />
+        <section className={`card page-control room-control-page ${room.heating ? "heating" : "idle"}`}>
+          {control?.(boostField, warm)}
           {error && <div className="status error">{error}</div>}
           {sheetEl}
         </section>
@@ -395,7 +372,6 @@ export function ChannelCard({
   limits,
   onOpen,
   page = false,
-  head,
 }: {
   getHass: () => Hass;
   device: Device;
@@ -405,9 +381,8 @@ export function ChannelCard({
   limits: Limits | null;
   /** On the Overview, tapping the card opens the device's page. */
   onOpen?: () => void;
-  /** On the device's page: the coloured top (with the page's `head`) and the controls' card. */
+  /** On the device's page: a tile and the controls' card. */
   page?: boolean;
-  head?: ReactNode;
 }) {
   const water = channel === "water";
   const s = info?.status ?? null;
@@ -545,13 +520,13 @@ export function ChannelCard({
     />
   );
 
-  // On its page: the mock-up's card. "Now", the reading and what it's doing, Boost, the
-  // target as an orange bar, then Schedule / Manual / Off.
+  // On its page (option B, Elliot 2026-12-08): a tile saying what it's doing, then a card like
+  // HA's thermostat dialog: the big target, the reading, − / +, the modes and Boost as a preset.
   if (page) {
-    const [icon, text, hot]: [string | undefined, string, boolean] = !s
-      ? [undefined, "Waiting for the receiver…", false]
+    const [icon, text, hot]: [string, string, boolean] = !s
+      ? [water ? "water-boiler" : "radiator", "Waiting for the receiver…", false]
       : s.mode === "off"
-        ? [undefined, water ? "Off" : "Heating off", false]
+        ? [water ? "water-boiler-off" : "radiator-off", water ? "Off" : "Heating off", false]
         : holiday && !boosting && !active
           ? ["bag-suitcase", water ? "Off while away" : `Away, ${s.setpoint}°`, false]
           : preheating
@@ -562,35 +537,51 @@ export function ChannelCard({
                 ? ["rocket-launch", water ? "Boosting" : `Boosting to ${s.setpoint}°`, true]
                 : water
                   ? active
-                    ? ["water", "Heating water", true]
-                    : [undefined, "Not heating now", false]
+                    ? ["water-boiler", "Heating water", true]
+                    : ["water-boiler", "Not heating now", false]
                   : active
-                    ? ["fire", [`Heating to ${target}°`, timeToWarm(s.current_temperature, target, info?.preheat?.rate)].filter(Boolean).join(" · "), true]
+                    ? ["fire", `Heating to ${target}°`, true]
                     : frostPeriod
                       ? ["snowflake", `Frost protection, ${target}°`, false]
-                      : [undefined, target != null ? `Target ${target}°` : "Idle", false];
-    const bigValue = water ? (!s ? "–" : s.mode === "off" ? "Off" : active ? "On" : "Idle") : s?.current_temperature != null ? s.current_temperature.toFixed(1) : "–";
+                      : ["radiator", target != null ? `Target ${target}°` : "Idle", false];
+    const warm = !water && active ? timeToWarm(s?.current_temperature, target, info?.preheat?.rate) : null;
+    const reading = !water && s?.current_temperature != null ? `Currently ${s.current_temperature.toFixed(1)} °C${warm ? ` · warm in ${warm}` : ""}` : null;
+    const boostValue = preheating ? "Pre-heating" : demandFor ? "For rooms" : holidayHold ? "Off" : boosting ? (s?.boost_remaining != null ? `${formatMinutes(s.boost_remaining)} left` : "On") : "Off";
     return (
       <>
-      <HeroTop head={head} value={bigValue} degrees={!water} status={text} icon={icon} hot={hot} />
-      <section className={`card hero hero-over ${channel} ${state}`}>
-        {!water && (
-          <HeroStep
-            label={targetLabel || "Target"}
-            value={shownTarget != null && s?.mode !== "off" ? `${shownTarget.toFixed(1)}°` : "–"}
-            disabled={!canAdjust}
-            pending={pending != null}
-            onStep={step}
+        <PageTile icon={icon} name={text} state={modeName || "–"} on={hot} />
+        <section className={`card page-control ${channel} ${state}`}>
+          {water ? (
+            <BigValue label="Hot water" value={!s ? "–" : s.mode === "off" ? "Off" : active ? "On" : "Idle"} unit={null} muted={!active} />
+          ) : (
+            <BigValue
+              label={targetLabel || "Target"}
+              value={shownTarget != null && s?.mode !== "off" ? shownTarget.toFixed(1) : "–"}
+              unit={shownTarget != null && s?.mode !== "off" ? "°C" : null}
+              pending={pending != null}
+              muted={!canAdjust}
+              sub={reading && <><Icon name="thermometer" />{reading}</>}
+            />
+          )}
+          {!water && <NumberButtons disabled={!canAdjust} onStep={step} />}
+          {holidayRow}
+          <ModeSelect
+            options={modes.map((m) => ({ ...m, icon: MODE_ICONS[m.id](water) }))}
+            value={!s ? null : preheating || demandFor ? "schedule" : s.mode === "boost" ? null : s.mode}
+            disabled={busy || !s}
+            onPick={(id) => send({ type: "hive_local/mode", mode: id }, id === "schedule" ? "Following the schedule" : modes.find((m) => m.id === id)!.label)}
           />
-        )}
-        {holidayRow}
-        <div className="hero-modes">
-          {modeButtons}
-          {boostButton}
-        </div>
-        {result?.kind === "error" && <div className="status error">{result.text}</div>}
-        {sheetEl}
-      </section>
+          <PresetField
+            icon={preheating ? "sun-clock" : demandFor ? "home-thermometer-outline" : "rocket-launch-outline"}
+            label="Boost"
+            value={boostValue}
+            active={boosting}
+            disabled={busy || !s}
+            onClick={() => setSheet(true)}
+          />
+          {result?.kind === "error" && <div className="status error">{result.text}</div>}
+          {sheetEl}
+        </section>
       </>
     );
   }
