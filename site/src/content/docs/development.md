@@ -41,6 +41,8 @@ Commit the rebuilt `hive-local-panel.js`. CI rebuilds it and fails if the commit
 
 `npm test` (Playwright) then loads that bundle in the screenshot harness, once per scene in `shoot.sh`, and fails if the panel throws, logs an error, renders nothing, or a scene's tab or button no longer exists. It catches a panel that builds but breaks when it runs, such as after a React upgrade. Run `npx playwright install chromium-headless-shell` once first. When you add a screenshot to `shoot.sh`, it's tested too.
 
+It also checks that the harness's fake replies look like the real backend's. `tests/e2e/test_panel_contract_e2e.py` runs Home Assistant with Hive Local in a few states, calls every command the harness fakes, and records the shape of each reply (keys, which are always there, value types) in `docs/screenshots/harness/contract.json`; it fails when the backend's replies change. If the change is intended, rewrite the contract with `UPDATE_CONTRACT=1 pytest tests/e2e/test_panel_contract_e2e.py`, then update `harness.js` until `npm test` passes again.
+
 ## Screenshots
 
 Screenshots are the real built panel with sample data, rendered by the harness in `docs/screenshots/harness/` (`shoot.sh`). The README and this site both use them.

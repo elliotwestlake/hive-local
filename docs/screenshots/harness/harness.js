@@ -61,6 +61,7 @@ const STATUS = {
       boost_minutes: 30,
       boost_temperature: 21,
       frost_temperature: 12,
+      holiday: null,
       // Pre-heat on, with a learned warm-up rate and the next rise planned.
       preheat: { enabled: true, max_lead: 120, rate: 1.6, warmups: 9, warmups_needed: 3, rate_known: true, schedule_known: true, active_for: null,
         next: { at: "16:30", setpoint: 20.5, start: "15:52", skipped: false } },
@@ -70,13 +71,15 @@ const STATUS = {
       boost_minutes: 60,
       boost_temperature: 21,
       frost_temperature: 12,
+      holiday: null,
     },
   },
 };
 
 // Rooms call for heat (#4): off by default; ?demand=on turns it on (rooms warm), ?demand=1 heats for the Bedroom.
 const DEMAND = params.get("demand");
-STATUS.e1.heat.demand = { enabled: !!DEMAND, outside_schedule: false, active: DEMAND === "1", rooms: DEMAND === "1" ? ["Bedroom"] : [],
+STATUS.e1.heat.demand = { enabled: !!DEMAND, outside_schedule: false, start_below: 0.5, stop_within: 0.2, min_on: 10, min_off: 10,
+  active: DEMAND === "1", rooms: DEMAND === "1" ? ["Bedroom"] : [],
   calling: DEMAND === "1" ? ["Bedroom"] : [], setpoint: DEMAND === "1" ? 22.5 : null, reason: DEMAND === "1" ? null : DEMAND ? "warm" : "off" };
 if (DEMAND === "1") STATUS.e1.heat.status = { ...STATUS.e1.heat.status, mode: "boost", boost_remaining: 24, setpoint: 22.5, heating: true };
 if (DEMAND === "1") STATUS.e1.heat.preheat = { ...STATUS.e1.heat.preheat, next: null };
@@ -92,8 +95,17 @@ if (HOLIDAY === "1" || HOLIDAY === "open") {
   STATUS.e1.water = { ...STATUS.e1.water, status: { ...STATUS.e1.water.status, mode: "off", boost_remaining: null, heating: false }, holiday: { ...holiday, temperature: null, holding: false } };
 }
 
-const valve = (id, name, temp, target, action, battery, available = true) =>
-  ({ entity_id: id, name, available, current_temperature: temp, target, hvac_action: action, battery: String(battery) });
+const valve = (id, name, temp, target, action, battery, available = true) => ({
+  entity_id: id, name, available, current_temperature: temp, target, hvac_action: action, battery: String(battery),
+  battery_entity: `sensor.${id.split(".")[1]}_battery`, identify: true, radiator_covered: false,
+  external_sensor: "off", external_sensor_sent: null, external_sensor_reported: null,
+});
+// What the backend sends for a room that isn't doing anything special.
+const sampleRoom = (fields) => ({
+  mode: "manual", boost: null, away: false, frost: 12, sensor_on_valves: true, external_sensor: "off",
+  preheat: { enabled: false, max_lead: 120, rate: null, warmups: 0, warmups_needed: 3, rate_known: false, schedule_known: false, active_for: null, setpoint: null, next: null },
+  ...fields,
+});
 // ?receivers=2 shows a house with two heating zones.
 const TWO = params.get("receivers") === "2";
 const RECEIVERS = TWO
@@ -102,13 +114,13 @@ const RECEIVERS = TWO
 // ?valvesensor=partly|lost shows the Lounge valves only partly using, or losing, the room sensor (#3).
 const VALVE_SENSOR = params.get("valvesensor") || "using";
 const ROOMS = [
-  {
+  sampleRoom({
     id: "a1", name: "Lounge", valves: ["climate.lounge_bay", "climate.lounge_door"], sensor: "sensor.lounge",
     receiver: "e1", receiver_name: RECEIVERS[0].name,
     sensor_name: "Lounge temperature",
     valve_states: [
-      { ...valve("climate.lounge_bay", "Bay window valve", 19.2, 21, "heating", 78), external_sensor: "using", external_sensor_sent: 19.8 },
-      { ...valve("climate.lounge_door", "Door valve", 20.4, 21, "idle", 14), external_sensor: VALVE_SENSOR === "partly" ? "unsupported" : "using", external_sensor_sent: 19.8 },
+      { ...valve("climate.lounge_bay", "Bay window valve", 19.2, 21, "heating", 78), external_sensor: "using", external_sensor_sent: 19.8, external_sensor_reported: 19.8 },
+      { ...valve("climate.lounge_door", "Door valve", 20.4, 21, "idle", 14), external_sensor: VALVE_SENSOR === "partly" ? "unsupported" : "using", external_sensor_sent: 19.8, external_sensor_reported: 19.8 },
     ],
     current_temperature: 19.8, temperature_source: VALVE_SENSOR === "lost" ? "valves" : "sensor", target: 21, target_range: null, heating: true,
     heating_valves: ["climate.lounge_bay"], unavailable: [], lowest_battery: 14, battery_low: true,
@@ -123,24 +135,23 @@ const ROOMS = [
       schedule_known: true, active_for: params.get("roompreheat") === "1" ? "07:00" : null, setpoint: params.get("roompreheat") === "1" ? 21 : null,
       next: params.get("roompreheat") ? { at: "07:00", setpoint: 21, start: "05:50", skipped: false } : null,
     },
-  },
-  {
+  }),
+  sampleRoom({
     id: "b2", name: "Bedroom", valves: ["climate.bedroom"], sensor: null, sensor_name: null,
     receiver: TWO ? "e2" : "e1", receiver_name: TWO ? "Upstairs" : RECEIVERS[0].name,
     valve_states: [valve("climate.bedroom", "Bedroom valve", 17.6, 17, "idle", 91), valve("climate.ensuite", "En-suite valve", 18.1, 19, "idle", 66)],
     current_temperature: 17.9, temperature_source: "valves", target: null, target_range: [17, 19], heating: false,
     heating_valves: [], unavailable: [], lowest_battery: 66, battery_low: false,
-  },
+  }),
 ];
-if (HOLIDAY === "open") ROOMS.forEach((r) => Object.assign(r, { away: true, mode: "off", frost: 12, heating: false }));
-
 if (TWO)
-  ROOMS.splice(1, 0, {
+  ROOMS.splice(1, 0, sampleRoom({
     id: "c3", name: "Kitchen", valves: ["climate.kitchen"], sensor: null, sensor_name: null, receiver: "e1", receiver_name: "Downstairs",
     valve_states: [valve("climate.kitchen", "Kitchen valve", 18.9, 19, "idle", 52)],
     current_temperature: 18.9, temperature_source: "valves", target: 19, target_range: null, heating: false,
     heating_valves: [], unavailable: [], lowest_battery: 52, battery_low: false,
-  });
+  }));
+if (HOLIDAY === "open") ROOMS.forEach((r) => Object.assign(r, { away: true, mode: "off", frost: 12, heating: false }));
 // ?many=1 adds 13 more valves, for a big house.
 const MANY = params.has("many") ? [
   ["Bedroom 2", "Front bedroom valve"], ["Bedroom 2", "Window valve"], ["Bedroom 3", "Back bedroom valve"], ["Bathroom", "Towel rail valve"],
@@ -239,6 +250,8 @@ function fakeStats(entry, channel, days, offset = 0) {
   };
 }
 
+const REPLIES = (window.harnessReplies = []);
+
 // hive_local/settings/set changes, on top of the sample settings.
 const SETTINGS_CHANGES = {};
 
@@ -249,10 +262,10 @@ const hass = {
         return {
           devices: TWO
             ? [
-                { entry_id: "e1", name: "Downstairs", model: "SLR2b", channels: ["heat", "water"] },
-                { entry_id: "e2", name: "Upstairs", model: "SLR1c", channels: ["heat"] },
+                { entry_id: "e1", name: "Downstairs", model: "SLR2b", channels: ["heat", "water"], transport: "z2m" },
+                { entry_id: "e2", name: "Upstairs", model: "SLR1c", channels: ["heat"], transport: "zha" },
               ]
-            : [{ entry_id: "e1", name: "Hive Receiver", model: "SLR2b", channels: ["heat", "water"] }],
+            : [{ entry_id: "e1", name: "Hive Receiver", model: "SLR2b", channels: ["heat", "water"], transport: "z2m" }],
           limits: { max_transitions: 6, heat_min: 1, heat_max: 32, boost_min_temp: 5, boost_max_minutes: 360, water_on: 22, water_off: 1 },
         };
       case "hive_local/rooms/candidates":
@@ -261,10 +274,10 @@ const hass = {
         return {
           valves: [
             ...ROOMS.flatMap((r) => r.valve_states.map((v) => ({ ...v, area: r.name, room: r.name }))),
-            { entity_id: "climate.landing", name: "Landing valve", available: true, current_temperature: 18.4, target: 18, hvac_action: "idle", battery: "83", area: "Landing", room: null },
-            { entity_id: "climate.study", name: "Study valve", available: true, current_temperature: 19.0, target: 19, hvac_action: "idle", battery: "40", area: "Study", room: null },
-            ...(TWO ? [] : [{ entity_id: "climate.kitchen", name: "Kitchen valve", available: true, current_temperature: 18.9, target: 19, hvac_action: "idle", battery: "52", area: "Kitchen", room: null }]),
-            ...MANY.map((m, i) => ({ ...m, available: true, current_temperature: 17 + (i % 5) * 0.6, target: 19, hvac_action: "idle", battery: String(35 + i * 4), room: i % 3 ? "Bedroom" : null })),
+            { ...valve("climate.landing", "Landing valve", 18.4, 18, "idle", 83), area: "Landing", room: null },
+            { ...valve("climate.study", "Study valve", 19.0, 19, "idle", 40), area: "Study", room: null },
+            ...(TWO ? [] : [{ ...valve("climate.kitchen", "Kitchen valve", 18.9, 19, "idle", 52), area: "Kitchen", room: null }]),
+            ...MANY.map((m, i) => ({ ...valve(m.entity_id, m.name, 17 + (i % 5) * 0.6, 19, "idle", 35 + i * 4), area: m.area, room: i % 3 ? "Bedroom" : null })),
           ].map((v) => ({ ...v, identify: true })),
         };
       case "hive_local/rooms/stats":
@@ -301,8 +314,8 @@ const hass = {
           onboarded: params.get("onboarding") !== "1",
           outdoor_entity: params.has("noout") ? null : "weather.home",
           outdoor_candidates: [
-            { entity_id: "weather.home", name: "Forecast Home", area: null },
-            { entity_id: "sensor.garden_temperature", name: "Garden temperature", area: "Garden" },
+            { entity_id: "weather.home", name: "Forecast Home", area: null, kind: "weather" },
+            { entity_id: "sensor.garden_temperature", name: "Garden temperature", area: "Garden", kind: "sensor" },
           ],
           gas_meter: "sensor.gas_meter_consumption",
           gas_meter_candidates: [{ entity_id: "sensor.gas_meter_consumption", name: "Gas meter consumption", area: null, energy: true }],
@@ -320,7 +333,7 @@ const hass = {
           currency: "GBP",
         };
       case "hive_local/get":
-        return { schedule: SCHEDULES[msg.channel], complete: true };
+        return { schedule: SCHEDULES[msg.channel], complete: true, rewrite: [] };
       // Schedule versions and profiles (#7): the latest is what's read; two older ones and three profiles.
       case "hive_local/schedules": {
         const now = SCHEDULES[msg.channel ?? "heat"];
@@ -361,10 +374,21 @@ const hass = {
     subscribeMessage(cb, msg) {
       const upstairs = { ...STATUS.e1.heat, status: { ...STATUS.e1.heat.status, current_temperature: 18.2, setpoint: 18, heating: false } };
       const status = TWO ? { ...STATUS, e2: { heat: upstairs } } : STATUS;
-      setTimeout(() => cb(msg.type === "hive_local/rooms/subscribe" ? { rooms: ROOMS, receivers: RECEIVERS } : { status }), 0);
+      const event = msg.type === "hive_local/rooms/subscribe" ? { rooms: ROOMS, receivers: RECEIVERS } : { status };
+      REPLIES.push({ type: msg.type, reply: event });
+      setTimeout(() => cb(event), 0);
       return Promise.resolve(() => Promise.resolve());
     },
   },
+};
+
+// Every reply given to the panel; the smoke test checks them against contract.json, the shapes
+// recorded from the real backend (tests/e2e/test_panel_contract_e2e.py).
+const answer = hass.callWS;
+hass.callWS = async (msg) => {
+  const reply = await answer.call(hass, msg);
+  REPLIES.push({ type: msg.type, reply });
+  return reply;
 };
 
 await import("./hive-local-panel.js");

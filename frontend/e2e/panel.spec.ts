@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { type Contract, mismatches } from "./contract";
 
 const repo = path.resolve(import.meta.dirname, "../..");
 const harness = path.join(repo, "docs/screenshots/harness");
@@ -17,6 +18,8 @@ const files: Record<string, [string, string]> = {
   "/icons.json": [path.join(harness, "icons.json"), "application/json"],
   "/hive-local-panel.js": [path.join(repo, "custom_components/hive_local/frontend/hive-local-panel.js"), "text/javascript"],
 };
+
+const contract: Contract = JSON.parse(readFileSync(path.join(harness, "contract.json"), "utf8"));
 
 // `shot <name> <width>,<height> "<query>"`
 const scenes = [...readFileSync(path.join(harness, "shoot.sh"), "utf8").matchAll(/^shot (\S+) (\d+),(\d+) "([^"]*)"/gm)].map(
@@ -51,8 +54,15 @@ for (const scene of scenes) {
     // harness.js sets the title once every scripted step has run; an exception stops it short.
     await expect(page, problems.join("\n")).toHaveTitle("ready", { timeout: 30_000 });
 
-    const misses = await page.evaluate(() => (window as unknown as { harnessMisses: string[] }).harnessMisses);
+    const { misses, replies } = await page.evaluate(() => {
+      const w = window as unknown as { harnessMisses: string[]; harnessReplies: { type: string; reply: unknown }[] };
+      return { misses: w.harnessMisses, replies: w.harnessReplies };
+    });
     for (const miss of misses) problems.push(`harness step found nothing to act on: ${miss}`);
+    // The fake's replies have to look like the real backend's (contract.json).
+    for (const { type, reply } of replies) {
+      if (contract[type]) for (const m of mismatches(contract[type], reply, type)) problems.push(`harness reply ${m}`);
+    }
     expect(problems, "problems while loading the scene").toEqual([]);
 
     // React unmounts the whole tree after an uncaught render error, leaving an empty panel.
