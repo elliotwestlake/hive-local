@@ -51,7 +51,7 @@ npm install
 npm run dev
 ```
 
-Docs pages are Markdown in `site/src/content/docs/`. Search is built by Pagefind after `npm run build`, so try it with `npm run preview`. Merges to main deploy the site to Cloudflare Pages.
+Docs pages are Markdown in `site/src/content/docs/`. Search is built by Pagefind after `npm run build`, so try it with `npm run preview`. Merges to main deploy the site to GitHub Pages (the `Site` workflow). Pull requests only check that it builds.
 
 ## Commits and releases
 
