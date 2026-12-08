@@ -97,12 +97,14 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
   };
   const openedDevice = opened && devices.find((d) => d.entry_id === opened.entry);
   const tabs = TABS;
+  // A device or room page is a sub-page, like HA's own: the top bar's back arrow is the way out, no tabs.
+  const onPage = !!((openedDevice && limits) || openedRoom);
 
   return (
-    <div className="panel">
+    <div className={`panel ${onPage ? "on-page" : ""}`}>
       <header>
         <div className="toolbar-row">
-          {pageHead && (openedDevice || openedRoom) ? (
+          {pageHead && onPage ? (
             <>
               <button className="menu" onClick={pageHead.back} aria-label={pageHead.backLabel}>
                 <Icon name="arrow-left" />
@@ -122,14 +124,16 @@ export function App({ getHass, narrow, onToggleMenu }: Props) {
               </div>
             </>
           )}
-          <nav className="tabs" role="tablist">
-            {tabs.map((t) => (
-              <button key={t.id} role="tab" aria-selected={t.id === tab} className={t.id === tab ? "on" : ""} onClick={() => goTo(t.id)}>
-                <Icon name={t.icon} />
-                <span>{t.label}</span>
-              </button>
-            ))}
-          </nav>
+          {!onPage && (
+            <nav className="tabs" role="tablist">
+              {tabs.map((t) => (
+                <button key={t.id} role="tab" aria-selected={t.id === tab} className={t.id === tab ? "on" : ""} onClick={() => goTo(t.id)}>
+                  <Icon name={t.icon} />
+                  <span>{t.label}</span>
+                </button>
+              ))}
+            </nav>
+          )}
         </div>
       </header>
 

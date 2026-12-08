@@ -20,7 +20,7 @@ Tap a heating or hot water card to open its page. Tap a room card to open the ro
 
 ## Heating and hot water pages
 
-Each channel has its own page, all on one screen, built from the same pieces as Home Assistant's own thermostat controls. The top bar shows its name and a back arrow.
+Each channel has its own page, all on one screen, built from the same pieces as Home Assistant's own thermostat controls. The top bar shows its name and a back arrow, and the tabs are hidden until you go back.
 
 - **The tile:** what it's doing ("Heating to 21°") and its mode, with an icon that's orange while it heats.
 - **The controls:** the target, big, with the temperature now under it ("Currently 19.6 °C · warm in about 35 min", the time from [Pre-heat](/docs/pre-heat/)'s learned warm-up rate), a − / + bar, Schedule, Manual or Off, and Boost, which says what it's doing ("42 min left") and opens the boost settings. Taps on − / + are gathered for a moment and sent together. While it's pre-heating, Boost reads Pre-heating; tap it to stop. Hot water shows On or Off instead of a target.
