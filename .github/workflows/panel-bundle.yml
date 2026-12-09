@@ -1,0 +1,46 @@
+name: Panel bundle
+# Dependabot's frontend bumps change package.json and the lockfile but not the committed
+# bundle, so validate.yml's frontend job fails until someone runs `npm run build`.
+# This rebuilds it on the PR's branch and commits it, like ha-pins.yml does for the test pins.
+on:
+  pull_request:
+    paths: [frontend/package.json, frontend/package-lock.json]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  bundle:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/npm_and_yarn/frontend/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: Commit and start the checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet -- custom_components/hive_local/frontend/; then
+            echo "The bundle is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom_components/hive_local/frontend/
+          git commit -m "build(panel): rebuild the bundle"
+          git push
+          # A push with the built-in token doesn't trigger pull_request workflows, so start them by hand.
+          gh workflow run validate.yml --ref "$BRANCH"
+          gh workflow run commits.yml --ref "$BRANCH" -f title="$TITLE" -f base="$BASE"
