@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/elliotwestlake/hive-local/compare/v0.14.0...v0.15.0) (2026-12-09)
+
+
+### New
+
+* **voice:** assist commands to boost, cancel, go back to the schedule and ask what's left ([#16](https://github.com/elliotwestlake/hive-local/issues/16)) ([#59](https://github.com/elliotwestlake/hive-local/issues/59)) ([7d92eca](https://github.com/elliotwestlake/hive-local/commit/7d92eca63cf3d6453f30f4c6cf660eb02dc2d256))
+
 ## [0.14.0](https://github.com/elliotwestlake/hive-local/compare/v0.13.0...v0.14.0) (2026-12-09)
 
 
