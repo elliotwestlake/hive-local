@@ -113,6 +113,12 @@ class HiveData:
             # Away: change the holiday temperature (the boost underneath is ours).
             await self.holiday.async_set_temperature(temperature)
             return
+        if self.demand.is_active:
+            # Rooms calling for heat is our boost, shown as the schedule: turning the dial ends
+            # it (until the rooms are warm) and then acts on the mode underneath. Re-boosting at
+            # the new temperature, as for a boost, left the boiler on for the rest of the lease.
+            mode, _ = self.transport.resume_state(channel)
+            await self.demand.async_step_aside("the target was changed")
         if mode == MODE_OFF:
             raise ScheduleError("Heating is off")
         if mode == MODE_BOOST:

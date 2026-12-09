@@ -142,11 +142,20 @@ class Demand:
         self._evaluate()
 
     @callback
-    @callback
     def receiver_boosted(self) -> None:
         """A heating boost (button, action, panel) was just sent: the room boosts that go with it
         mustn't start a boost of ours before the receiver reports it (ours would replace it)."""
         self._hold_until = dt_util.utcnow().timestamp() + SETTLE_SECONDS
+
+    async def async_step_aside(self, why: str) -> bool:
+        """Someone turned the heating's target while the rooms are calling for heat: end our
+        boost (back to the schedule) and leave it until the rooms are warm, like "Stop for now".
+        Returns whether there was a request to end."""
+        if not self.is_active:
+            return False
+        self.suppressed = True
+        await self._async_end(why)
+        return True
 
     def room_boosted(self) -> None:
         """Someone boosted a room: a fresh request, so an earlier "Stop for now" no longer holds."""
