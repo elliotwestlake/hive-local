@@ -1228,6 +1228,11 @@
         "number"
        ]
       },
+      "has_schedule": {
+       "type": [
+        "boolean"
+       ]
+      },
       "heating": {
        "type": [
         "boolean"
@@ -1512,6 +1517,7 @@
       "current_temperature",
       "external_sensor",
       "frost",
+      "has_schedule",
       "heating",
       "heating_valves",
       "id",

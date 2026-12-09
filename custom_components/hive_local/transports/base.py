@@ -230,10 +230,10 @@ class Transport(ABC):
             raise ScheduleError("Hot water has no temperature")
         await self._async_set_setpoint(channel, setpoint)
 
-    async def async_cancel_boost(self, channel: str) -> None:
-        """Go back to whatever the channel was doing before the boost."""
+    async def async_cancel_boost(self, channel: str, *, to_schedule: bool = False) -> None:
+        """Go back to whatever the channel was doing before the boost (or to the schedule)."""
         self._clear_deadline(channel)
-        mode, setpoint = self._resume.get(channel, (MODE_SCHEDULE, None))
+        mode, setpoint = (MODE_SCHEDULE, None) if to_schedule else self._resume.get(channel, (MODE_SCHEDULE, None))
         await self.async_set_mode(channel, mode, setpoint if mode == MODE_MANUAL else None)
 
     @abstractmethod

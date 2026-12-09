@@ -11,7 +11,7 @@ The panel follows your Home Assistant theme, light or dark.
 
 ## Overview
 
-- **Quick actions** boost each channel with its defaults (boosting the heating also boosts every room it heats, at the same temperature and length, as the heating Boost button and action do), or put everything back to schedule.
+- **Quick actions** boost each channel with its defaults (boosting the heating also boosts every room it heats, at the same temperature and length, as the heating Boost button and action do), or put everything back to schedule: the heating and hot water, and every room on Manual, Off or Boost, which goes back to its valves' schedule once one has been read or saved from the panel (a valve never given one would follow its factory schedule). Channels and rooms that are away are left to **I'm back**.
 - **Your devices** has a card for heating, hot water and each room, with filter pills along the top (rooms show under Heating).
 
 Each card shows the mode, what it's doing and the temperature. The **Boost** button opens the boost sheet: pick a temperature (heating) and how long (30 min, 1, 2 or 3 hours, or your default). While it's boosting the sheet shows the time left and **Stop boost**, and the card says how long is left.
@@ -22,7 +22,7 @@ Tap a heating or hot water card to open its page. Tap a room card to open the ro
 
 Each channel has its own page with three tabs:
 
-- **Control:** the target − / + (heating), Schedule, Manual or Off, Boost and, for heating and rooms, [Pre-heat](/docs/pre-heat/). Taps on − / + are gathered for a moment and sent together.
+- **Control:** the target − / + (heating), Schedule, Manual or Off, **Back to schedule** while it isn't on it, Boost and, for heating and rooms, [Pre-heat](/docs/pre-heat/). Taps on − / + are gathered for a moment and sent together.
 - **Schedule:** the [schedule editor](/docs/schedules/).
 - **History:** the [stats](/docs/stats/) for that channel.
 

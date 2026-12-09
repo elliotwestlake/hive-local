@@ -102,7 +102,7 @@ const valve = (id, name, temp, target, action, battery, available = true) => ({
 });
 // What the backend sends for a room that isn't doing anything special.
 const sampleRoom = (fields) => ({
-  mode: "manual", boost: null, away: false, frost: 12, sensor_on_valves: true, external_sensor: "off",
+  mode: "manual", boost: null, away: false, frost: 12, has_schedule: false, sensor_on_valves: true, external_sensor: "off",
   preheat: { enabled: false, max_lead: 120, rate: null, warmups: 0, warmups_needed: 3, rate_known: false, schedule_known: false, active_for: null, setpoint: null, next: null },
   ...fields,
 });
@@ -126,6 +126,8 @@ const ROOMS = [
     heating_valves: ["climate.lounge_bay"], unavailable: [], lowest_battery: 14, battery_low: true,
     sensor_on_valves: true, external_sensor: VALVE_SENSOR === "lost" ? "waiting" : VALVE_SENSOR,
     mode: params.get("roommode") || "manual",
+    // ?roomschedule=1: a schedule is known to be on the Lounge's valves (so it can go back to it).
+    has_schedule: params.get("roomschedule") === "1" || params.get("roommode") === "schedule",
     // ?roomboost=1: the Lounge is boosted to 22° with 42 min left.
     boost: params.get("roomboost") === "1" ? { until: new Date(Date.now() + 42 * 60000).toISOString(), temperature: 22, remaining: 42 } : null,
 
@@ -366,6 +368,9 @@ const hass = {
             { entity_id: "climate.lounge_door", name: "Lounge door valve", transport: "zha", days: 7, complete: true, error: null, clock: { offset: 12, ok: true, set: false }, schedule_mode: false },
           ],
         };
+      case "hive_local/rooms/mode":
+      case "hive_local/rooms/back_to_schedule":
+        return { failed: [] };
       default:
         return { ok: true };
     }
