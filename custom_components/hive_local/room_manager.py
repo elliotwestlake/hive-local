@@ -189,6 +189,7 @@ class RoomManager:
         names = {r["entry_id"]: r["name"] for r in self.receivers()}
         boosts = self.hass.data.get(f"{DOMAIN}_room_boosts")  # room_boost_controller.DATA_ROOM_BOOSTS
         preheat = self.hass.data.get(f"{DOMAIN}_room_preheat")  # room_preheat_controller.DATA_ROOM_PREHEAT
+        library = self.hass.data.get(f"{DOMAIN}_schedule_library")  # schedule_library_store.DATA_SCHEDULE_LIBRARY
         out = []
         for room in self.rooms:
             valves = [self._valve(v) for v in room["valves"]]
@@ -207,6 +208,10 @@ class RoomManager:
                     "preheat": preheat.as_dict(room["id"]) if preheat else None,
                     "frost": self.frost(room["id"]),
                     "away": "away_restore" in room,
+                    # A schedule has been read from or written to its valves, so "back to
+                    # schedule" has something known to go back to (a new valve's is the factory's).
+                    "has_schedule": room.get("mode") == ROOM_SCHEDULE
+                    or bool(library and library.get(f"room/{room['id']}")["versions"]),
                 }
                 | summarise(valves, sensor.state if sensor else None)
             )
@@ -307,6 +312,7 @@ class RoomManager:
             failed |= set((await valve_schedule.async_set_room_schedule_mode(self.hass, self, room_id, True))["failed"])
         room["mode"] = mode
         await self._async_save()
+        self._poke_demand()
         return sorted(failed)
 
     async def async_away(self, entry_id: str, away: bool) -> None:
@@ -339,7 +345,17 @@ class RoomManager:
 
     async def async_set_target(self, room_id: str, temperature: float) -> list[str]:
         """Set every valve in the room to temperature. Returns the valves that refused."""
-        return await self._async_set_valves(self._room(room_id)["valves"], temperature)
+        failed = await self._async_set_valves(self._room(room_id)["valves"], temperature)
+        self._poke_demand()
+        return failed
+
+    @callback
+    def _poke_demand(self) -> None:
+        """Rooms calling for heat looks again now, not at its next minute: a room turned down
+        (or Off) should let the boiler go as soon as it can."""
+        for entry in self.hass.config_entries.async_loaded_entries(DOMAIN):
+            if (demand := getattr(entry.runtime_data, "demand", None)) is not None:
+                demand.poke()
 
     async def _async_set_valves(self, valves: list[str], temperature: float) -> list[str]:
         failed = []

@@ -131,6 +131,9 @@ class HiveClimate(HiveStatusEntity, ClimateEntity):
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is not None:
             if hvac_mode is None and self._data.holiday.is_holding(self._channel):
                 await self._run(self._data.holiday.async_set_temperature(temperature))
+            elif hvac_mode is None and self._data.demand.is_active:
+                # Rooms calling for heat (our boost): ends it, then acts on the schedule.
+                await self._run(self._data.async_set_target(self._channel, temperature))
             elif hvac_mode is None and self.preset_mode == PRESET_BOOST:
                 await self._run(self._data.async_boost(self._channel, self._boost_minutes_left(), temperature, rooms=False))
             elif (hvac_mode or self.hvac_mode) == HVACMode.AUTO:

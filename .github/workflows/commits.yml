@@ -22,14 +22,14 @@ jobs:
   conventional:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - name: Check commit subjects
         env:
           PR_TITLE: ${{ github.event.pull_request.title || inputs.title }}
           BASE: ${{ github.event.pull_request.base.sha || inputs.base }}
         run: |
-          pattern='^(feat|fix|docs|chore|refactor|perf|test|build|ci|style|revert)(\([a-z0-9-]+\))?!?: [^A-Z]+$'
+          pattern='^(feat|fix|deps|docs|chore|refactor|perf|test|build|ci|style|revert)(\([a-z0-9-]+\))?!?: [^A-Z]+$'
           if [ -n "$BASE" ]; then range="$BASE..HEAD"; else range="HEAD"; fi
           bad=0
           while IFS= read -r line; do
@@ -50,6 +50,6 @@ jobs:
             fi
           fi
           if [ "$bad" = 1 ]; then
-            echo "Use type(scope): summary, all lower case. Types: feat fix docs chore refactor perf test build ci style revert."
+            echo "Use type(scope): summary, all lower case. Types: feat fix deps docs chore refactor perf test build ci style revert."
             exit 1
           fi

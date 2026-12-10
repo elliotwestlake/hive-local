@@ -130,7 +130,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		ReactCurrentBatchConfig: F,
 		ReactCurrentOwner: C
 	};
-	function I() {
+	function te() {
 		throw Error("act(...) is not supported in production builds of React.");
 	}
 	e.Children = {
@@ -155,7 +155,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			if (!D(e)) throw Error("React.Children.only expected to receive a single React element child.");
 			return e;
 		}
-	}, e.Component = _, e.Fragment = r, e.Profiler = a, e.PureComponent = y, e.StrictMode = i, e.Suspense = l, e.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED = ee, e.act = I, e.cloneElement = function(e, n, r) {
+	}, e.Component = _, e.Fragment = r, e.Profiler = a, e.PureComponent = y, e.StrictMode = i, e.Suspense = l, e.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED = ee, e.act = te, e.cloneElement = function(e, n, r) {
 		if (e == null) throw Error("React.cloneElement(...): The argument must be a React element, but you passed " + e + ".");
 		var i = h({}, e.props), a = e.key, o = e.ref, s = e._owner;
 		if (n != null) {
@@ -224,7 +224,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		} finally {
 			F.transition = t;
 		}
-	}, e.unstable_act = I, e.useCallback = function(e, t) {
+	}, e.unstable_act = te, e.useCallback = function(e, t) {
 		return P.current.useCallback(e, t);
 	}, e.useContext = function(e) {
 		return P.current.useContext(e);
@@ -258,11 +258,10 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 })), r = /* @__PURE__ */ e(((e) => {
 	function t(e, t) {
 		var n = e.length;
-		e.push(t);
-		a: for (; 0 < n;) {
+		for (e.push(t); 0 < n;) {
 			var r = n - 1 >>> 1, a = e[r];
 			if (0 < i(a, t)) e[r] = t, e[n] = a, n = r;
-			else break a;
+			else break;
 		}
 	}
 	function n(e) {
@@ -273,11 +272,11 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var t = e[0], n = e.pop();
 		if (n !== t) {
 			e[0] = n;
-			a: for (var r = 0, a = e.length, o = a >>> 1; r < o;) {
+			for (var r = 0, a = e.length, o = a >>> 1; r < o;) {
 				var s = 2 * (r + 1) - 1, c = e[s], l = s + 1, u = e[l];
 				if (0 > i(c, n)) l < a && 0 > i(u, c) ? (e[r] = u, e[l] = n, r = l) : (e[r] = c, e[s] = n, r = s);
 				else if (l < a && 0 > i(u, n)) e[r] = u, e[l] = n, r = l;
-				else break a;
+				else break;
 			}
 		}
 		return t;
@@ -427,7 +426,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				s = 250;
 				break;
 			case 5:
-				s = 1073741823;
+				s = 0x3fffffff;
 				break;
 			case 4:
 				s = 1e4;
@@ -573,24 +572,24 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var i = y.hasOwnProperty(t) ? y[t] : null;
 		(i === null ? r || !(2 < t.length) || t[0] !== "o" && t[0] !== "O" || t[1] !== "n" && t[1] !== "N" : i.type !== 0) && (_(t, n, i, r) && (n = null), r || i === null ? h(t) && (n === null ? e.removeAttribute(t) : e.setAttribute(t, "" + n)) : i.mustUseProperty ? e[i.propertyName] = n === null ? i.type !== 3 && "" : n : (t = i.attributeName, r = i.attributeNamespace, n === null ? e.removeAttribute(t) : (i = i.type, n = i === 3 || i === 4 && !0 === n ? "" : "" + n, r ? e.setAttributeNS(r, t, n) : e.setAttribute(t, n))));
 	}
-	var C = t.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED, w = Symbol.for("react.element"), T = Symbol.for("react.portal"), E = Symbol.for("react.fragment"), D = Symbol.for("react.strict_mode"), O = Symbol.for("react.profiler"), k = Symbol.for("react.provider"), A = Symbol.for("react.context"), j = Symbol.for("react.forward_ref"), M = Symbol.for("react.suspense"), N = Symbol.for("react.suspense_list"), P = Symbol.for("react.memo"), F = Symbol.for("react.lazy"), ee = Symbol.for("react.offscreen"), I = Symbol.iterator;
-	function te(e) {
-		return typeof e != "object" || !e ? null : (e = I && e[I] || e["@@iterator"], typeof e == "function" ? e : null);
+	var C = t.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED, w = Symbol.for("react.element"), T = Symbol.for("react.portal"), E = Symbol.for("react.fragment"), D = Symbol.for("react.strict_mode"), O = Symbol.for("react.profiler"), k = Symbol.for("react.provider"), A = Symbol.for("react.context"), j = Symbol.for("react.forward_ref"), M = Symbol.for("react.suspense"), N = Symbol.for("react.suspense_list"), P = Symbol.for("react.memo"), F = Symbol.for("react.lazy"), ee = Symbol.for("react.offscreen"), te = Symbol.iterator;
+	function ne(e) {
+		return typeof e != "object" || !e ? null : (e = te && e[te] || e["@@iterator"], typeof e == "function" ? e : null);
 	}
-	var L = Object.assign, ne;
-	function R(e) {
-		if (ne === void 0) try {
+	var I = Object.assign, re;
+	function ie(e) {
+		if (re === void 0) try {
 			throw Error();
 		} catch (e) {
 			var t = e.stack.trim().match(/\n( *(at )?)/);
-			ne = t && t[1] || "";
+			re = t && t[1] || "";
 		}
-		return "\n" + ne + e;
+		return "\n" + re + e;
 	}
-	var re = !1;
-	function ie(e, t) {
-		if (!e || re) return "";
-		re = !0;
+	var L = !1;
+	function ae(e, t) {
+		if (!e || L) return "";
+		L = !0;
 		var n = Error.prepareStackTrace;
 		Error.prepareStackTrace = void 0;
 		try {
@@ -636,25 +635,25 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				}
 			}
 		} finally {
-			re = !1, Error.prepareStackTrace = n;
+			L = !1, Error.prepareStackTrace = n;
 		}
-		return (e = e ? e.displayName || e.name : "") ? R(e) : "";
+		return (e = e ? e.displayName || e.name : "") ? ie(e) : "";
 	}
-	function ae(e) {
+	function oe(e) {
 		switch (e.tag) {
-			case 5: return R(e.type);
-			case 16: return R("Lazy");
-			case 13: return R("Suspense");
-			case 19: return R("SuspenseList");
+			case 5: return ie(e.type);
+			case 16: return ie("Lazy");
+			case 13: return ie("Suspense");
+			case 19: return ie("SuspenseList");
 			case 0:
 			case 2:
-			case 15: return e = ie(e.type, !1), e;
-			case 11: return e = ie(e.type.render, !1), e;
-			case 1: return e = ie(e.type, !0), e;
+			case 15: return e = ae(e.type, !1), e;
+			case 11: return e = ae(e.type.render, !1), e;
+			case 1: return e = ae(e.type, !0), e;
 			default: return "";
 		}
 	}
-	function oe(e) {
+	function se(e) {
 		if (e == null) return null;
 		if (typeof e == "function") return e.displayName || e.name || null;
 		if (typeof e == "string") return e;
@@ -672,16 +671,16 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case j:
 				var t = e.render;
 				return e = e.displayName, e ||= (e = t.displayName || t.name || "", e === "" ? "ForwardRef" : "ForwardRef(" + e + ")"), e;
-			case P: return t = e.displayName || null, t === null ? oe(e.type) || "Memo" : t;
+			case P: return t = e.displayName || null, t === null ? se(e.type) || "Memo" : t;
 			case F:
 				t = e._payload, e = e._init;
 				try {
-					return oe(e(t));
+					return se(e(t));
 				} catch {}
 		}
 		return null;
 	}
-	function se(e) {
+	function ce(e) {
 		var t = e.type;
 		switch (e.tag) {
 			case 24: return "Cache";
@@ -694,7 +693,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case 4: return "Portal";
 			case 3: return "Root";
 			case 6: return "Text";
-			case 16: return oe(t);
+			case 16: return se(t);
 			case 8: return t === D ? "StrictMode" : "Mode";
 			case 22: return "Offscreen";
 			case 12: return "Profiler";
@@ -713,22 +712,22 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		return null;
 	}
-	function ce(e) {
+	function le(e) {
 		switch (typeof e) {
 			case "boolean":
 			case "number":
 			case "string":
-			case "undefined": return e;
+			case "undefined":
 			case "object": return e;
 			default: return "";
 		}
 	}
-	function le(e) {
+	function ue(e) {
 		var t = e.type;
 		return (e = e.nodeName) && e.toLowerCase() === "input" && (t === "checkbox" || t === "radio");
 	}
-	function ue(e) {
-		var t = le(e) ? "checked" : "value", n = Object.getOwnPropertyDescriptor(e.constructor.prototype, t), r = "" + e[t];
+	function de(e) {
+		var t = ue(e) ? "checked" : "value", n = Object.getOwnPropertyDescriptor(e.constructor.prototype, t), r = "" + e[t];
 		if (!e.hasOwnProperty(t) && n !== void 0 && typeof n.get == "function" && typeof n.set == "function") {
 			var i = n.get, a = n.set;
 			return Object.defineProperty(e, t, {
@@ -752,17 +751,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			};
 		}
 	}
-	function de(e) {
-		e._valueTracker ||= ue(e);
-	}
 	function fe(e) {
+		e._valueTracker ||= de(e);
+	}
+	function pe(e) {
 		if (!e) return !1;
 		var t = e._valueTracker;
 		if (!t) return !0;
 		var n = t.getValue(), r = "";
-		return e && (r = le(e) ? e.checked ? "true" : "false" : e.value), e = r, e !== n && (t.setValue(e), !0);
+		return e && (r = ue(e) ? e.checked ? "true" : "false" : e.value), e = r, e !== n && (t.setValue(e), !0);
 	}
-	function pe(e) {
+	function me(e) {
 		if (e ||= typeof document < "u" ? document : void 0, e === void 0) return null;
 		try {
 			return e.activeElement || e.body;
@@ -770,37 +769,36 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			return e.body;
 		}
 	}
-	function me(e, t) {
-		var n = t.checked;
-		return L({}, t, {
+	function he(e, t) {
+		return I({}, t, {
 			defaultChecked: void 0,
 			defaultValue: void 0,
 			value: void 0,
-			checked: n ?? e._wrapperState.initialChecked
+			checked: t.checked ?? e._wrapperState.initialChecked
 		});
 	}
-	function z(e, t) {
+	function ge(e, t) {
 		var n = t.defaultValue == null ? "" : t.defaultValue, r = t.checked == null ? t.defaultChecked : t.checked;
-		n = ce(t.value == null ? n : t.value), e._wrapperState = {
+		n = le(t.value == null ? n : t.value), e._wrapperState = {
 			initialChecked: r,
 			initialValue: n,
 			controlled: t.type === "checkbox" || t.type === "radio" ? t.checked != null : t.value != null
 		};
 	}
-	function he(e, t) {
+	function R(e, t) {
 		t = t.checked, t != null && S(e, "checked", t, !1);
 	}
-	function B(e, t) {
-		he(e, t);
-		var n = ce(t.value), r = t.type;
+	function _e(e, t) {
+		R(e, t);
+		var n = le(t.value), r = t.type;
 		if (n != null) r === "number" ? (n === 0 && e.value === "" || e.value != n) && (e.value = "" + n) : e.value !== "" + n && (e.value = "" + n);
 		else if (r === "submit" || r === "reset") {
 			e.removeAttribute("value");
 			return;
 		}
-		t.hasOwnProperty("value") ? ge(e, t.type, n) : t.hasOwnProperty("defaultValue") && ge(e, t.type, ce(t.defaultValue)), t.checked == null && t.defaultChecked != null && (e.defaultChecked = !!t.defaultChecked);
+		t.hasOwnProperty("value") ? z(e, t.type, n) : t.hasOwnProperty("defaultValue") && z(e, t.type, le(t.defaultValue)), t.checked == null && t.defaultChecked != null && (e.defaultChecked = !!t.defaultChecked);
 	}
-	function V(e, t, n) {
+	function ve(e, t, n) {
 		if (t.hasOwnProperty("value") || t.hasOwnProperty("defaultValue")) {
 			var r = t.type;
 			if (!(r !== "submit" && r !== "reset" || t.value !== void 0 && t.value !== null)) return;
@@ -808,17 +806,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		n = e.name, n !== "" && (e.name = ""), e.defaultChecked = !!e._wrapperState.initialChecked, n !== "" && (e.name = n);
 	}
-	function ge(e, t, n) {
-		(t !== "number" || pe(e.ownerDocument) !== e) && (n == null ? e.defaultValue = "" + e._wrapperState.initialValue : e.defaultValue !== "" + n && (e.defaultValue = "" + n));
+	function z(e, t, n) {
+		(t !== "number" || me(e.ownerDocument) !== e) && (n == null ? e.defaultValue = "" + e._wrapperState.initialValue : e.defaultValue !== "" + n && (e.defaultValue = "" + n));
 	}
-	var _e = Array.isArray;
-	function ve(e, t, n, r) {
+	var ye = Array.isArray;
+	function B(e, t, n, r) {
 		if (e = e.options, t) {
 			t = {};
 			for (var i = 0; i < n.length; i++) t["$" + n[i]] = !0;
 			for (n = 0; n < e.length; n++) i = t.hasOwnProperty("$" + e[n].value), e[n].selected !== i && (e[n].selected = i), i && r && (e[n].defaultSelected = !0);
 		} else {
-			for (n = "" + ce(n), t = null, i = 0; i < e.length; i++) {
+			for (n = "" + le(n), t = null, i = 0; i < e.length; i++) {
 				if (e[i].value === n) {
 					e[i].selected = !0, r && (e[i].defaultSelected = !0);
 					return;
@@ -828,20 +826,20 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			t !== null && (t.selected = !0);
 		}
 	}
-	function ye(e, t) {
+	function be(e, t) {
 		if (t.dangerouslySetInnerHTML != null) throw Error(a(91));
-		return L({}, t, {
+		return I({}, t, {
 			value: void 0,
 			defaultValue: void 0,
 			children: "" + e._wrapperState.initialValue
 		});
 	}
-	function be(e, t) {
+	function xe(e, t) {
 		var n = t.value;
 		if (n == null) {
 			if (n = t.children, t = t.defaultValue, n != null) {
 				if (t != null) throw Error(a(92));
-				if (_e(n)) {
+				if (ye(n)) {
 					if (1 < n.length) throw Error(a(93));
 					n = n[0];
 				}
@@ -849,27 +847,27 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			}
 			t ??= "", n = t;
 		}
-		e._wrapperState = { initialValue: ce(n) };
+		e._wrapperState = { initialValue: le(n) };
 	}
-	function xe(e, t) {
-		var n = ce(t.value), r = ce(t.defaultValue);
+	function Se(e, t) {
+		var n = le(t.value), r = le(t.defaultValue);
 		n != null && (n = "" + n, n !== e.value && (e.value = n), t.defaultValue == null && e.defaultValue !== n && (e.defaultValue = n)), r != null && (e.defaultValue = "" + r);
 	}
-	function Se(e) {
+	function Ce(e) {
 		var t = e.textContent;
 		t === e._wrapperState.initialValue && t !== "" && t !== null && (e.value = t);
 	}
-	function Ce(e) {
+	function we(e) {
 		switch (e) {
 			case "svg": return "http://www.w3.org/2000/svg";
 			case "math": return "http://www.w3.org/1998/Math/MathML";
 			default: return "http://www.w3.org/1999/xhtml";
 		}
 	}
-	function we(e, t) {
-		return e == null || e === "http://www.w3.org/1999/xhtml" ? Ce(t) : e === "http://www.w3.org/2000/svg" && t === "foreignObject" ? "http://www.w3.org/1999/xhtml" : e;
+	function Te(e, t) {
+		return e == null || e === "http://www.w3.org/1999/xhtml" ? we(t) : e === "http://www.w3.org/2000/svg" && t === "foreignObject" ? "http://www.w3.org/1999/xhtml" : e;
 	}
-	var Te, Ee = function(e) {
+	var Ee, De = function(e) {
 		return typeof MSApp < "u" && MSApp.execUnsafeLocalFunction ? function(t, n, r, i) {
 			MSApp.execUnsafeLocalFunction(function() {
 				return e(t, n, r, i);
@@ -878,11 +876,11 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}(function(e, t) {
 		if (e.namespaceURI !== "http://www.w3.org/2000/svg" || "innerHTML" in e) e.innerHTML = t;
 		else {
-			for (Te ||= document.createElement("div"), Te.innerHTML = "<svg>" + t.valueOf().toString() + "</svg>", t = Te.firstChild; e.firstChild;) e.removeChild(e.firstChild);
+			for (Ee ||= document.createElement("div"), Ee.innerHTML = "<svg>" + t.valueOf().toString() + "</svg>", t = Ee.firstChild; e.firstChild;) e.removeChild(e.firstChild);
 			for (; t.firstChild;) e.appendChild(t.firstChild);
 		}
 	});
-	function De(e, t) {
+	function Oe(e, t) {
 		if (t) {
 			var n = e.firstChild;
 			if (n && n === e.lastChild && n.nodeType === 3) {
@@ -892,7 +890,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		e.textContent = t;
 	}
-	var Oe = {
+	var ke = {
 		animationIterationCount: !0,
 		aspectRatio: !0,
 		borderImageOutset: !0,
@@ -936,27 +934,27 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		strokeMiterlimit: !0,
 		strokeOpacity: !0,
 		strokeWidth: !0
-	}, ke = [
+	}, Ae = [
 		"Webkit",
 		"ms",
 		"Moz",
 		"O"
 	];
-	Object.keys(Oe).forEach(function(e) {
-		ke.forEach(function(t) {
-			t = t + e.charAt(0).toUpperCase() + e.substring(1), Oe[t] = Oe[e];
+	Object.keys(ke).forEach(function(e) {
+		Ae.forEach(function(t) {
+			t = t + e.charAt(0).toUpperCase() + e.substring(1), ke[t] = ke[e];
 		});
 	});
-	function Ae(e, t, n) {
-		return t == null || typeof t == "boolean" || t === "" ? "" : n || typeof t != "number" || t === 0 || Oe.hasOwnProperty(e) && Oe[e] ? ("" + t).trim() : t + "px";
+	function je(e, t, n) {
+		return t == null || typeof t == "boolean" || t === "" ? "" : n || typeof t != "number" || t === 0 || ke.hasOwnProperty(e) && ke[e] ? ("" + t).trim() : t + "px";
 	}
-	function je(e, t) {
+	function Me(e, t) {
 		for (var n in e = e.style, t) if (t.hasOwnProperty(n)) {
-			var r = n.indexOf("--") === 0, i = Ae(n, t[n], r);
+			var r = n.indexOf("--") === 0, i = je(n, t[n], r);
 			n === "float" && (n = "cssFloat"), r ? e.setProperty(n, i) : e[n] = i;
 		}
 	}
-	var Me = L({ menuitem: !0 }, {
+	var Ne = I({ menuitem: !0 }, {
 		area: !0,
 		base: !0,
 		br: !0,
@@ -973,9 +971,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		track: !0,
 		wbr: !0
 	});
-	function Ne(e, t) {
+	function Pe(e, t) {
 		if (t) {
-			if (Me[e] && (t.children != null || t.dangerouslySetInnerHTML != null)) throw Error(a(137, e));
+			if (Ne[e] && (t.children != null || t.dangerouslySetInnerHTML != null)) throw Error(a(137, e));
 			if (t.dangerouslySetInnerHTML != null) {
 				if (t.children != null) throw Error(a(60));
 				if (typeof t.dangerouslySetInnerHTML != "object" || !("__html" in t.dangerouslySetInnerHTML)) throw Error(a(61));
@@ -983,7 +981,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			if (t.style != null && typeof t.style != "object") throw Error(a(62));
 		}
 	}
-	function Pe(e, t) {
+	function Fe(e, t) {
 		if (e.indexOf("-") === -1) return typeof t.is == "string";
 		switch (e) {
 			case "annotation-xml":
@@ -997,48 +995,47 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			default: return !0;
 		}
 	}
-	var Fe = null;
-	function Ie(e) {
+	var Ie = null;
+	function Le(e) {
 		return e = e.target || e.srcElement || window, e.correspondingUseElement && (e = e.correspondingUseElement), e.nodeType === 3 ? e.parentNode : e;
 	}
-	var Le = null, Re = null, ze = null;
-	function Be(e) {
-		if (e = Ri(e)) {
-			if (typeof Le != "function") throw Error(a(280));
-			var t = e.stateNode;
-			t && (t = Bi(t), Le(e.stateNode, e.type, t));
-		}
-	}
+	var Re = null, ze = null, Be = null;
 	function Ve(e) {
-		Re ? ze ? ze.push(e) : ze = [e] : Re = e;
-	}
-	function He() {
-		if (Re) {
-			var e = Re, t = ze;
-			if (ze = Re = null, Be(e), t) for (e = 0; e < t.length; e++) Be(t[e]);
+		if (e = Ri(e)) {
+			if (typeof Re != "function") throw Error(a(280));
+			var t = e.stateNode;
+			t && (t = Bi(t), Re(e.stateNode, e.type, t));
 		}
 	}
-	function Ue(e, t) {
+	function He(e) {
+		ze ? Be ? Be.push(e) : Be = [e] : ze = e;
+	}
+	function Ue() {
+		if (ze) {
+			var e = ze, t = Be;
+			if (Be = ze = null, Ve(e), t) for (e = 0; e < t.length; e++) Ve(t[e]);
+		}
+	}
+	function We(e, t) {
 		return e(t);
 	}
-	function We() {}
-	var Ge = !1;
-	function Ke(e, t, n) {
-		if (Ge) return e(t, n);
-		Ge = !0;
+	function Ge() {}
+	var Ke = !1;
+	function qe(e, t, n) {
+		if (Ke) return e(t, n);
+		Ke = !0;
 		try {
-			return Ue(e, t, n);
+			return We(e, t, n);
 		} finally {
-			Ge = !1, (Re !== null || ze !== null) && (We(), He());
+			Ke = !1, (ze !== null || Be !== null) && (Ge(), Ue());
 		}
 	}
-	function qe(e, t) {
+	function Je(e, t) {
 		var n = e.stateNode;
 		if (n === null) return null;
 		var r = Bi(n);
 		if (r === null) return null;
-		n = r[t];
-		a: switch (t) {
+		switch (n = r[t], t) {
 			case "onClick":
 			case "onClickCapture":
 			case "onDoubleClick":
@@ -1051,23 +1048,23 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case "onMouseUpCapture":
 			case "onMouseEnter":
 				(r = !r.disabled) || (e = e.type, r = e !== "button" && e !== "input" && e !== "select" && e !== "textarea"), e = !r;
-				break a;
+				break;
 			default: e = !1;
 		}
 		if (e) return null;
 		if (n && typeof n != "function") throw Error(a(231, t, typeof n));
 		return n;
 	}
-	var Je = !1;
+	var Ye = !1;
 	if (u) try {
-		var Ye = {};
-		Object.defineProperty(Ye, "passive", { get: function() {
-			Je = !0;
-		} }), window.addEventListener("test", Ye, Ye), window.removeEventListener("test", Ye, Ye);
+		var Xe = {};
+		Object.defineProperty(Xe, "passive", { get: function() {
+			Ye = !0;
+		} }), window.addEventListener("test", Xe, Xe), window.removeEventListener("test", Xe, Xe);
 	} catch {
-		Je = !1;
+		Ye = !1;
 	}
-	function Xe(e, t, n, r, i, a, o, s, c) {
+	function Ze(e, t, n, r, i, a, o, s, c) {
 		var l = Array.prototype.slice.call(arguments, 3);
 		try {
 			t.apply(n, l);
@@ -1075,22 +1072,22 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			this.onError(e);
 		}
 	}
-	var Ze = !1, Qe = null, $e = !1, et = null, tt = { onError: function(e) {
-		Ze = !0, Qe = e;
+	var Qe = !1, $e = null, et = !1, tt = null, nt = { onError: function(e) {
+		Qe = !0, $e = e;
 	} };
-	function nt(e, t, n, r, i, a, o, s, c) {
-		Ze = !1, Qe = null, Xe.apply(tt, arguments);
+	function rt(e, t, n, r, i, a, o, s, c) {
+		Qe = !1, $e = null, Ze.apply(nt, arguments);
 	}
-	function rt(e, t, n, r, i, o, s, c, l) {
-		if (nt.apply(this, arguments), Ze) {
-			if (Ze) {
-				var u = Qe;
-				Ze = !1, Qe = null;
+	function it(e, t, n, r, i, o, s, c, l) {
+		if (rt.apply(this, arguments), Qe) {
+			if (Qe) {
+				var u = $e;
+				Qe = !1, $e = null;
 			} else throw Error(a(198));
-			$e || ($e = !0, et = u);
+			et || (et = !0, tt = u);
 		}
 	}
-	function it(e) {
+	function V(e) {
 		var t = e, n = e;
 		if (e.alternate) for (; t.return;) t = t.return;
 		else {
@@ -1109,12 +1106,12 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		return null;
 	}
 	function ot(e) {
-		if (it(e) !== e) throw Error(a(188));
+		if (V(e) !== e) throw Error(a(188));
 	}
 	function st(e) {
 		var t = e.alternate;
 		if (!t) {
-			if (t = it(e), t === null) throw Error(a(188));
+			if (t = V(e), t === null) throw Error(a(188));
 			return t === e ? e : null;
 		}
 		for (var n = e, r = t;;) {
@@ -1220,18 +1217,18 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case 8388608:
 			case 16777216:
 			case 33554432:
-			case 67108864: return e & 130023424;
-			case 134217728: return 134217728;
+			case 67108864: return e & 0x7c00000;
+			case 0x8000000: return 0x8000000;
 			case 268435456: return 268435456;
 			case 536870912: return 536870912;
-			case 1073741824: return 1073741824;
+			case 0x40000000: return 0x40000000;
 			default: return e;
 		}
 	}
 	function At(e, t) {
 		var n = e.pendingLanes;
 		if (n === 0) return 0;
-		var r = 0, i = e.suspendedLanes, a = e.pingedLanes, o = n & 268435455;
+		var r = 0, i = e.suspendedLanes, a = e.pingedLanes, o = n & 0xfffffff;
 		if (o !== 0) {
 			var s = o & ~i;
 			s === 0 ? (a &= o, a !== 0 && (r = kt(a))) : r = kt(s);
@@ -1265,15 +1262,6 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case 524288:
 			case 1048576:
 			case 2097152: return t + 5e3;
-			case 4194304:
-			case 8388608:
-			case 16777216:
-			case 33554432:
-			case 67108864: return -1;
-			case 134217728:
-			case 268435456:
-			case 536870912:
-			case 1073741824: return -1;
 			default: return -1;
 		}
 	}
@@ -1284,7 +1272,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 	}
 	function Nt(e) {
-		return e = e.pendingLanes & -1073741825, e === 0 ? e & 1073741824 ? 1073741824 : 0 : e;
+		return e = e.pendingLanes & -0x40000001, e === 0 ? e & 0x40000000 ? 0x40000000 : 0 : e;
 	}
 	function Pt() {
 		var e = Dt;
@@ -1315,7 +1303,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	var U = 0;
 	function zt(e) {
-		return e &= -e, 1 < e ? 4 < e ? e & 268435455 ? 16 : 536870912 : 4 : 1;
+		return e &= -e, 1 < e ? 4 < e ? e & 0xfffffff ? 16 : 536870912 : 4 : 1;
 	}
 	var Bt, Vt, Ht, Ut, Wt, Gt = !1, Kt = [], qt = null, Jt = null, Yt = null, Xt = /* @__PURE__ */ new Map(), Zt = /* @__PURE__ */ new Map(), Qt = [], $t = "mousedown mouseup touchcancel touchend touchstart auxclick dblclick pointercancel pointerdown pointerup dragend dragstart drop compositionend compositionstart keydown keypress keyup input textInput copy cut paste click change contextmenu reset submit".split(" ");
 	function en(e, t) {
@@ -1364,7 +1352,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function rn(e) {
 		var t = Li(e.target);
 		if (t !== null) {
-			var n = it(t);
+			var n = V(t);
 			if (n !== null) {
 				if (t = n.tag, t === 13) {
 					if (t = at(n), t !== null) {
@@ -1388,7 +1376,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			if (n === null) {
 				n = e.nativeEvent;
 				var r = new n.constructor(n.type, n);
-				Fe = r, n.target.dispatchEvent(r), Fe = null;
+				Ie = r, n.target.dispatchEvent(r), Ie = null;
 			} else return t = Ri(n), t !== null && Vt(t), e.blockedOn = n, !1;
 			t.shift();
 		}
@@ -1453,8 +1441,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	var hn = null;
 	function gn(e, t, n, r) {
-		if (hn = null, e = Ie(r), e = Li(e), e !== null) {
-			if (t = it(e), t === null) e = null;
+		if (hn = null, e = Le(r), e = Li(e), e !== null) {
+			if (t = V(e), t === null) e = null;
 			else if (n = t.tag, n === 13) {
 				if (e = at(t), e !== null) return e;
 				e = null;
@@ -1572,7 +1560,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			for (var o in this._reactName = t, this._targetInst = r, this.type = n, this.nativeEvent = i, this.target = a, this.currentTarget = null, e) e.hasOwnProperty(o) && (t = e[o], this[o] = t ? t(i) : i[o]);
 			return this.isDefaultPrevented = (i.defaultPrevented == null ? !1 === i.returnValue : i.defaultPrevented) ? Cn : wn, this.isPropagationStopped = wn, this;
 		}
-		return L(t.prototype, {
+		return I(t.prototype, {
 			preventDefault: function() {
 				this.defaultPrevented = !0;
 				var e = this.nativeEvent;
@@ -1595,10 +1583,10 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		},
 		defaultPrevented: 0,
 		isTrusted: 0
-	}, Dn = Tn(En), On = L({}, En, {
+	}, Dn = Tn(En), On = I({}, En, {
 		view: 0,
 		detail: 0
-	}), kn = Tn(On), An, jn, Mn, Nn = L({}, On, {
+	}), kn = Tn(On), An, jn, Mn, Nn = I({}, On, {
 		screenX: 0,
 		screenY: 0,
 		clientX: 0,
@@ -1621,13 +1609,13 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		movementY: function(e) {
 			return "movementY" in e ? e.movementY : jn;
 		}
-	}), Pn = Tn(Nn), Fn = Tn(L({}, Nn, { dataTransfer: 0 })), In = Tn(L({}, On, { relatedTarget: 0 })), Ln = Tn(L({}, En, {
+	}), Pn = Tn(Nn), Fn = Tn(I({}, Nn, { dataTransfer: 0 })), In = Tn(I({}, On, { relatedTarget: 0 })), Ln = Tn(I({}, En, {
 		animationName: 0,
 		elapsedTime: 0,
 		pseudoElement: 0
-	})), Rn = Tn(L({}, En, { clipboardData: function(e) {
+	})), Rn = Tn(I({}, En, { clipboardData: function(e) {
 		return "clipboardData" in e ? e.clipboardData : window.clipboardData;
-	} })), zn = Tn(L({}, En, { data: 0 })), Bn = {
+	} })), zn = Tn(I({}, En, { data: 0 })), Bn = {
 		Esc: "Escape",
 		Spacebar: " ",
 		Left: "ArrowLeft",
@@ -1690,7 +1678,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function Wn() {
 		return Un;
 	}
-	var Gn = Tn(L({}, On, {
+	var Gn = Tn(I({}, On, {
 		key: function(e) {
 			if (e.key) {
 				var t = Bn[e.key] || e.key;
@@ -1716,7 +1704,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		which: function(e) {
 			return e.type === "keypress" ? Sn(e) : e.type === "keydown" || e.type === "keyup" ? e.keyCode : 0;
 		}
-	})), Kn = Tn(L({}, Nn, {
+	})), Kn = Tn(I({}, Nn, {
 		pointerId: 0,
 		width: 0,
 		height: 0,
@@ -1727,7 +1715,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		twist: 0,
 		pointerType: 0,
 		isPrimary: 0
-	})), qn = Tn(L({}, On, {
+	})), qn = Tn(I({}, On, {
 		touches: 0,
 		targetTouches: 0,
 		changedTouches: 0,
@@ -1736,11 +1724,11 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		ctrlKey: 0,
 		shiftKey: 0,
 		getModifierState: Wn
-	})), Jn = Tn(L({}, En, {
+	})), Jn = Tn(I({}, En, {
 		propertyName: 0,
 		elapsedTime: 0,
 		pseudoElement: 0
-	})), Yn = Tn(L({}, Nn, {
+	})), Yn = Tn(I({}, Nn, {
 		deltaX: function(e) {
 			return "deltaX" in e ? e.deltaX : "wheelDeltaX" in e ? -e.wheelDeltaX : 0;
 		},
@@ -1815,7 +1803,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		return t === "input" ? !!cr[e.type] : t === "textarea";
 	}
 	function ur(e, t, n, r) {
-		Ve(r), t = di(t, "onChange"), 0 < t.length && (n = new Dn("onChange", "change", null, n, r), e.push({
+		He(r), t = di(t, "onChange"), 0 < t.length && (n = new Dn("onChange", "change", null, n, r), e.push({
 			event: n,
 			listeners: t
 		}));
@@ -1825,7 +1813,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		ii(e, 0);
 	}
 	function mr(e) {
-		if (fe(zi(e))) return e;
+		if (pe(zi(e))) return e;
 	}
 	function hr(e, t) {
 		if (e === "change") return t;
@@ -1849,7 +1837,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function xr(e) {
 		if (e.propertyName === "value" && mr(fr)) {
 			var t = [];
-			ur(t, fr, e, Ie(e)), Ke(pr, t);
+			ur(t, fr, e, Le(e)), qe(pr, t);
 		}
 	}
 	function Sr(e, t, n) {
@@ -1894,11 +1882,11 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				};
 				e = r;
 			}
-			a: {
+			e: {
 				for (; n;) {
 					if (n.nextSibling) {
 						n = n.nextSibling;
-						break a;
+						break e;
 					}
 					n = n.parentNode;
 				}
@@ -1911,7 +1899,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		return e && t ? e === t ? !0 : e && e.nodeType === 3 ? !1 : t && t.nodeType === 3 ? jr(e, t.parentNode) : "contains" in e ? e.contains(t) : e.compareDocumentPosition ? !!(e.compareDocumentPosition(t) & 16) : !1 : !1;
 	}
 	function Mr() {
-		for (var e = window, t = pe(); t instanceof e.HTMLIFrameElement;) {
+		for (var e = window, t = me(); t instanceof e.HTMLIFrameElement;) {
 			try {
 				var n = typeof t.contentWindow.location.href == "string";
 			} catch {
@@ -1919,7 +1907,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			}
 			if (n) e = t.contentWindow;
 			else break;
-			t = pe(e.document);
+			t = me(e.document);
 		}
 		return t;
 	}
@@ -1951,7 +1939,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	var Fr = u && "documentMode" in document && 11 >= document.documentMode, Ir = null, Lr = null, Rr = null, zr = !1;
 	function Br(e, t, n) {
 		var r = n.window === n ? n.document : n.nodeType === 9 ? n : n.ownerDocument;
-		zr || Ir == null || Ir !== pe(r) || (r = Ir, "selectionStart" in r && Nr(r) ? r = {
+		zr || Ir == null || Ir !== me(r) || (r = Ir, "selectionStart" in r && Nr(r) ? r = {
 			start: r.selectionStart,
 			end: r.selectionEnd
 		} : (r = (r.ownerDocument && r.ownerDocument.defaultView || window).getSelection(), r = {
@@ -1999,27 +1987,27 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	var ti = "abort canplay canplaythrough durationchange emptied encrypted ended error loadeddata loadedmetadata loadstart pause play playing progress ratechange resize seeked seeking stalled suspend timeupdate volumechange waiting".split(" "), ni = new Set("cancel close invalid load scroll toggle".split(" ").concat(ti));
 	function ri(e, t, n) {
 		var r = e.type || "unknown-event";
-		e.currentTarget = n, rt(r, t, void 0, e), e.currentTarget = null;
+		e.currentTarget = n, it(r, t, void 0, e), e.currentTarget = null;
 	}
 	function ii(e, t) {
 		t = !!(t & 4);
 		for (var n = 0; n < e.length; n++) {
 			var r = e[n], i = r.event;
 			r = r.listeners;
-			a: {
+			e: {
 				var a = void 0;
 				if (t) for (var o = r.length - 1; 0 <= o; o--) {
 					var s = r[o], c = s.instance, l = s.currentTarget;
-					if (s = s.listener, c !== a && i.isPropagationStopped()) break a;
+					if (s = s.listener, c !== a && i.isPropagationStopped()) break e;
 					ri(i, s, l), a = c;
 				}
 				else for (o = 0; o < r.length; o++) {
-					if (s = r[o], c = s.instance, l = s.currentTarget, s = s.listener, c !== a && i.isPropagationStopped()) break a;
+					if (s = r[o], c = s.instance, l = s.currentTarget, s = s.listener, c !== a && i.isPropagationStopped()) break e;
 					ri(i, s, l), a = c;
 				}
 			}
 		}
-		if ($e) throw e = et, $e = !1, et = null, e;
+		if (et) throw e = tt, et = !1, tt = null, e;
 	}
 	function W(e, t) {
 		var n = t[Pi];
@@ -2051,14 +2039,14 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				break;
 			default: i = mn;
 		}
-		n = i.bind(null, t, n, e), i = void 0, !Je || t !== "touchstart" && t !== "touchmove" && t !== "wheel" || (i = !0), r ? i === void 0 ? e.addEventListener(t, n, !0) : e.addEventListener(t, n, {
+		n = i.bind(null, t, n, e), i = void 0, !Ye || t !== "touchstart" && t !== "touchmove" && t !== "wheel" || (i = !0), r ? i === void 0 ? e.addEventListener(t, n, !0) : e.addEventListener(t, n, {
 			capture: !0,
 			passive: i
 		}) : i === void 0 ? e.addEventListener(t, n, !1) : e.addEventListener(t, n, { passive: i });
 	}
 	function li(e, t, n, r, i) {
 		var a = r;
-		if (!(t & 1) && !(t & 2) && r !== null) a: for (;;) {
+		if (!(t & 1) && !(t & 2) && r !== null) e: for (;;) {
 			if (r === null) return;
 			var o = r.tag;
 			if (o === 3 || o === 4) {
@@ -2073,21 +2061,21 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					if (o = Li(s), o === null) return;
 					if (c = o.tag, c === 5 || c === 6) {
 						r = a = o;
-						continue a;
+						continue e;
 					}
 					s = s.parentNode;
 				}
 			}
 			r = r.return;
 		}
-		Ke(function() {
-			var r = a, i = Ie(n), o = [];
-			a: {
+		qe(function() {
+			var r = a, i = Le(n), o = [];
+			e: {
 				var s = Xr.get(e);
 				if (s !== void 0) {
 					var c = Dn, l = e;
 					switch (e) {
-						case "keypress": if (Sn(n) === 0) break a;
+						case "keypress": if (Sn(n) === 0) break e;
 						case "keydown":
 						case "keyup":
 							c = Gn;
@@ -2102,7 +2090,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						case "afterblur":
 							c = In;
 							break;
-						case "click": if (n.button === 2) break a;
+						case "click": if (n.button === 2) break e;
 						case "auxclick":
 						case "dblclick":
 						case "mousedown":
@@ -2162,7 +2150,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					for (var p = r, m; p !== null;) {
 						m = p;
 						var h = m.stateNode;
-						if (m.tag === 5 && h !== null && (m = h, f !== null && (h = qe(p, f), h != null && u.push(ui(p, h, m)))), d) break;
+						if (m.tag === 5 && h !== null && (m = h, f !== null && (h = Je(p, f), h != null && u.push(ui(p, h, m)))), d) break;
 						p = p.return;
 					}
 					0 < u.length && (s = new c(s, l, null, n, i), o.push({
@@ -2172,16 +2160,16 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				}
 			}
 			if (!(t & 7)) {
-				a: {
-					if (s = e === "mouseover" || e === "pointerover", c = e === "mouseout" || e === "pointerout", s && n !== Fe && (l = n.relatedTarget || n.fromElement) && (Li(l) || l[Ni])) break a;
-					if ((c || s) && (s = i.window === i ? i : (s = i.ownerDocument) ? s.defaultView || s.parentWindow : window, c ? (l = n.relatedTarget || n.toElement, c = r, l = l ? Li(l) : null, l !== null && (d = it(l), l !== d || l.tag !== 5 && l.tag !== 6) && (l = null)) : (c = null, l = r), c !== l)) {
-						if (u = Pn, h = "onMouseLeave", f = "onMouseEnter", p = "mouse", (e === "pointerout" || e === "pointerover") && (u = Kn, h = "onPointerLeave", f = "onPointerEnter", p = "pointer"), d = c == null ? s : zi(c), m = l == null ? s : zi(l), s = new u(h, p + "leave", c, n, i), s.target = d, s.relatedTarget = m, h = null, Li(i) === r && (u = new u(f, p + "enter", l, n, i), u.target = m, u.relatedTarget = d, h = u), d = h, c && l) b: {
+				e: {
+					if (s = e === "mouseover" || e === "pointerover", c = e === "mouseout" || e === "pointerout", s && n !== Ie && (l = n.relatedTarget || n.fromElement) && (Li(l) || l[Ni])) break e;
+					if ((c || s) && (s = i.window === i ? i : (s = i.ownerDocument) ? s.defaultView || s.parentWindow : window, c ? (l = n.relatedTarget || n.toElement, c = r, l = l ? Li(l) : null, l !== null && (d = V(l), l !== d || l.tag !== 5 && l.tag !== 6) && (l = null)) : (c = null, l = r), c !== l)) {
+						if (u = Pn, h = "onMouseLeave", f = "onMouseEnter", p = "mouse", (e === "pointerout" || e === "pointerover") && (u = Kn, h = "onPointerLeave", f = "onPointerEnter", p = "pointer"), d = c == null ? s : zi(c), m = l == null ? s : zi(l), s = new u(h, p + "leave", c, n, i), s.target = d, s.relatedTarget = m, h = null, Li(i) === r && (u = new u(f, p + "enter", l, n, i), u.target = m, u.relatedTarget = d, h = u), d = h, c && l) t: {
 							for (u = c, f = l, p = 0, m = u; m; m = fi(m)) p++;
 							for (m = 0, h = f; h; h = fi(h)) m++;
 							for (; 0 < p - m;) u = fi(u), p--;
 							for (; 0 < m - p;) f = fi(f), m--;
 							for (; p--;) {
-								if (u === f || f !== null && u === f.alternate) break b;
+								if (u === f || f !== null && u === f.alternate) break t;
 								u = fi(u), f = fi(f);
 							}
 							u = null;
@@ -2190,7 +2178,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						c !== null && pi(o, s, c, u, !1), l !== null && d !== null && pi(o, d, l, u, !0);
 					}
 				}
-				a: {
+				e: {
 					if (s = r ? zi(r) : window, c = s.nodeName && s.nodeName.toLowerCase(), c === "select" || c === "input" && s.type === "file") var g = hr;
 					else if (lr(s)) {
 						if (gr) g = Tr;
@@ -2201,9 +2189,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					} else (c = s.nodeName) && c.toLowerCase() === "input" && (s.type === "checkbox" || s.type === "radio") && (g = wr);
 					if (g &&= g(e, r)) {
 						ur(o, g, n, i);
-						break a;
+						break e;
 					}
-					_ && _(e, s, r), e === "focusout" && (_ = s._wrapperState) && _.controlled && s.type === "number" && ge(s, "number", s.value);
+					_ && _(e, s, r), e === "focusout" && (_ = s._wrapperState) && _.controlled && s.type === "number" && z(s, "number", s.value);
 				}
 				switch (_ = r ? zi(r) : window, e) {
 					case "focusin":
@@ -2225,17 +2213,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					case "keyup": Br(o, n, i);
 				}
 				var v;
-				if (Zn) b: {
+				if (Zn) e: {
 					switch (e) {
 						case "compositionstart":
 							var y = "onCompositionStart";
-							break b;
+							break e;
 						case "compositionend":
 							y = "onCompositionEnd";
-							break b;
+							break e;
 						case "compositionupdate":
 							y = "onCompositionUpdate";
-							break b;
+							break e;
 					}
 					y = void 0;
 				}
@@ -2261,7 +2249,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function di(e, t) {
 		for (var n = t + "Capture", r = []; e !== null;) {
 			var i = e, a = i.stateNode;
-			i.tag === 5 && a !== null && (i = a, a = qe(e, n), a != null && r.unshift(ui(e, a, i)), a = qe(e, t), a != null && r.push(ui(e, a, i))), e = e.return;
+			i.tag === 5 && a !== null && (i = a, a = Je(e, n), a != null && r.unshift(ui(e, a, i)), a = Je(e, t), a != null && r.push(ui(e, a, i))), e = e.return;
 		}
 		return r;
 	}
@@ -2276,7 +2264,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		for (var a = t._reactName, o = []; n !== null && n !== r;) {
 			var s = n, c = s.alternate, l = s.stateNode;
 			if (c !== null && c === r) break;
-			s.tag === 5 && l !== null && (s = l, i ? (c = qe(n, a), c != null && o.unshift(ui(n, c, s))) : i || (c = qe(n, a), c != null && o.push(ui(n, c, s)))), n = n.return;
+			s.tag === 5 && l !== null && (s = l, i ? (c = Je(n, a), c != null && o.unshift(ui(n, c, s))) : i || (c = Je(n, a), c != null && o.push(ui(n, c, s)))), n = n.return;
 		}
 		o.length !== 0 && e.push({
 			event: t,
@@ -2404,8 +2392,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function Qi(e, t, n) {
 		var r = e.stateNode;
 		if (t = t.childContextTypes, typeof r.getChildContext != "function") return n;
-		for (var i in r = r.getChildContext(), r) if (!(i in t)) throw Error(a(108, se(e) || "Unknown", i));
-		return L({}, n, r);
+		for (var i in r = r.getChildContext(), r) if (!(i in t)) throw Error(a(108, ce(e) || "Unknown", i));
+		return I({}, n, r);
 	}
 	function $i(e) {
 		return e = (e = e.stateNode) && e.__reactInternalMemoizedMergedChildContext || Wi, qi = Gi.current, K(Gi, e), K(Ki, Ki.current), !0;
@@ -2483,7 +2471,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			}, e.memoizedState = {
 				dehydrated: t,
 				treeContext: n,
-				retryLane: 1073741824
+				retryLane: 0x40000000
 			}, n = Kl(18, null, null, 0), n.stateNode = t, n.return = e, e.child = n, ba = e, xa = null, !0);
 			default: return !1;
 		}
@@ -2522,14 +2510,14 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 		if (Da(e), e.tag === 13) {
 			if (e = e.memoizedState, e = e === null ? null : e.dehydrated, !e) throw Error(a(317));
-			a: {
+			e: {
 				for (e = e.nextSibling, t = 0; e;) {
 					if (e.nodeType === 8) {
 						var n = e.data;
 						if (n === "/$") {
 							if (t === 0) {
 								xa = Oi(e.nextSibling);
-								break a;
+								break e;
 							}
 							t--;
 						} else n !== "$" && n !== "$!" && n !== "$?" || t++;
@@ -2574,8 +2562,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		throw e = Object.prototype.toString.call(t), Error(a(31, e === "[object Object]" ? "object with keys {" + Object.keys(t).join(", ") + "}" : e));
 	}
 	function Fa(e) {
-		var t = e._init;
-		return t(e._payload);
+		return (0, e._init)(e._payload);
 	}
 	function Ia(e) {
 		function t(t, n) {
@@ -2621,11 +2608,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				switch (t.$$typeof) {
 					case w: return n = Xl(t.type, t.key, t.props, null, e.mode, n), n.ref = Na(e, null, t), n.return = e, n;
 					case T: return t = eu(t, e.mode, n), t.return = e, t;
-					case F:
-						var r = t._init;
-						return f(e, r(t._payload), n);
+					case F: return f(e, (0, t._init)(t._payload), n);
 				}
-				if (_e(t) || te(t)) return t = Zl(t, e.mode, n, null), t.return = e, t;
+				if (ye(t) || ne(t)) return t = Zl(t, e.mode, n, null), t.return = e, t;
 				Pa(e, t);
 			}
 			return null;
@@ -2639,7 +2624,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					case T: return n.key === i ? u(e, t, n, r) : null;
 					case F: return i = n._init, p(e, t, i(n._payload), r);
 				}
-				if (_e(n) || te(n)) return i === null ? d(e, t, n, r, null) : null;
+				if (ye(n) || ne(n)) return i === null ? d(e, t, n, r, null) : null;
 				Pa(e, n);
 			}
 			return null;
@@ -2654,7 +2639,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						var a = r._init;
 						return m(e, t, n, a(r._payload), i);
 				}
-				if (_e(r) || te(r)) return e = e.get(n) || null, d(t, e, r, i, null);
+				if (ye(r) || ne(r)) return e = e.get(n) || null, d(t, e, r, i, null);
 				Pa(t, r);
 			}
 			return null;
@@ -2680,7 +2665,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			}), q && ga(i, h), l;
 		}
 		function g(i, s, c, l) {
-			var u = te(c);
+			var u = ne(c);
 			if (typeof u != "function") throw Error(a(150));
 			if (c = u.call(c), c == null) throw Error(a(151));
 			for (var d = u = null, h = s, g = s = 0, _ = null, v = c.next(); h !== null && !v.done; g++, v = c.next()) {
@@ -2706,17 +2691,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			if (typeof a == "object" && a && a.type === E && a.key === null && (a = a.props.children), typeof a == "object" && a) {
 				switch (a.$$typeof) {
 					case w:
-						a: {
+						e: {
 							for (var c = a.key, l = r; l !== null;) {
 								if (l.key === c) {
 									if (c = a.type, c === E) {
 										if (l.tag === 7) {
 											n(e, l.sibling), r = i(l, a.props.children), r.return = e, e = r;
-											break a;
+											break e;
 										}
 									} else if (l.elementType === c || typeof c == "object" && c && c.$$typeof === F && Fa(c) === l.type) {
 										n(e, l.sibling), r = i(l, a.props), r.ref = Na(e, l, a), r.return = e, e = r;
-										break a;
+										break e;
 									}
 									n(e, l);
 									break;
@@ -2727,12 +2712,12 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						}
 						return s(e);
 					case T:
-						a: {
+						e: {
 							for (l = a.key; r !== null;) {
 								if (r.key === l) {
 									if (r.tag === 4 && r.stateNode.containerInfo === a.containerInfo && r.stateNode.implementation === a.implementation) {
 										n(e, r.sibling), r = i(r, a.children || []), r.return = e, e = r;
-										break a;
+										break e;
 									}
 									n(e, r);
 									break;
@@ -2744,8 +2729,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						return s(e);
 					case F: return l = a._init, _(e, r, l(a._payload), o);
 				}
-				if (_e(a)) return h(e, r, a, o);
-				if (te(a)) return g(e, r, a, o);
+				if (ye(a)) return h(e, r, a, o);
+				if (ne(a)) return g(e, r, a, o);
 				Pa(e, a);
 			}
 			return typeof a == "string" && a !== "" || typeof a == "number" ? (a = "" + a, r !== null && r.tag === 6 ? (n(e, r.sibling), r = i(r, a), r.return = e, e = r) : (n(e, r), r = $l(a, e.mode, o), r.return = e, e = r), s(e)) : n(e, r);
@@ -2901,21 +2886,21 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						callback: s.callback,
 						next: null
 					});
-					a: {
+					e: {
 						var m = e, h = s;
 						switch (f = t, p = n, h.tag) {
 							case 1:
 								if (m = h.payload, typeof m == "function") {
 									d = m.call(p, d, f);
-									break a;
+									break e;
 								}
 								d = m;
-								break a;
+								break e;
 							case 3: m.flags = m.flags & -65537 | 128;
 							case 0:
-								if (m = h.payload, f = typeof m == "function" ? m.call(p, d, f) : m, f == null) break a;
-								d = L({}, d, f);
-								break a;
+								if (m = h.payload, f = typeof m == "function" ? m.call(p, d, f) : m, f == null) break e;
+								d = I({}, d, f);
+								break e;
 							case 2: Qa = !0;
 						}
 					}
@@ -2960,9 +2945,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		switch (K(uo, t), K(lo, e), K(co, so), e = t.nodeType, e) {
 			case 9:
 			case 11:
-				t = (t = t.documentElement) ? t.namespaceURI : we(null, "");
+				t = (t = t.documentElement) ? t.namespaceURI : Te(null, "");
 				break;
-			default: e = e === 8 ? t.parentNode : t, t = e.namespaceURI || null, e = e.tagName, t = we(t, e);
+			default: e = e === 8 ? t.parentNode : t, t = e.namespaceURI || null, e = e.tagName, t = Te(t, e);
 		}
 		G(co), K(co, t);
 	}
@@ -2971,7 +2956,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	function ho(e) {
 		fo(uo.current);
-		var t = fo(co.current), n = we(t, e.type);
+		var t = fo(co.current), n = Te(t, e.type);
 		t !== n && (K(lo, e), K(co, n));
 	}
 	function go(e) {
@@ -3450,17 +3435,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	};
 	function _s(e, t) {
 		if (e && e.defaultProps) {
-			for (var n in t = L({}, t), e = e.defaultProps, e) t[n] === void 0 && (t[n] = e[n]);
+			for (var n in t = I({}, t), e = e.defaultProps, e) t[n] === void 0 && (t[n] = e[n]);
 			return t;
 		}
 		return t;
 	}
 	function vs(e, t, n, r) {
-		t = e.memoizedState, n = n(r, t), n = n == null ? t : L({}, t, n), e.memoizedState = n, e.lanes === 0 && (e.updateQueue.baseState = n);
+		t = e.memoizedState, n = n(r, t), n = n == null ? t : I({}, t, n), e.memoizedState = n, e.lanes === 0 && (e.updateQueue.baseState = n);
 	}
 	var ys = {
 		isMounted: function(e) {
-			return (e = e._reactInternals) ? it(e) === e : !1;
+			return (e = e._reactInternals) ? V(e) === e : !1;
 		},
 		enqueueSetState: function(e, t, n) {
 			e = e._reactInternals;
@@ -3498,7 +3483,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		try {
 			var n = "", r = t;
 			do
-				n += ae(r), r = r.return;
+				n += oe(r), r = r.return;
 			while (r);
 			var i = n;
 		} catch (e) {
@@ -3613,7 +3598,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				transitions: null
 			}, K(Kc, Gc), Gc |= n;
 			else {
-				if (!(n & 1073741824)) return e = a === null ? n : a.baseLanes | n, t.lanes = t.childLanes = 1073741824, t.memoizedState = {
+				if (!(n & 0x40000000)) return e = a === null ? n : a.baseLanes | n, t.lanes = t.childLanes = 0x40000000, t.memoizedState = {
 					baseLanes: e,
 					cachePool: null,
 					transitions: null
@@ -3688,7 +3673,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	function Js(e, t, n) {
 		var r = t.pendingProps, i = J.current, a = !1, o = !!(t.flags & 128), s;
-		if ((s = o) || (s = e !== null && e.memoizedState === null ? !1 : !!(i & 2)), s ? (a = !0, t.flags &= -129) : (e === null || e.memoizedState !== null) && (i |= 1), K(J, i & 1), e === null) return Ea(t), e = t.memoizedState, e !== null && (e = e.dehydrated, e !== null) ? (t.lanes = t.mode & 1 ? e.data === "$!" ? 8 : 1073741824 : 1, null) : (o = r.children, e = r.fallback, a ? (r = t.mode, a = t.child, o = {
+		if ((s = o) || (s = e !== null && e.memoizedState === null ? !1 : !!(i & 2)), s ? (a = !0, t.flags &= -129) : (e === null || e.memoizedState !== null) && (i |= 1), K(J, i & 1), e === null) return Ea(t), e = t.memoizedState, e !== null && (e = e.dehydrated, e !== null) ? (t.lanes = t.mode & 1 ? e.data === "$!" ? 8 : 0x40000000 : 1, null) : (o = r.children, e = r.fallback, a ? (r = t.mode, a = t.child, o = {
 			mode: "hidden",
 			children: o
 		}, !(r & 1) && a !== null ? (a.childLanes = 0, a.pendingProps = o) : a = Ql(o, r, 0, null), e = Zl(e, r, n, null), a.return = t, e.return = t, a.sibling = e, t.child = a, t.child.memoizedState = qs(n), t.memoizedState = Ks, e) : Ys(t, o));
@@ -3699,7 +3684,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				mode: "hidden",
 				children: r.children
 			};
-			return !(o & 1) && t.child !== i ? (r = t.child, r.childLanes = 0, r.pendingProps = c, t.deletions = null) : (r = Yl(i, c), r.subtreeFlags = i.subtreeFlags & 14680064), s === null ? (a = Zl(a, o, n, null), a.flags |= 2) : a = Yl(s, a), a.return = t, r.return = t, r.sibling = a, t.child = r, r = a, a = t.child, o = e.child.memoizedState, o = o === null ? qs(n) : {
+			return !(o & 1) && t.child !== i ? (r = t.child, r.childLanes = 0, r.pendingProps = c, t.deletions = null) : (r = Yl(i, c), r.subtreeFlags = i.subtreeFlags & 0xe00000), s === null ? (a = Zl(a, o, n, null), a.flags |= 2) : a = Yl(s, a), a.return = t, r.return = t, r.sibling = a, t.child = r, r = a, a = t.child, o = e.child.memoizedState, o = o === null ? qs(n) : {
 				baseLanes: o.baseLanes | n,
 				cachePool: null,
 				transitions: o.transitions
@@ -3792,16 +3777,16 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var r = t.pendingProps, i = r.revealOrder, a = r.tail;
 		if (Fs(e, t, r.children, n), r = J.current, r & 2) r = r & 1 | 2, t.flags |= 128;
 		else {
-			if (e !== null && e.flags & 128) a: for (e = t.child; e !== null;) {
+			if (e !== null && e.flags & 128) e: for (e = t.child; e !== null;) {
 				if (e.tag === 13) e.memoizedState !== null && Qs(e, n, t);
 				else if (e.tag === 19) Qs(e, n, t);
 				else if (e.child !== null) {
 					e.child.return = e, e = e.child;
 					continue;
 				}
-				if (e === t) break a;
+				if (e === t) break;
 				for (; e.sibling === null;) {
-					if (e.return === null || e.return === t) break a;
+					if (e.return === null || e.return === t) break e;
 					e = e.return;
 				}
 				e.sibling.return = e.return, e = e.sibling;
@@ -3898,17 +3883,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			var a = null;
 			switch (n) {
 				case "input":
-					i = me(e, i), r = me(e, r), a = [];
+					i = he(e, i), r = he(e, r), a = [];
 					break;
 				case "select":
-					i = L({}, i, { value: void 0 }), r = L({}, r, { value: void 0 }), a = [];
+					i = I({}, i, { value: void 0 }), r = I({}, r, { value: void 0 }), a = [];
 					break;
 				case "textarea":
-					i = ye(e, i), r = ye(e, r), a = [];
+					i = be(e, i), r = be(e, r), a = [];
 					break;
 				default: typeof i.onClick != "function" && typeof r.onClick == "function" && (e.onclick = vi);
 			}
-			Ne(n, r);
+			Pe(n, r);
 			var o;
 			for (u in n = null, i) if (!r.hasOwnProperty(u) && i.hasOwnProperty(u) && i[u] != null) {
 				if (u === "style") {
@@ -3949,7 +3934,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	function cc(e) {
 		var t = e.alternate !== null && e.alternate.child === e.child, n = 0, r = 0;
-		if (t) for (var i = e.child; i !== null;) n |= i.lanes | i.childLanes, r |= i.subtreeFlags & 14680064, r |= i.flags & 14680064, i.return = e, i = i.sibling;
+		if (t) for (var i = e.child; i !== null;) n |= i.lanes | i.childLanes, r |= i.subtreeFlags & 0xe00000, r |= i.flags & 0xe00000, i.return = e, i = i.sibling;
 		else for (i = e.child; i !== null;) n |= i.lanes | i.childLanes, r |= i.subtreeFlags, r |= i.flags, i.return = e, i = i.sibling;
 		return e.subtreeFlags |= r, e.childLanes = n, t;
 	}
@@ -4005,23 +3990,23 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 								W("toggle", r);
 								break;
 							case "input":
-								z(r, o), W("invalid", r);
+								ge(r, o), W("invalid", r);
 								break;
 							case "select":
 								r._wrapperState = { wasMultiple: !!o.multiple }, W("invalid", r);
 								break;
-							case "textarea": be(r, o), W("invalid", r);
+							case "textarea": xe(r, o), W("invalid", r);
 						}
-						for (var c in Ne(n, o), i = null, o) if (o.hasOwnProperty(c)) {
+						for (var c in Pe(n, o), i = null, o) if (o.hasOwnProperty(c)) {
 							var l = o[c];
 							c === "children" ? typeof l == "string" ? r.textContent !== l && (!0 !== o.suppressHydrationWarning && _i(r.textContent, l, e), i = ["children", l]) : typeof l == "number" && r.textContent !== "" + l && (!0 !== o.suppressHydrationWarning && _i(r.textContent, l, e), i = ["children", "" + l]) : s.hasOwnProperty(c) && l != null && c === "onScroll" && W("scroll", r);
 						}
 						switch (n) {
 							case "input":
-								de(r), V(r, o, !0);
+								fe(r), ve(r, o, !0);
 								break;
 							case "textarea":
-								de(r), Se(r);
+								fe(r), Ce(r);
 								break;
 							case "select":
 							case "option": break;
@@ -4029,9 +4014,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						}
 						r = i, t.updateQueue = r, r !== null && (t.flags |= 4);
 					} else {
-						c = i.nodeType === 9 ? i : i.ownerDocument, e === "http://www.w3.org/1999/xhtml" && (e = Ce(n)), e === "http://www.w3.org/1999/xhtml" ? n === "script" ? (e = c.createElement("div"), e.innerHTML = "<script><\/script>", e = e.removeChild(e.firstChild)) : typeof r.is == "string" ? e = c.createElement(n, { is: r.is }) : (e = c.createElement(n), n === "select" && (c = e, r.multiple ? c.multiple = !0 : r.size && (c.size = r.size))) : e = c.createElementNS(e, n), e[ji] = t, e[Mi] = r, ic(e, t, !1, !1), t.stateNode = e;
-						a: {
-							switch (c = Pe(n, r), n) {
+						c = i.nodeType === 9 ? i : i.ownerDocument, e === "http://www.w3.org/1999/xhtml" && (e = we(n)), e === "http://www.w3.org/1999/xhtml" ? n === "script" ? (e = c.createElement("div"), e.innerHTML = "<script><\/script>", e = e.removeChild(e.firstChild)) : typeof r.is == "string" ? e = c.createElement(n, { is: r.is }) : (e = c.createElement(n), n === "select" && (c = e, r.multiple ? c.multiple = !0 : r.size && (c.size = r.size))) : e = c.createElementNS(e, n), e[ji] = t, e[Mi] = r, ic(e, t, !1, !1), t.stateNode = e;
+						e: {
+							switch (c = Fe(n, r), n) {
 								case "dialog":
 									W("cancel", e), W("close", e), i = r;
 									break;
@@ -4057,35 +4042,35 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 									W("toggle", e), i = r;
 									break;
 								case "input":
-									z(e, r), i = me(e, r), W("invalid", e);
+									ge(e, r), i = he(e, r), W("invalid", e);
 									break;
 								case "option":
 									i = r;
 									break;
 								case "select":
-									e._wrapperState = { wasMultiple: !!r.multiple }, i = L({}, r, { value: void 0 }), W("invalid", e);
+									e._wrapperState = { wasMultiple: !!r.multiple }, i = I({}, r, { value: void 0 }), W("invalid", e);
 									break;
 								case "textarea":
-									be(e, r), i = ye(e, r), W("invalid", e);
+									xe(e, r), i = be(e, r), W("invalid", e);
 									break;
 								default: i = r;
 							}
-							for (o in Ne(n, i), l = i, l) if (l.hasOwnProperty(o)) {
+							for (o in Pe(n, i), l = i, l) if (l.hasOwnProperty(o)) {
 								var u = l[o];
-								o === "style" ? je(e, u) : o === "dangerouslySetInnerHTML" ? (u = u ? u.__html : void 0, u != null && Ee(e, u)) : o === "children" ? typeof u == "string" ? (n !== "textarea" || u !== "") && De(e, u) : typeof u == "number" && De(e, "" + u) : o !== "suppressContentEditableWarning" && o !== "suppressHydrationWarning" && o !== "autoFocus" && (s.hasOwnProperty(o) ? u != null && o === "onScroll" && W("scroll", e) : u != null && S(e, o, u, c));
+								o === "style" ? Me(e, u) : o === "dangerouslySetInnerHTML" ? (u = u ? u.__html : void 0, u != null && De(e, u)) : o === "children" ? typeof u == "string" ? (n !== "textarea" || u !== "") && Oe(e, u) : typeof u == "number" && Oe(e, "" + u) : o !== "suppressContentEditableWarning" && o !== "suppressHydrationWarning" && o !== "autoFocus" && (s.hasOwnProperty(o) ? u != null && o === "onScroll" && W("scroll", e) : u != null && S(e, o, u, c));
 							}
 							switch (n) {
 								case "input":
-									de(e), V(e, r, !1);
+									fe(e), ve(e, r, !1);
 									break;
 								case "textarea":
-									de(e), Se(e);
+									fe(e), Ce(e);
 									break;
 								case "option":
-									r.value != null && e.setAttribute("value", "" + ce(r.value));
+									r.value != null && e.setAttribute("value", "" + le(r.value));
 									break;
 								case "select":
-									e.multiple = !!r.multiple, o = r.value, o == null ? r.defaultValue != null && ve(e, !!r.multiple, r.defaultValue, !0) : ve(e, !!r.multiple, o, !1);
+									e.multiple = !!r.multiple, o = r.value, o == null ? r.defaultValue != null && B(e, !!r.multiple, r.defaultValue, !0) : B(e, !!r.multiple, o, !1);
 									break;
 								default: typeof i.onClick == "function" && (e.onclick = vi);
 							}
@@ -4095,10 +4080,10 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 								case "select":
 								case "textarea":
 									r = !!r.autoFocus;
-									break a;
+									break e;
 								case "img":
 									r = !0;
-									break a;
+									break e;
 								default: r = !1;
 							}
 						}
@@ -4146,7 +4131,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					else {
 						if (qc !== 0 || e !== null && e.flags & 128) for (e = t.child; e !== null;) {
 							if (c = _o(e), c !== null) {
-								for (t.flags |= 128, sc(o, !1), r = c.updateQueue, r !== null && (t.updateQueue = r, t.flags |= 4), t.subtreeFlags = 0, r = n, n = t.child; n !== null;) o = n, e = r, o.flags &= 14680066, c = o.alternate, c === null ? (o.childLanes = 0, o.lanes = e, o.child = null, o.subtreeFlags = 0, o.memoizedProps = null, o.memoizedState = null, o.updateQueue = null, o.dependencies = null, o.stateNode = null) : (o.childLanes = c.childLanes, o.lanes = c.lanes, o.child = c.child, o.subtreeFlags = 0, o.deletions = null, o.memoizedProps = c.memoizedProps, o.memoizedState = c.memoizedState, o.updateQueue = c.updateQueue, o.type = c.type, e = c.dependencies, o.dependencies = e === null ? null : {
+								for (t.flags |= 128, sc(o, !1), r = c.updateQueue, r !== null && (t.updateQueue = r, t.flags |= 4), t.subtreeFlags = 0, r = n, n = t.child; n !== null;) o = n, e = r, o.flags &= 0xe00002, c = o.alternate, c === null ? (o.childLanes = 0, o.lanes = e, o.child = null, o.subtreeFlags = 0, o.memoizedProps = null, o.memoizedState = null, o.updateQueue = null, o.dependencies = null, o.stateNode = null) : (o.childLanes = c.childLanes, o.lanes = c.lanes, o.child = c.child, o.subtreeFlags = 0, o.deletions = null, o.memoizedProps = c.memoizedProps, o.memoizedState = c.memoizedState, o.updateQueue = c.updateQueue, o.type = c.type, e = c.dependencies, o.dependencies = e === null ? null : {
 									lanes: e.lanes,
 									firstContext: e.firstContext
 								}), n = n.sibling;
@@ -4160,14 +4145,14 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					if (!r) {
 						if (e = _o(c), e !== null) {
 							if (t.flags |= 128, r = !0, n = e.updateQueue, n !== null && (t.updateQueue = n, t.flags |= 4), sc(o, !0), o.tail === null && o.tailMode === "hidden" && !c.alternate && !q) return cc(t), null;
-						} else 2 * H() - o.renderingStartTime > tl && n !== 1073741824 && (t.flags |= 128, r = !0, sc(o, !1), t.lanes = 4194304);
+						} else 2 * H() - o.renderingStartTime > tl && n !== 0x40000000 && (t.flags |= 128, r = !0, sc(o, !1), t.lanes = 4194304);
 					}
 					o.isBackwards ? (c.sibling = t.child, t.child = c) : (n = o.last, n === null ? t.child = c : n.sibling = c, o.last = c);
 				}
 				return o.tail === null ? (cc(t), null) : (t = o.tail, o.rendering = t, o.tail = t.sibling, o.renderingStartTime = H(), t.sibling = null, n = J.current, K(J, r ? n & 1 | 2 : n & 1), t);
 			case 22:
-			case 23: return Tl(), r = t.memoizedState !== null, e !== null && e.memoizedState !== null !== r && (t.flags |= 8192), r && t.mode & 1 ? Gc & 1073741824 && (cc(t), t.subtreeFlags & 6 && (t.flags |= 8192)) : cc(t), null;
-			case 24: return null;
+			case 23: return Tl(), r = t.memoizedState !== null, e !== null && e.memoizedState !== null !== r && (t.flags |= 8192), r && t.mode & 1 ? Gc & 0x40000000 && (cc(t), t.subtreeFlags & 6 && (t.flags |= 8192)) : cc(t), null;
+			case 24:
 			case 25: return null;
 		}
 		throw Error(a(156, t.tag));
@@ -4188,7 +4173,6 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case 10: return Wa(t.type._context), null;
 			case 22:
 			case 23: return Tl(), null;
-			case 24: return null;
 			default: return null;
 		}
 	}
@@ -4218,7 +4202,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				start: e.selectionStart,
 				end: e.selectionEnd
 			};
-			else a: {
+			else e: {
 				n = (n = e.ownerDocument) && n.defaultView || window;
 				var r = n.getSelection && n.getSelection();
 				if (r && r.rangeCount !== 0) {
@@ -4229,13 +4213,13 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						n.nodeType, o.nodeType;
 					} catch {
 						n = null;
-						break a;
+						break e;
 					}
 					var s = 0, c = -1, l = -1, u = 0, d = 0, f = e, p = null;
-					b: for (;;) {
+					t: for (;;) {
 						for (var m; f !== n || i !== 0 && f.nodeType !== 3 || (c = s + i), f !== o || r !== 0 && f.nodeType !== 3 || (l = s + r), f.nodeType === 3 && (s += f.nodeValue.length), (m = f.firstChild) !== null;) p = f, f = m;
 						for (;;) {
-							if (f === e) break b;
+							if (f === e) break t;
 							if (p === n && ++u === i && (c = s), p === o && ++d === r && (l = s), (m = f.nextSibling) !== null) break;
 							f = p, p = f.parentNode;
 						}
@@ -4320,13 +4304,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var t = e.ref;
 		if (t !== null) {
 			var n = e.stateNode;
-			switch (e.tag) {
-				case 5:
-					e = n;
-					break;
-				default: e = n;
-			}
-			typeof t == "function" ? t(e) : t.current = e;
+			e.tag, e = n, typeof t == "function" ? t(e) : t.current = e;
 		}
 	}
 	function xc(e) {
@@ -4337,13 +4315,13 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		return e.tag === 5 || e.tag === 3 || e.tag === 4;
 	}
 	function Cc(e) {
-		a: for (;;) {
+		e: for (;;) {
 			for (; e.sibling === null;) {
 				if (e.return === null || Sc(e.return)) return null;
 				e = e.return;
 			}
 			for (e.sibling.return = e.return, e = e.sibling; e.tag !== 5 && e.tag !== 6 && e.tag !== 18;) {
-				if (e.flags & 2 || e.child === null || e.tag === 4) continue a;
+				if (e.flags & 2 || e.child === null || e.tag === 4) continue e;
 				e.child.return = e, e = e.child;
 			}
 			if (!(e.flags & 2)) return e.stateNode;
@@ -4426,17 +4404,15 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			var i = n[r];
 			try {
 				var o = e, s = t, c = s;
-				a: for (; c !== null;) {
+				e: for (; c !== null;) {
 					switch (c.tag) {
 						case 5:
 							Ec = c.stateNode, Dc = !1;
-							break a;
+							break e;
 						case 3:
-							Ec = c.stateNode.containerInfo, Dc = !0;
-							break a;
 						case 4:
 							Ec = c.stateNode.containerInfo, Dc = !0;
-							break a;
+							break e;
 					}
 					c = c.return;
 				}
@@ -4477,7 +4453,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				if (jc(t, e), Nc(e), r & 512 && n !== null && mc(n, n.return), e.flags & 32) {
 					var i = e.stateNode;
 					try {
-						De(i, "");
+						Oe(i, "");
 					} catch (t) {
 						$(e, e.return, t);
 					}
@@ -4485,24 +4461,24 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				if (r & 4 && (i = e.stateNode, i != null)) {
 					var o = e.memoizedProps, s = n === null ? o : n.memoizedProps, c = e.type, l = e.updateQueue;
 					if (e.updateQueue = null, l !== null) try {
-						c === "input" && o.type === "radio" && o.name != null && he(i, o), Pe(c, s);
-						var u = Pe(c, o);
+						c === "input" && o.type === "radio" && o.name != null && R(i, o), Fe(c, s);
+						var u = Fe(c, o);
 						for (s = 0; s < l.length; s += 2) {
 							var d = l[s], f = l[s + 1];
-							d === "style" ? je(i, f) : d === "dangerouslySetInnerHTML" ? Ee(i, f) : d === "children" ? De(i, f) : S(i, d, f, u);
+							d === "style" ? Me(i, f) : d === "dangerouslySetInnerHTML" ? De(i, f) : d === "children" ? Oe(i, f) : S(i, d, f, u);
 						}
 						switch (c) {
 							case "input":
-								B(i, o);
+								_e(i, o);
 								break;
 							case "textarea":
-								xe(i, o);
+								Se(i, o);
 								break;
 							case "select":
 								var p = i._wrapperState.wasMultiple;
 								i._wrapperState.wasMultiple = !!o.multiple;
 								var m = o.value;
-								m == null ? p !== !!o.multiple && (o.defaultValue == null ? ve(i, !!o.multiple, o.multiple ? [] : "", !1) : ve(i, !!o.multiple, o.defaultValue, !0)) : ve(i, !!o.multiple, m, !1);
+								m == null ? p !== !!o.multiple && (o.defaultValue == null ? B(i, !!o.multiple, o.multiple ? [] : "", !1) : B(i, !!o.multiple, o.defaultValue, !0)) : B(i, !!o.multiple, m, !1);
 						}
 						i[Mi] = o;
 					} catch (t) {
@@ -4569,12 +4545,12 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						}
 						d = d.sibling;
 					}
-					a: for (d = null, f = e;;) {
+					e: for (d = null, f = e;;) {
 						if (f.tag === 5) {
 							if (d === null) {
 								d = f;
 								try {
-									i = f.stateNode, u ? (o = i.style, typeof o.setProperty == "function" ? o.setProperty("display", "none", "important") : o.display = "none") : (c = f.stateNode, l = f.memoizedProps.style, s = l != null && l.hasOwnProperty("display") ? l.display : null, c.style.display = Ae("display", s));
+									i = f.stateNode, u ? (o = i.style, typeof o.setProperty == "function" ? o.setProperty("display", "none", "important") : o.display = "none") : (c = f.stateNode, l = f.memoizedProps.style, s = l != null && l.hasOwnProperty("display") ? l.display : null, c.style.display = je("display", s));
 								} catch (t) {
 									$(e, e.return, t);
 								}
@@ -4589,9 +4565,9 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 							f.child.return = f, f = f.child;
 							continue;
 						}
-						if (f === e) break a;
+						if (f === e) break;
 						for (; f.sibling === null;) {
-							if (f.return === null || f.return === e) break a;
+							if (f.return === null || f.return === e) break e;
 							d === f && (d = null), f = f.return;
 						}
 						d === f && (d = null), f.sibling.return = f.return, f = f.sibling;
@@ -4609,11 +4585,11 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var t = e.flags;
 		if (t & 2) {
 			try {
-				a: {
+				e: {
 					for (var n = e.return; n !== null;) {
 						if (Sc(n)) {
 							var r = n;
-							break a;
+							break e;
 						}
 						n = n.return;
 					}
@@ -4622,7 +4598,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				switch (r.tag) {
 					case 5:
 						var i = r.stateNode;
-						r.flags & 32 && (De(i, ""), r.flags &= -33), Tc(e, Cc(e), i);
+						r.flags & 32 && (Oe(i, ""), r.flags &= -33), Tc(e, Cc(e), i);
 						break;
 					case 3:
 					case 4:
@@ -4687,8 +4663,6 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 							if (s !== null) {
 								if (n = null, t.child !== null) switch (t.child.tag) {
 									case 5:
-										n = t.child.stateNode;
-										break;
 									case 1: n = t.child.stateNode;
 								}
 								oo(t, s, n);
@@ -4710,8 +4684,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 								}
 							}
 							break;
-						case 6: break;
-						case 4: break;
+						case 6:
+						case 4:
 						case 12: break;
 						case 13:
 							if (t.memoizedState === null) {
@@ -4819,7 +4793,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			X = t.return;
 		}
 	}
-	var zc = Math.ceil, Bc = C.ReactCurrentDispatcher, Vc = C.ReactCurrentOwner, Hc = C.ReactCurrentBatchConfig, Z = 0, Uc = null, Q = null, Wc = 0, Gc = 0, Kc = Ui(0), qc = 0, Jc = null, Yc = 0, Xc = 0, Zc = 0, Qc = null, $c = null, el = 0, tl = Infinity, nl = null, rl = !1, il = null, al = null, ol = !1, sl = null, cl = 0, ll = 0, ul = null, dl = -1, fl = 0;
+	var zc = Math.ceil, Bc = C.ReactCurrentDispatcher, Vc = C.ReactCurrentOwner, Hc = C.ReactCurrentBatchConfig, Z = 0, Uc = null, Q = null, Wc = 0, Gc = 0, Kc = Ui(0), qc = 0, Jc = null, Yc = 0, Xc = 0, Zc = 0, Qc = null, $c = null, el = 0, tl = 1e400, nl = null, rl = !1, il = null, al = null, ol = !1, sl = null, cl = 0, ll = 0, ul = null, dl = -1, fl = 0;
 	function pl() {
 		return Z & 6 ? H() : dl === -1 ? dl = H() : dl;
 	}
@@ -4895,7 +4869,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						Fl(e, $c, nl);
 						break;
 					case 3:
-						if (xl(e, r), (r & 130023424) === r && (t = el + 500 - H(), 10 < t)) {
+						if (xl(e, r), (r & 0x7c00000) === r && (t = el + 500 - H(), 10 < t)) {
 							if (At(e, 0) !== 0) break;
 							if (i = e.suspendedLanes, (i & r) !== r) {
 								pl(), e.pingedLanes |= e.suspendedLanes & i;
@@ -5022,8 +4996,6 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					mo();
 					break;
 				case 13:
-					G(J);
-					break;
 				case 19:
 					G(J);
 					break;
@@ -5064,7 +5036,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 					qc = 1, Jc = t, Q = null;
 					break;
 				}
-				a: {
+				e: {
 					var o = e, s = n.return, c = n, l = t;
 					if (t = Wc, c.flags |= 32768, typeof l == "object" && l && typeof l.then == "function") {
 						var u = l, d = c, f = d.tag;
@@ -5080,18 +5052,18 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 								var g = /* @__PURE__ */ new Set();
 								g.add(l), t.updateQueue = g;
 							} else h.add(l);
-							break a;
+							break e;
 						}
 						if (!(t & 1)) {
 							As(o, u, t), kl();
-							break a;
+							break e;
 						}
 						l = Error(a(426));
 					} else if (q && c.mode & 1) {
 						var _ = js(s);
 						if (_ !== null) {
 							!(_.flags & 65536) && (_.flags |= 256), Ms(_, s, c, o, t), ja(ws(l, c));
-							break a;
+							break e;
 						}
 					}
 					o = l = ws(l, c), qc !== 4 && (qc = 2), Qc === null ? Qc = [o] : Qc.push(o), o = s;
@@ -5101,7 +5073,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 								o.flags |= 65536, t &= -t, o.lanes |= t;
 								var v = Os(o, l, t);
 								io(o, v);
-								break a;
+								break e;
 							case 1:
 								c = l;
 								var y = o.type, b = o.stateNode;
@@ -5109,7 +5081,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 									o.flags |= 65536, t &= -t, o.lanes |= t;
 									var x = ks(o, c, t);
 									io(o, x);
-									break a;
+									break e;
 								}
 						}
 						o = o.return;
@@ -5128,7 +5100,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		return Bc.current = ps, e === null ? ps : e;
 	}
 	function kl() {
-		(qc === 0 || qc === 3 || qc === 2) && (qc = 4), Uc === null || !(Yc & 268435455) && !(Xc & 268435455) || xl(Uc, Wc);
+		(qc === 0 || qc === 3 || qc === 2) && (qc = 4), Uc === null || !(Yc & 0xfffffff) && !(Xc & 0xfffffff) || xl(Uc, Wc);
 	}
 	function Al(e, t) {
 		var n = Z;
@@ -5272,7 +5244,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 							}
 						}
 						if (o.subtreeFlags & 2064 && s !== null) s.return = o, X = s;
-						else b: for (; X !== null;) {
+						else for (; X !== null;) {
 							if (o = X, o.flags & 2048) switch (o.tag) {
 								case 0:
 								case 11:
@@ -5281,7 +5253,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 							var v = o.sibling;
 							if (v !== null) {
 								v.return = o.return, X = v;
-								break b;
+								break;
 							}
 							X = o.return;
 						}
@@ -5291,7 +5263,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 						s = X;
 						var b = s.child;
 						if (s.subtreeFlags & 2064 && b !== null) b.return = s, X = b;
-						else b: for (s = y; X !== null;) {
+						else for (s = y; X !== null;) {
 							if (c = X, c.flags & 2048) try {
 								switch (c.tag) {
 									case 0:
@@ -5303,12 +5275,12 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 							}
 							if (c === s) {
 								X = null;
-								break b;
+								break;
 							}
 							var x = c.sibling;
 							if (x !== null) {
 								x.return = c.return, X = x;
-								break b;
+								break;
 							}
 							X = c.return;
 						}
@@ -5347,10 +5319,10 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	function zl(e, t, n) {
 		var r = e.pingCache;
-		r !== null && r.delete(t), t = pl(), e.pingedLanes |= e.suspendedLanes & n, Uc === e && (Wc & n) === n && (qc === 4 || qc === 3 && (Wc & 130023424) === Wc && 500 > H() - el ? El(e, 0) : Zc |= n), gl(e, t);
+		r !== null && r.delete(t), t = pl(), e.pingedLanes |= e.suspendedLanes & n, Uc === e && (Wc & n) === n && (qc === 4 || qc === 3 && (Wc & 0x7c00000) === Wc && 500 > H() - el ? El(e, 0) : Zc |= n), gl(e, t);
 	}
 	function Bl(e, t) {
-		t === 0 && (e.mode & 1 ? (t = Ot, Ot <<= 1, !(Ot & 130023424) && (Ot = 4194304)) : t = 1);
+		t === 0 && (e.mode & 1 ? (t = Ot, Ot <<= 1, !(Ot & 0x7c00000) && (Ot = 4194304)) : t = 1);
 		var n = pl();
 		e = Za(e, t), e !== null && (It(e, t, n), gl(e, n));
 	}
@@ -5390,20 +5362,20 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				return t.flags |= 1, typeof i == "object" && i && typeof i.render == "function" && i.$$typeof === void 0 ? (t.tag = 1, t.memoizedState = null, t.updateQueue = null, Yi(r) ? (o = !0, $i(t)) : o = !1, t.memoizedState = i.state !== null && i.state !== void 0 ? i.state : null, $a(t), i.updater = ys, t.stateNode = i, i._reactInternals = t, Cs(t, r, e, n), t = Us(null, t, r, !0, o, n)) : (t.tag = 0, q && o && va(t), Fs(null, t, i, n), t = t.child), t;
 			case 16:
 				r = t.elementType;
-				a: {
+				e: {
 					switch (tc(e, t), e = t.pendingProps, i = r._init, r = i(r._payload), t.type = r, i = t.tag = Jl(r), e = _s(r, e), i) {
 						case 0:
 							t = Vs(null, t, r, e, n);
-							break a;
+							break e;
 						case 1:
 							t = Hs(null, t, r, e, n);
-							break a;
+							break e;
 						case 11:
 							t = Is(null, t, r, e, n);
-							break a;
+							break e;
 						case 14:
 							t = Ls(null, t, r, _s(r.type, e), n);
-							break a;
+							break e;
 					}
 					throw Error(a(306, r, ""));
 				}
@@ -5411,7 +5383,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case 0: return r = t.type, i = t.pendingProps, i = t.elementType === r ? i : _s(r, i), Vs(e, t, r, i, n);
 			case 1: return r = t.type, i = t.pendingProps, i = t.elementType === r ? i : _s(r, i), Hs(e, t, r, i, n);
 			case 3:
-				a: {
+				e: {
 					if (Ws(t), e === null) throw Error(a(387));
 					r = t.pendingProps, o = t.memoizedState, i = o.element, eo(e, t), ao(t, r, null, n);
 					var s = t.memoizedState;
@@ -5424,17 +5396,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 							transitions: s.transitions
 						}, t.updateQueue.baseState = o, t.memoizedState = o, t.flags & 256) {
 							i = ws(Error(a(423)), t), t = Gs(e, t, r, n, i);
-							break a;
+							break e;
 						}
 						if (r !== i) {
 							i = ws(Error(a(424)), t), t = Gs(e, t, r, n, i);
-							break a;
+							break e;
 						}
 						for (xa = Oi(t.stateNode.containerInfo.firstChild), ba = t, q = !0, Sa = null, n = Ra(t, null, r, n), t.child = n; n;) n.flags = n.flags & -3 | 4096, n = n.sibling;
 					} else {
 						if (Aa(), r === i) {
 							t = nc(e, t, n);
-							break a;
+							break e;
 						}
 						Fs(e, t, r, n);
 					}
@@ -5447,15 +5419,15 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 			case 4: return po(t, t.stateNode.containerInfo), r = t.pendingProps, e === null ? t.child = La(t, null, r, n) : Fs(e, t, r, n), t.child;
 			case 11: return r = t.type, i = t.pendingProps, i = t.elementType === r ? i : _s(r, i), Is(e, t, r, i, n);
 			case 7: return Fs(e, t, t.pendingProps, n), t.child;
-			case 8: return Fs(e, t, t.pendingProps.children, n), t.child;
+			case 8:
 			case 12: return Fs(e, t, t.pendingProps.children, n), t.child;
 			case 10:
-				a: {
+				e: {
 					if (r = t.type._context, i = t.pendingProps, o = t.memoizedProps, s = i.value, K(za, r._currentValue), r._currentValue = s, o !== null) {
 						if (Dr(o.value, s)) {
 							if (o.children === i.children && !Ki.current) {
 								t = nc(e, t, n);
-								break a;
+								break e;
 							}
 						} else for (o = t.child, o !== null && (o.return = t); o !== null;) {
 							var c = o.dependencies;
@@ -5531,7 +5503,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	}
 	function Yl(e, t) {
 		var n = e.alternate;
-		return n === null ? (n = Kl(e.tag, t, e.key, e.mode), n.elementType = e.elementType, n.type = e.type, n.stateNode = e.stateNode, n.alternate = e, e.alternate = n) : (n.pendingProps = t, n.type = e.type, n.flags = 0, n.subtreeFlags = 0, n.deletions = null), n.flags = e.flags & 14680064, n.childLanes = e.childLanes, n.lanes = e.lanes, n.child = e.child, n.memoizedProps = e.memoizedProps, n.memoizedState = e.memoizedState, n.updateQueue = e.updateQueue, t = e.dependencies, n.dependencies = t === null ? null : {
+		return n === null ? (n = Kl(e.tag, t, e.key, e.mode), n.elementType = e.elementType, n.type = e.type, n.stateNode = e.stateNode, n.alternate = e, e.alternate = n) : (n.pendingProps = t, n.type = e.type, n.flags = 0, n.subtreeFlags = 0, n.deletions = null), n.flags = e.flags & 0xe00000, n.childLanes = e.childLanes, n.lanes = e.lanes, n.child = e.child, n.memoizedProps = e.memoizedProps, n.memoizedState = e.memoizedState, n.updateQueue = e.updateQueue, t = e.dependencies, n.dependencies = t === null ? null : {
 			lanes: t.lanes,
 			firstContext: t.firstContext
 		}, n.sibling = e.sibling, n.index = e.index, n.ref = e.ref, n;
@@ -5540,7 +5512,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		var s = 2;
 		if (r = e, typeof e == "function") ql(e) && (s = 1);
 		else if (typeof e == "string") s = 5;
-		else a: switch (e) {
+		else e: switch (e) {
 			case E: return Zl(n.children, i, o, t);
 			case D:
 				s = 8, i |= 8;
@@ -5553,19 +5525,19 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 				if (typeof e == "object" && e) switch (e.$$typeof) {
 					case k:
 						s = 10;
-						break a;
+						break e;
 					case A:
 						s = 9;
-						break a;
+						break e;
 					case j:
 						s = 11;
-						break a;
+						break e;
 					case P:
 						s = 14;
-						break a;
+						break e;
 					case F:
 						s = 16, r = null;
-						break a;
+						break e;
 				}
 				throw Error(a(130, e == null ? e : typeof e, ""));
 		}
@@ -5612,17 +5584,17 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	function iu(e) {
 		if (!e) return Wi;
 		e = e._reactInternals;
-		a: {
-			if (it(e) !== e || e.tag !== 1) throw Error(a(170));
+		e: {
+			if (V(e) !== e || e.tag !== 1) throw Error(a(170));
 			var t = e;
 			do {
 				switch (t.tag) {
 					case 3:
 						t = t.stateNode.context;
-						break a;
+						break e;
 					case 1: if (Yi(t.type)) {
 						t = t.stateNode.__reactInternalMemoizedMergedChildContext;
-						break a;
+						break e;
 					}
 				}
 				t = t.return;
@@ -5643,11 +5615,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		return n = iu(n), t.context === null ? t.context = n : t.pendingContext = n, t = to(a, o), t.payload = { element: e }, r = r === void 0 ? null : r, r !== null && (t.callback = r), e = no(i, t, o), e !== null && (hl(e, i, o, a), ro(e, i, o)), o;
 	}
 	function su(e) {
-		if (e = e.current, !e.child) return null;
-		switch (e.child.tag) {
-			case 5: return e.child.stateNode;
-			default: return e.child.stateNode;
-		}
+		return e = e.current, e.child ? (e.child.tag, e.child.stateNode) : null;
 	}
 	function cu(e, t) {
 		if (e = e.memoizedState, e !== null && e.dehydrated !== null) {
@@ -5759,8 +5727,8 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		}
 	}, Vt = function(e) {
 		if (e.tag === 13) {
-			var t = Za(e, 134217728);
-			t !== null && hl(t, e, 134217728, pl()), lu(e, 134217728);
+			var t = Za(e, 0x8000000);
+			t !== null && hl(t, e, 0x8000000, pl()), lu(e, 0x8000000);
 		}
 	}, Ht = function(e) {
 		if (e.tag === 13) {
@@ -5776,35 +5744,35 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 		} finally {
 			U = n;
 		}
-	}, Le = function(e, t, n) {
+	}, Re = function(e, t, n) {
 		switch (t) {
 			case "input":
-				if (B(e, n), t = n.name, n.type === "radio" && t != null) {
+				if (_e(e, n), t = n.name, n.type === "radio" && t != null) {
 					for (n = e; n.parentNode;) n = n.parentNode;
 					for (n = n.querySelectorAll("input[name=" + JSON.stringify("" + t) + "][type=\"radio\"]"), t = 0; t < n.length; t++) {
 						var r = n[t];
 						if (r !== e && r.form === e.form) {
 							var i = Bi(r);
 							if (!i) throw Error(a(90));
-							fe(r), B(r, i);
+							pe(r), _e(r, i);
 						}
 					}
 				}
 				break;
 			case "textarea":
-				xe(e, n);
+				Se(e, n);
 				break;
-			case "select": t = n.value, t != null && ve(e, !!n.multiple, t, !1);
+			case "select": t = n.value, t != null && B(e, !!n.multiple, t, !1);
 		}
-	}, Ue = Cl, We = wl;
+	}, We = Cl, Ge = wl;
 	var yu = {
 		usingClientEntryPoint: !1,
 		Events: [
 			Ri,
 			zi,
 			Bi,
-			Ve,
 			He,
+			Ue,
 			Cl
 		]
 	}, bu = {
@@ -6039,12 +6007,31 @@ var P = (e) => e.length === 0 ? "rooms" : e.length <= 2 ? e.join(" and ") : `${e
 function ee(e) {
 	return e ? `Away until ${N(e)}` : "Away";
 }
+// src/BackToSchedule.tsx
+function te({ text: e, busy: t, onClick: n }) {
+	return /* @__PURE__ */ (0, b.jsxs)("div", {
+		className: "holiday-row back-to-schedule",
+		children: [
+			/* @__PURE__ */ (0, b.jsx)(x, { name: "calendar-clock" }),
+			/* @__PURE__ */ (0, b.jsx)("span", {
+				className: "holiday-text",
+				children: e
+			}),
+			/* @__PURE__ */ (0, b.jsx)("button", {
+				className: "ghost",
+				disabled: t,
+				onClick: n,
+				children: "Back to schedule"
+			})
+		]
+	});
+}
 // src/Holiday.tsx
-var I = (e) => String(e).padStart(2, "0"), te = (e) => `${e.getFullYear()}-${I(e.getMonth() + 1)}-${I(e.getDate())}T${I(e.getHours())}:${I(e.getMinutes())}`;
-function L({ hasHeat: e, hasWater: t, frost: n, busy: r, onGo: i, onClose: a }) {
+var ne = (e) => String(e).padStart(2, "0"), I = (e) => `${e.getFullYear()}-${ne(e.getMonth() + 1)}-${ne(e.getDate())}T${ne(e.getHours())}:${ne(e.getMinutes())}`;
+function re({ hasHeat: e, hasWater: t, frost: n, busy: r, onGo: i, onClose: a }) {
 	let [o, s] = (0, c.useState)(() => {
 		let e = /* @__PURE__ */ new Date();
-		return e.setDate(e.getDate() + 7), e.setHours(14, 0, 0, 0), te(e);
+		return e.setDate(e.getDate() + 7), e.setHours(14, 0, 0, 0), I(e);
 	}), [l, u] = (0, c.useState)(!1);
 	v(!0, a), (0, c.useEffect)(() => {
 		let e = (e) => e.key === "Escape" && a();
@@ -6102,7 +6089,7 @@ function L({ hasHeat: e, hasWater: t, frost: n, busy: r, onGo: i, onClose: a }) 
 						className: "sheet-time",
 						type: "datetime-local",
 						value: o,
-						min: te(/* @__PURE__ */ new Date()),
+						min: I(/* @__PURE__ */ new Date()),
 						onChange: (e) => s(e.target.value)
 					})]
 				}),
@@ -6122,7 +6109,7 @@ function L({ hasHeat: e, hasWater: t, frost: n, busy: r, onGo: i, onClose: a }) 
 	});
 }
 // src/HaControls.tsx
-function ne({ value: e, unit: t = "°", status: n, icon: r, hot: i = !1 }) {
+function ie({ value: e, unit: t = "°", status: n, icon: r, hot: i = !1 }) {
 	return /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "page-header",
 		children: [/* @__PURE__ */ (0, b.jsxs)("span", {
@@ -6134,7 +6121,7 @@ function ne({ value: e, unit: t = "°", status: n, icon: r, hot: i = !1 }) {
 		})]
 	});
 }
-function R({ icon: e, title: t, value: n, valueClass: r = "", onClick: i, disabled: a, tooltip: o, children: s, right: c }) {
+function L({ icon: e, title: t, value: n, valueClass: r = "", onClick: i, disabled: a, tooltip: o, children: s, right: c }) {
 	let l = /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsxs)("span", {
 		className: "lrow-line",
 		children: [
@@ -6165,7 +6152,7 @@ function R({ icon: e, title: t, value: n, valueClass: r = "", onClick: i, disabl
 		children: l
 	});
 }
-function re({ value: e, disabled: t, pending: n, onStep: r, step: i = .5 }) {
+function ae({ value: e, disabled: t, pending: n, onStep: r, step: i = .5 }) {
 	return /* @__PURE__ */ (0, b.jsxs)("span", {
 		className: `row-step ${t ? "off" : ""}`,
 		children: [
@@ -6190,7 +6177,7 @@ function re({ value: e, disabled: t, pending: n, onStep: r, step: i = .5 }) {
 		]
 	});
 }
-function ie({ title: e, options: t, value: n, onPick: r, onClose: i }) {
+function oe({ title: e, options: t, value: n, onPick: r, onClose: i }) {
 	return v(!0, i), (0, c.useEffect)(() => {
 		let e = (e) => e.key === "Escape" && i();
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
@@ -6247,13 +6234,13 @@ function ie({ title: e, options: t, value: n, onPick: r, onClose: i }) {
 	});
 }
 // src/Overview.tsx
-var ae = [
+var se = [
 	30,
 	60,
 	120,
 	180
 ];
-function oe({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOpenRoom: a }) {
+function ce({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onOpenRoom: a }) {
 	let [o, s] = (0, c.useState)([]), [l, u] = (0, c.useState)("all");
 	(0, c.useEffect)(() => {
 		let t = e().connection.subscribeMessage((e) => s(e.rooms), { type: "hive_local/rooms/subscribe" });
@@ -6289,11 +6276,11 @@ function oe({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onO
 				className: "home-section",
 				children: "Quick actions"
 			}),
-			/* @__PURE__ */ (0, b.jsx)(se, {
+			/* @__PURE__ */ (0, b.jsx)(le, {
 				getHass: e,
 				devices: t,
 				status: n,
-				limits: r
+				rooms: o
 			}),
 			/* @__PURE__ */ (0, b.jsx)("h3", {
 				className: "home-section",
@@ -6317,7 +6304,7 @@ function oe({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onO
 			}),
 			/* @__PURE__ */ (0, b.jsxs)("div", {
 				className: "device-grid",
-				children: [d.filter(({ c: e }) => l === "all" || l === e).map(({ d: t, c: a }) => /* @__PURE__ */ (0, b.jsx)(pe, {
+				children: [d.filter(({ c: e }) => l === "all" || l === e).map(({ d: t, c: a }) => /* @__PURE__ */ (0, b.jsx)(he, {
 					getHass: e,
 					device: t,
 					channel: a,
@@ -6327,7 +6314,7 @@ function oe({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onO
 					onOpen: () => i(t.entry_id, a)
 				}, `${t.entry_id}-${a}`)), (l === "all" || l === "heat") && o.map((i) => {
 					let o = n[i.receiver ?? t[0]?.entry_id ?? ""]?.heat;
-					return /* @__PURE__ */ (0, b.jsx)(fe, {
+					return /* @__PURE__ */ (0, b.jsx)(me, {
 						getHass: e,
 						room: i,
 						showReceiver: f,
@@ -6341,12 +6328,16 @@ function oe({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i, onO
 		] })
 	});
 }
-function se({ getHass: e, devices: t, status: n, limits: r }) {
+function le({ getHass: e, devices: t, status: n, rooms: r }) {
 	let [i, a] = (0, c.useState)(null), [o, s] = (0, c.useState)(null), [l, u] = (0, c.useState)(!1), d = t.length > 1, f = async (t, n, r) => {
 		a(t);
 		try {
-			for (let t of n) await e().callWS(t);
-			return s({
+			let t = 0;
+			for (let r of n) t += (await e().callWS(r))?.failed?.length ?? 0;
+			return s(t ? {
+				ok: !1,
+				text: `${r}, but ${t} valve${t > 1 ? "s" : ""} didn't take it`
+			} : {
 				ok: !0,
 				text: r
 			}), !0;
@@ -6398,26 +6389,24 @@ function se({ getHass: e, devices: t, status: n, limits: r }) {
 	}
 	let _ = t.flatMap((e) => e.channels.filter((t) => {
 		let r = n[e.entry_id]?.[t], i = r?.status?.mode;
-		return i && i !== "schedule" && !r?.holiday && !r?.demand?.active;
+		return i && i !== "schedule" && !r?.holiday && !r?.demand?.active && !r?.preheat?.active_for;
 	}).map((t) => ({
 		d: e,
 		c: t
-	})));
-	return _.length && p.push({
+	}))), v = r.filter((e) => e.valves.length && !e.away && e.has_schedule && (e.boost || e.mode !== "schedule"));
+	return (_.length || v.length) && p.push({
 		id: "schedule",
 		label: "Everything back to schedule",
 		icon: "calendar-clock",
 		kind: "neutral",
-		msgs: _.map(({ d: e, c: t }) => n[e.entry_id]?.[t]?.status?.mode === "boost" ? {
-			type: "hive_local/cancel_boost",
+		msgs: [..._.map(({ d: e, c: t }) => ({
+			type: "hive_local/back_to_schedule",
 			entry_id: e.entry_id,
 			channel: t
-		} : {
-			type: "hive_local/mode",
-			entry_id: e.entry_id,
-			channel: t,
-			mode: "schedule"
-		}),
+		})), ...v.map((e) => ({
+			type: "hive_local/rooms/back_to_schedule",
+			room_id: e.id
+		}))],
 		done: "Back on the schedule"
 	}), /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
 		/* @__PURE__ */ (0, b.jsx)("div", {
@@ -6439,7 +6428,7 @@ function se({ getHass: e, devices: t, status: n, limits: r }) {
 			className: `status ${o.ok ? "ok" : "error"}`,
 			children: o.text
 		}),
-		l && /* @__PURE__ */ (0, b.jsx)(L, {
+		l && /* @__PURE__ */ (0, b.jsx)(re, {
 			hasHeat: m.some(({ c: e }) => e === "heat"),
 			hasWater: m.some(({ c: e }) => e === "water"),
 			frost: g?.frost_temperature ?? 12,
@@ -6452,26 +6441,26 @@ function se({ getHass: e, devices: t, status: n, limits: r }) {
 		})
 	] });
 }
-function ce(e, t, n) {
+function ue(e, t, n) {
 	if (e == null || t == null || !n || n <= 0 || e >= t) return null;
 	let r = Math.max(5, Math.round((t - e) / n * 12) * 5);
 	return r > 180 ? null : `about ${F(r)}`;
 }
-var le = {
+var de = {
 	schedule: (e) => e ? "On and off at the scheduled times" : "Follows the schedule's temperatures",
 	manual: (e) => e ? "On until you change it" : "Holds the target until you change it",
 	off: (e) => e ? "Stays off" : "Only frost protection"
-}, ue = {
+}, fe = {
 	schedule: () => "calendar-sync",
 	manual: (e) => e ? "water-boiler" : "hand-back-right-outline",
 	off: () => "power"
-}, de = [
+}, pe = [
 	30,
 	60,
 	120,
 	180
 ];
-function fe({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i, defaultTemp: a, onOpen: o, page: s, control: l }) {
+function me({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i, defaultTemp: a, onOpen: o, page: s, control: l }) {
 	let [u, d] = (0, c.useState)(!1), [f, p] = (0, c.useState)(!1), [m, h] = (0, c.useState)(""), g = async (n) => {
 		p(!0);
 		try {
@@ -6484,7 +6473,7 @@ function fe({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i
 		} finally {
 			p(!1);
 		}
-	}, _ = t.boost ?? null, v = _ ? `${_.temperature}°` : t.target == null ? t.target_range ? `${t.target_range[0]}–${t.target_range[1]}°` : null : `${t.target}°`, y = _ ? `Boost · ${F(_.remaining)} left` : t.preheat?.active_for ? `Pre-heating for ${t.preheat.active_for}` : `${t.valves.length} valve${t.valves.length === 1 ? "" : "s"}`, S = (e) => Math.min(r?.heat_max ?? 32, Math.max(5, Math.round(e * 2) / 2)), C = Math.min(360, Math.max(15, i)), w = [.../* @__PURE__ */ new Set([...de, C])].sort((e, t) => e - t), T = _ ? null : t.preheat?.active_for ?? null, E = /* @__PURE__ */ (0, b.jsxs)("button", {
+	}, _ = t.boost ?? null, v = _ ? `${_.temperature}°` : t.target == null ? t.target_range ? `${t.target_range[0]}–${t.target_range[1]}°` : null : `${t.target}°`, y = _ ? `Boost · ${F(_.remaining)} left` : t.preheat?.active_for ? `Pre-heating for ${t.preheat.active_for}` : `${t.valves.length} valve${t.valves.length === 1 ? "" : "s"}`, S = (e) => Math.min(r?.heat_max ?? 32, Math.max(5, Math.round(e * 2) / 2)), C = Math.min(360, Math.max(15, i)), w = [.../* @__PURE__ */ new Set([...pe, C])].sort((e, t) => e - t), T = _ ? null : t.preheat?.active_for ?? null, E = /* @__PURE__ */ (0, b.jsxs)("button", {
 		className: `device-action ${_ || T ? "boosting" : ""}`,
 		disabled: f,
 		onClick: (e) => {
@@ -6495,7 +6484,7 @@ function fe({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i
 			" ",
 			T ? "Pre-heating" : _ ? "Boosting" : "Boost"
 		]
-	}), D = u && /* @__PURE__ */ (0, b.jsx)(me, {
+	}), D = u && /* @__PURE__ */ (0, b.jsx)(ge, {
 		title: T ? "Pre-heating" : _ ? "Boosting" : "Boost",
 		subtitle: t.name,
 		water: !1,
@@ -6534,13 +6523,13 @@ function fe({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i
 			!0
 		] : t.heating ? [
 			"fire",
-			[`Heating to ${v}`, ce(t.current_temperature, t.target, t.preheat?.rate)].filter(Boolean).join(" · "),
+			[`Heating to ${v}`, ue(t.current_temperature, t.target, t.preheat?.rate)].filter(Boolean).join(" · "),
 			!0
 		] : [
 			void 0,
 			v ? `Target ${v}` : "No target",
 			!1
-		], i = /* @__PURE__ */ (0, b.jsx)(R, {
+		], i = /* @__PURE__ */ (0, b.jsx)(L, {
 			icon: T ? "sun-clock" : "rocket-launch-outline",
 			title: "Boost",
 			value: T ? "Pre-heating" : _ ? `${F(_.remaining)} left` : "Off",
@@ -6549,7 +6538,7 @@ function fe({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i
 			disabled: f
 		});
 		return /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
-			/* @__PURE__ */ (0, b.jsx)(ne, {
+			/* @__PURE__ */ (0, b.jsx)(ie, {
 				value: t.current_temperature == null ? "–" : t.current_temperature.toFixed(1),
 				status: n,
 				icon: e,
@@ -6642,7 +6631,7 @@ function fe({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i
 		]
 	});
 }
-function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits: a, onOpen: o, page: s = !1 }) {
+function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits: a, onOpen: o, page: s = !1 }) {
 	let l = n === "water", u = r?.status ?? null, { busy: d, result: f, send: p } = k(e, t.entry_id, n), m = !!u && u.mode !== "off" && u.heating, h = !u || u.mode === "off" ? "off" : m ? "heating" : "idle", g = !l && u?.setpoint != null && u.setpoint <= 1, _ = l || u?.setpoint == null ? null : g ? r?.frost_temperature ?? null : u.setpoint, v = [
 		{
 			id: "schedule",
@@ -6656,22 +6645,22 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			id: "off",
 			label: "Off"
 		}
-	], y = r?.boost_minutes ?? 30, S = r?.boost_temperature ?? 21, [C, w] = (0, c.useState)(!1), [E, D] = (0, c.useState)(!1), O = a?.boost_min_temp ?? 5, A = a?.heat_max ?? 32, j = (e) => Math.min(A, Math.max(O, Math.round(e * 2) / 2)), M = [.../* @__PURE__ */ new Set([...ae, y])].filter((e) => e <= (a?.boost_max_minutes ?? 360)).sort((e, t) => e - t), [N, I] = (0, c.useState)(null), te = (0, c.useRef)();
-	(0, c.useEffect)(() => () => window.clearTimeout(te.current), []), (0, c.useEffect)(() => I(null), [u?.setpoint, u?.mode]);
-	let L = !l && !!u && u.mode !== "off", oe = (e) => {
+	], y = r?.boost_minutes ?? 30, S = r?.boost_temperature ?? 21, [C, w] = (0, c.useState)(!1), [E, D] = (0, c.useState)(!1), O = a?.boost_min_temp ?? 5, A = a?.heat_max ?? 32, j = (e) => Math.min(A, Math.max(O, Math.round(e * 2) / 2)), M = [.../* @__PURE__ */ new Set([...se, y])].filter((e) => e <= (a?.boost_max_minutes ?? 360)).sort((e, t) => e - t), [N, ne] = (0, c.useState)(null), I = (0, c.useRef)();
+	(0, c.useEffect)(() => () => window.clearTimeout(I.current), []), (0, c.useEffect)(() => ne(null), [u?.setpoint, u?.mode]);
+	let re = !l && !!u && u.mode !== "off", ce = (e) => {
 		let t = j((N ?? _ ?? 20) + e);
-		I(t), window.clearTimeout(te.current), te.current = window.setTimeout(() => {
+		ne(t), window.clearTimeout(I.current), I.current = window.setTimeout(() => {
 			p({
 				type: "hive_local/target",
 				temperature: t
-			}, `Set to ${t}°`).then(() => window.setTimeout(() => I(null), 8e3));
+			}, `Set to ${t}°`).then(() => window.setTimeout(() => ne(null), 8e3));
 		}, 1200);
-	}, se = N ?? _, de = (e, t) => p({
+	}, le = N ?? _, pe = (e, t) => p({
 		type: "hive_local/boost",
 		minutes: e,
 		...l ? {} : { temperature: t }
-	}, `Boosting for ${F(e)}`).then(() => w(!1)), fe = !!r?.holiday?.holding, pe = u ? fe ? "Away at" : u.mode === "boost" ? "Boost to" : g && N == null ? "Frost" : u.mode === "manual" ? "Hold at" : "Target" : "", z = u?.mode === "boost" && !fe, he = z ? r?.preheat?.active_for ?? null : null, B = he != null, V = z && !B && r?.demand?.active ? P(r.demand.rooms) : null, ge = "Waiting for the receiver…";
-	u && (ge = u.mode === "off" ? "Off" : z ? l ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: ["Boosting ", /* @__PURE__ */ (0, b.jsx)(x, {
+	}, `Boosting for ${F(e)}`).then(() => w(!1)), me = !!r?.holiday?.holding, he = u ? me ? "Away at" : u.mode === "boost" ? "Boost to" : g && N == null ? "Frost" : u.mode === "manual" ? "Hold at" : "Target" : "", R = u?.mode === "boost" && !me, _e = R ? r?.preheat?.active_for ?? null : null, ve = _e != null, z = R && !ve && r?.demand?.active ? P(r.demand.rooms) : null, ye = "Waiting for the receiver…";
+	u && (ye = u.mode === "off" ? "Off" : R ? l ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: ["Boosting ", /* @__PURE__ */ (0, b.jsx)(x, {
 		name: "rocket-launch",
 		className: "status-icon"
 	})] }) : /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
@@ -6701,7 +6690,7 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			name: "check-circle-outline",
 			className: "status-icon done"
 		})
-	] })), u && B && (ge = /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
+	] })), u && ve && (ye = /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
 		"Pre-heating to ",
 		/* @__PURE__ */ (0, b.jsxs)("b", { children: [u.setpoint, "°"] }),
 		" ",
@@ -6709,12 +6698,12 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			name: "sun-clock",
 			className: "status-icon"
 		})
-	] })), u && V && (ge = /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: ["Heating for rooms ", /* @__PURE__ */ (0, b.jsx)(x, {
+	] })), u && z && (ye = /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: ["Heating for rooms ", /* @__PURE__ */ (0, b.jsx)(x, {
 		name: "home-thermometer-outline",
 		className: "status-icon"
 	})] }));
-	let _e = r?.holiday ?? null, ve = _e ? ee(_e.until) : null;
-	u && _e && !z && !m && (ge = l ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: ["Off while away ", /* @__PURE__ */ (0, b.jsx)(x, {
+	let B = r?.holiday ?? null, be = B ? ee(B.until) : null;
+	u && B && !R && !m && (ye = l ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: ["Off while away ", /* @__PURE__ */ (0, b.jsx)(x, {
 		name: "bag-suitcase",
 		className: "status-icon away"
 	})] }) : /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
@@ -6726,27 +6715,27 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			className: "status-icon away"
 		})
 	] }));
-	let ye = u ? ve && !z ? ve : B ? `Pre-heating for ${r?.preheat?.active_for}` : V ? `Heating for ${V}` : u.mode === "boost" ? u.boost_remaining == null ? "Boost" : `Boost · ${F(u.boost_remaining)} left` : u.mode === "schedule" ? "On schedule" : v.find((e) => e.id === u.mode)?.label : "", be = /* @__PURE__ */ (0, b.jsxs)("button", {
-		className: `device-action ${z ? "boosting" : ""}`,
+	let xe = u ? be && !R ? be : ve ? `Pre-heating for ${r?.preheat?.active_for}` : z ? `Heating for ${z}` : u.mode === "boost" ? u.boost_remaining == null ? "Boost" : `Boost · ${F(u.boost_remaining)} left` : u.mode === "schedule" ? "On schedule" : v.find((e) => e.id === u.mode)?.label : "", Se = /* @__PURE__ */ (0, b.jsxs)("button", {
+		className: `device-action ${R ? "boosting" : ""}`,
 		disabled: d || !u,
 		onClick: (e) => {
 			e.stopPropagation(), w(!0);
 		},
 		children: [
-			/* @__PURE__ */ (0, b.jsx)(x, { name: B ? "sun-clock" : V ? "home-thermometer-outline" : "rocket-launch" }),
+			/* @__PURE__ */ (0, b.jsx)(x, { name: ve ? "sun-clock" : z ? "home-thermometer-outline" : "rocket-launch" }),
 			" ",
-			B ? "Pre-heating" : V ? "For rooms" : z ? "Boosting" : "Boost"
+			ve ? "Pre-heating" : z ? "For rooms" : R ? "Boosting" : "Boost"
 		]
-	}), xe = _e && /* @__PURE__ */ (0, b.jsxs)("div", {
+	}), Ce = B && /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "holiday-row",
 		children: [
 			/* @__PURE__ */ (0, b.jsx)(x, { name: "bag-suitcase" }),
 			/* @__PURE__ */ (0, b.jsxs)("span", {
 				className: "holiday-text",
 				children: [
-					_e.until ? ve : "Away until you're back",
+					B.until ? be : "Away until you're back",
 					", then back to ",
-					_e.restore_mode === "schedule" ? "the schedule" : v.find((e) => e.id === _e.restore_mode)?.label.toLowerCase()
+					B.restore_mode === "schedule" ? "the schedule" : v.find((e) => e.id === B.restore_mode)?.label.toLowerCase()
 				]
 			}),
 			/* @__PURE__ */ (0, b.jsx)("button", {
@@ -6758,7 +6747,7 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 		]
 	});
 	v.map((e) => /* @__PURE__ */ (0, b.jsx)("button", {
-		className: u?.mode === e.id || (B || V) && e.id === "schedule" ? "on" : "",
+		className: u?.mode === e.id || (ve || z) && e.id === "schedule" ? "on" : "",
 		disabled: d || !u,
 		onClick: () => p({
 			type: "hive_local/mode",
@@ -6766,22 +6755,22 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 		}, e.id === "schedule" ? "Following the schedule" : e.label),
 		children: e.label
 	}, e.id));
-	let Se = C && /* @__PURE__ */ (0, b.jsx)(me, {
-		title: B ? "Pre-heating" : V ? "Heating for rooms" : z ? "Boosting" : "Boost",
+	let we = C && /* @__PURE__ */ (0, b.jsx)(ge, {
+		title: ve ? "Pre-heating" : z ? "Heating for rooms" : R ? "Boosting" : "Boost",
 		subtitle: i ? `${t.name} · ${T[n]}` : T[n],
 		water: l,
-		boosting: z,
-		preheatFor: he,
-		demandFor: V,
+		boosting: R,
+		preheatFor: _e,
+		demandFor: z,
 		remaining: u?.boost_remaining ?? null,
-		boostTarget: z ? u?.setpoint ?? null : null,
+		boostTarget: R ? u?.setpoint ?? null : null,
 		defaultMinutes: y,
 		defaultTemp: S,
 		durations: M,
 		clampTemp: j,
 		busy: d,
-		onBoost: de,
-		onStop: () => p({ type: "hive_local/cancel_boost" }, V ? "Back to the schedule" : "Boost cancelled").then(() => w(!1)),
+		onBoost: pe,
+		onStop: () => p({ type: "hive_local/cancel_boost" }, z ? "Back to the schedule" : "Boost cancelled").then(() => w(!1)),
 		onClose: () => w(!1)
 	});
 	if (s) {
@@ -6789,19 +6778,19 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			void 0,
 			l ? "Off" : "Heating off",
 			!1
-		] : _e && !z && !m ? [
+		] : B && !R && !m ? [
 			"bag-suitcase",
 			l ? "Off while away" : `Away, ${u.setpoint}°`,
 			!1
-		] : B ? [
+		] : ve ? [
 			"sun-clock",
 			`Pre-heating to ${u.setpoint}°`,
 			!0
-		] : V ? [
-			"home-thermometer-outline",
-			`Heating for ${V}`,
-			!0
 		] : z ? [
+			"home-thermometer-outline",
+			`Heating for ${z}`,
+			!0
+		] : R ? [
 			"rocket-launch",
 			l ? "Boosting" : `Boosting to ${u.setpoint}°`,
 			!0
@@ -6815,7 +6804,7 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			!1
 		] : m ? [
 			"fire",
-			[`Heating to ${_}°`, ce(u.current_temperature, _, r?.preheat?.rate)].filter(Boolean).join(" · "),
+			[`Heating to ${_}°`, ue(u.current_temperature, _, r?.preheat?.rate)].filter(Boolean).join(" · "),
 			!0
 		] : g ? [
 			"snowflake",
@@ -6829,9 +6818,9 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			void 0,
 			"Waiting for the receiver…",
 			!1
-		], a = l ? u ? u.mode === "off" ? "Off" : m ? "On" : "Idle" : "–" : u?.current_temperature == null ? "–" : u.current_temperature.toFixed(1), o = u ? B || V ? "schedule" : u.mode === "boost" ? null : u.mode : null, s = u ? fe ? "Away" : o ? v.find((e) => e.id === o).label : "Boost" : "–", c = B ? "Pre-heating" : V ? "For rooms" : z ? u?.boost_remaining == null ? "On" : `${F(u.boost_remaining)} left` : "Off";
+		], a = l ? u ? u.mode === "off" ? "Off" : m ? "On" : "Idle" : "–" : u?.current_temperature == null ? "–" : u.current_temperature.toFixed(1), o = u ? ve || z ? "schedule" : u.mode === "boost" ? null : u.mode : null, s = u ? me ? "Away" : o ? v.find((e) => e.id === o).label : "Boost" : "–", c = ve ? "Pre-heating" : z ? "For rooms" : R ? u?.boost_remaining == null ? "On" : `${F(u.boost_remaining)} left` : "Off";
 		return /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
-			/* @__PURE__ */ (0, b.jsx)(ne, {
+			/* @__PURE__ */ (0, b.jsx)(ie, {
 				value: a,
 				unit: l ? null : "°",
 				status: t,
@@ -6841,45 +6830,50 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			/* @__PURE__ */ (0, b.jsxs)("section", {
 				className: `card list page-rows ${n} ${h}`,
 				children: [
-					!l && /* @__PURE__ */ (0, b.jsx)(R, {
+					!l && /* @__PURE__ */ (0, b.jsx)(L, {
 						icon: "thermometer",
-						title: pe || "Target",
-						right: /* @__PURE__ */ (0, b.jsx)(re, {
-							value: se != null && u?.mode !== "off" ? `${se.toFixed(1)}°` : "–",
-							disabled: !L,
+						title: he || "Target",
+						right: /* @__PURE__ */ (0, b.jsx)(ae, {
+							value: le != null && u?.mode !== "off" ? `${le.toFixed(1)}°` : "–",
+							disabled: !re,
 							pending: N != null,
-							onStep: oe
+							onStep: ce
 						})
 					}),
-					/* @__PURE__ */ (0, b.jsx)(R, {
-						icon: ue[o ?? "schedule"](l),
+					/* @__PURE__ */ (0, b.jsx)(L, {
+						icon: fe[o ?? "schedule"](l),
 						title: "Mode",
 						value: s,
 						onClick: () => D(!0),
 						disabled: d || !u
 					}),
-					/* @__PURE__ */ (0, b.jsx)(R, {
-						icon: B ? "sun-clock" : V ? "home-thermometer-outline" : "rocket-launch-outline",
+					/* @__PURE__ */ (0, b.jsx)(L, {
+						icon: ve ? "sun-clock" : z ? "home-thermometer-outline" : "rocket-launch-outline",
 						title: "Boost",
 						value: c,
-						valueClass: z ? "on" : "",
+						valueClass: R ? "on" : "",
 						onClick: () => w(!0),
 						disabled: d || !u
 					}),
-					xe
+					Ce,
+					u && !B && !ve && !z && u.mode !== "schedule" && /* @__PURE__ */ (0, b.jsx)(te, {
+						text: R ? "Boosting instead of your schedule" : "Your schedule isn't being used",
+						busy: d,
+						onClick: () => p({ type: "hive_local/back_to_schedule" }, "Following the schedule")
+					})
 				]
 			}),
 			f?.kind === "error" && /* @__PURE__ */ (0, b.jsx)("div", {
 				className: "status error",
 				children: f.text
 			}),
-			Se,
-			E && /* @__PURE__ */ (0, b.jsx)(ie, {
+			we,
+			E && /* @__PURE__ */ (0, b.jsx)(oe, {
 				title: l ? "Hot water" : "Heating",
 				options: v.map((e) => ({
 					...e,
-					icon: ue[e.id](l),
-					sub: le[e.id](l)
+					icon: fe[e.id](l),
+					sub: de[e.id](l)
 				})),
 				value: o,
 				onPick: (e) => p({
@@ -6911,12 +6905,12 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 							className: "device-name",
 							children: [/* @__PURE__ */ (0, b.jsx)("span", { children: T[n] }), /* @__PURE__ */ (0, b.jsx)("span", {
 								className: "muted small",
-								children: i ? `${t.name} · ${ye}` : ye
+								children: i ? `${t.name} · ${xe}` : xe
 							})]
 						}),
 						/* @__PURE__ */ (0, b.jsx)("span", {
 							className: "device-status",
-							children: ge
+							children: ye
 						})
 					]
 				}), /* @__PURE__ */ (0, b.jsxs)("div", {
@@ -6928,18 +6922,18 @@ function pe({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 							!l && /* @__PURE__ */ (0, b.jsx)("span", { children: "°" }),
 							/* @__PURE__ */ (0, b.jsx)("small", { children: l ? "Now" : "Actual" })
 						]
-					}), be]
+					}), Se]
 				})]
 			}),
 			f?.kind === "error" && /* @__PURE__ */ (0, b.jsx)("div", {
 				className: "status error",
 				children: f.text
 			}),
-			Se
+			we
 		]
 	});
 }
-function me({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, demandFor: a, remaining: o, boostTarget: s, defaultMinutes: l, defaultTemp: u, durations: d, clampTemp: f, busy: p, onBoost: m, onStop: h, onClose: g }) {
+function ge({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, demandFor: a, remaining: o, boostTarget: s, defaultMinutes: l, defaultTemp: u, durations: d, clampTemp: f, busy: p, onBoost: m, onStop: h, onClose: g }) {
 	let [_, y] = (0, c.useState)(l), [S, C] = (0, c.useState)(u);
 	return v(!0, g), (0, c.useEffect)(() => {
 		let e = (e) => e.key === "Escape" && g();
@@ -7036,13 +7030,13 @@ function me({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, deman
 	});
 }
 // src/Preheat.tsx
-var z = [
+var R = [
 	60,
 	90,
 	120,
 	180
-], he = 10, B = .5;
-function V(e, t) {
+], _e = 10, ve = .5;
+function z(e, t) {
 	let [n, r] = (0, c.useState)(!1), [i, a] = (0, c.useState)("");
 	return {
 		busy: n,
@@ -7063,15 +7057,15 @@ function V(e, t) {
 		}
 	};
 }
-function ge(e, t, n) {
-	return !e?.enabled || e.rate == null || e.rate <= 0 || n == null || t - n < B ? null : Math.min(e.max_lead, Math.ceil((t - n) / e.rate * 60) + he);
+function ye(e, t, n) {
+	return !e?.enabled || e.rate == null || e.rate <= 0 || n == null || t - n < ve ? null : Math.min(e.max_lead, Math.ceil((t - n) / e.rate * 60) + _e);
 }
-var _e = (e) => {
+var B = (e) => {
 	let t = (e % 1440 + 1440) % 1440;
 	return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 };
-function ve({ control: e }) {
-	let { info: t, busy: n, send: r, error: i, room: a } = e, o = [.../* @__PURE__ */ new Set([...z, t.max_lead])].sort((e, t) => e - t), s = a ? "this room" : "your home", c;
+function be({ control: e }) {
+	let { info: t, busy: n, send: r, error: i, room: a } = e, o = [.../* @__PURE__ */ new Set([...R, t.max_lead])].sort((e, t) => e - t), s = a ? "this room" : "your home", c;
 	return c = t.enabled ? t.rate == null && t.rate_known === !1 ? `Working out how fast ${s} warms up…` : t.rate == null ? `Learning how fast ${s} warms up (${t.warmups} of ${t.warmups_needed})` : `${a ? "This room" : "Your home"} warms about ${t.rate.toFixed(1)}° an hour` : "Off", /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "ed-group preheat-set",
 		children: [
@@ -7128,10 +7122,10 @@ function ve({ control: e }) {
 		]
 	});
 }
-function ye(e) {
+function xe(e) {
 	return e.enabled ? e.active_for ? "Pre-heating" : e.rate == null ? "Pre-heat · learning" : `Pre-heat · ${e.max_lead % 60 ? `${Math.floor(e.max_lead / 60) || ""}½ h` : `${e.max_lead / 60} h`}` : "Pre-heat off";
 }
-function be({ control: e, onClose: t }) {
+function Se({ control: e, onClose: t }) {
 	return v(!0, t), (0, c.useEffect)(() => {
 		let e = (e) => e.key === "Escape" && t();
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
@@ -7153,7 +7147,7 @@ function be({ control: e, onClose: t }) {
 						children: "Start early, so it's warm at each time"
 					})]
 				}),
-				/* @__PURE__ */ (0, b.jsx)(ve, { control: e }),
+				/* @__PURE__ */ (0, b.jsx)(be, { control: e }),
 				/* @__PURE__ */ (0, b.jsx)("button", {
 					className: "ghost sheet-cancel",
 					onClick: t,
@@ -7164,26 +7158,26 @@ function be({ control: e, onClose: t }) {
 	});
 }
 // src/ScheduleLibrary.tsx
-var xe = (e) => e[0].toUpperCase() + e.slice(1, 3), Se = new Intl.DateTimeFormat(void 0, {
+var Ce = (e) => e[0].toUpperCase() + e.slice(1, 3), we = new Intl.DateTimeFormat(void 0, {
 	hour: "2-digit",
 	minute: "2-digit"
-}), Ce = new Intl.DateTimeFormat(void 0, {
+}), Te = new Intl.DateTimeFormat(void 0, {
 	weekday: "short",
 	day: "numeric",
 	month: "short"
 });
-function we(e) {
-	let t = /* @__PURE__ */ new Date(e * 1e3), n = Math.round((Te(/* @__PURE__ */ new Date()) - Te(t)) / 864e5);
-	return `${n === 0 ? "Today" : n === 1 ? "Yesterday" : Ce.format(t)}, ${Se.format(t)}`;
+function Ee(e) {
+	let t = /* @__PURE__ */ new Date(e * 1e3), n = Math.round((De(/* @__PURE__ */ new Date()) - De(t)) / 864e5);
+	return `${n === 0 ? "Today" : n === 1 ? "Yesterday" : Te.format(t)}, ${we.format(t)}`;
 }
-var Te = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()).getTime();
-function Ee(e, t) {
+var De = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()).getTime();
+function Oe(e, t) {
 	return w.filter((n) => t[n]?.length && JSON.stringify(t[n]) !== JSON.stringify(e[n]));
 }
-function De(e) {
-	return e.length ? e.length === 7 ? "Different every day" : `Different on ${e.map(xe).join(", ")}` : "Same as now";
+function ke(e) {
+	return e.length ? e.length === 7 ? "Different every day" : `Different on ${e.map(Ce).join(", ")}` : "Same as now";
 }
-function Oe(e, t) {
+function Ae(e, t) {
 	let [n, r] = (0, c.useState)(null), [i, a] = (0, c.useState)(null);
 	return (0, c.useEffect)(() => {
 		e().callWS({
@@ -7197,7 +7191,7 @@ function Oe(e, t) {
 		setError: a
 	};
 }
-function ke({ title: e, intro: t, onClose: n, children: r }) {
+function je({ title: e, intro: t, onClose: n, children: r }) {
 	return v(!0, n), (0, c.useEffect)(() => {
 		let e = (e) => e.key === "Escape" && n();
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
@@ -7231,9 +7225,9 @@ function ke({ title: e, intro: t, onClose: n, children: r }) {
 		})
 	});
 }
-function Ae({ getHass: e, which: t, noun: n, current: r, onRestore: i, onClose: a }) {
-	let { library: o, error: s } = Oe(e, t), c = o?.versions ?? [];
-	return /* @__PURE__ */ (0, b.jsxs)(ke, {
+function Me({ getHass: e, which: t, noun: n, current: r, onRestore: i, onClose: a }) {
+	let { library: o, error: s } = Ae(e, t), c = o?.versions ?? [];
+	return /* @__PURE__ */ (0, b.jsxs)(je, {
 		title: "Earlier versions",
 		intro: `Every read and save is kept here, the last 20. Restoring one shows it as unsaved changes, so you can check it before saving it to the ${n}.`,
 		onClose: a,
@@ -7249,7 +7243,7 @@ function Ae({ getHass: e, which: t, noun: n, current: r, onRestore: i, onClose: 
 			c.length > 0 && /* @__PURE__ */ (0, b.jsx)("ul", {
 				className: "lib-list",
 				children: c.map((e, t) => {
-					let n = Ee(r, e.schedule), a = we(e.at), o = w.filter((t) => !e.schedule[t]?.length).length;
+					let n = Oe(r, e.schedule), a = Ee(e.at), o = w.filter((t) => !e.schedule[t]?.length).length;
 					return /* @__PURE__ */ (0, b.jsxs)("li", {
 						className: "lib-row",
 						children: [
@@ -7271,7 +7265,7 @@ function Ae({ getHass: e, which: t, noun: n, current: r, onRestore: i, onClose: 
 										e.source === "write" ? "Saved" : "Read",
 										o ? ` · ${7 - o} of 7 days` : "",
 										" · ",
-										De(n)
+										ke(n)
 									]
 								})]
 							}),
@@ -7287,8 +7281,8 @@ function Ae({ getHass: e, which: t, noun: n, current: r, onRestore: i, onClose: 
 		]
 	});
 }
-function je({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
-	let { library: a, setLibrary: o, error: s, setError: l } = Oe(e, t), [u, d] = (0, c.useState)(""), [f, p] = (0, c.useState)(!1), [m, h] = (0, c.useState)(null), [g, _] = (0, c.useState)(null), v = a?.profiles ?? [], y = !w.some((e) => n[e]?.length), S = async (n) => {
+function Ne({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
+	let { library: a, setLibrary: o, error: s, setError: l } = Ae(e, t), [u, d] = (0, c.useState)(""), [f, p] = (0, c.useState)(!1), [m, h] = (0, c.useState)(null), [g, _] = (0, c.useState)(null), v = a?.profiles ?? [], y = !w.some((e) => n[e]?.length), S = async (n) => {
 		p(!0), l(null);
 		try {
 			let r = await e().callWS({
@@ -7309,7 +7303,7 @@ function je({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 		});
 		e && (h(`${e.replaced ? "Replaced" : "Saved"} ${u.trim()}.`), d(""));
 	};
-	return /* @__PURE__ */ (0, b.jsxs)(ke, {
+	return /* @__PURE__ */ (0, b.jsxs)(je, {
 		title: "Profiles",
 		intro: "Weeks you switch between, like Winter or Working from home. Applying one shows it as unsaved changes; saving writes only the days that differ.",
 		onClose: i,
@@ -7363,7 +7357,7 @@ function je({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 			v.length > 0 && /* @__PURE__ */ (0, b.jsx)("ul", {
 				className: "lib-list",
 				children: v.map((e) => {
-					let t = Ee(n, e.schedule);
+					let t = Oe(n, e.schedule);
 					return /* @__PURE__ */ (0, b.jsxs)("li", {
 						className: "lib-row",
 						children: [
@@ -7378,7 +7372,7 @@ function je({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 									children: e.name
 								}), /* @__PURE__ */ (0, b.jsx)("span", {
 									className: "muted small",
-									children: De(t)
+									children: ke(t)
 								})]
 							}),
 							g === e.name ? /* @__PURE__ */ (0, b.jsx)("button", {
@@ -7410,17 +7404,17 @@ function je({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 	});
 }
 // src/ScheduleEditor.tsx
-var Me = [
+var Pe = [
 	"monday",
 	"tuesday",
 	"wednesday",
 	"thursday",
 	"friday"
-], Ne = ["saturday", "sunday"], Pe = (e) => e[0].toUpperCase() + e.slice(1, 3), Fe = (e) => {
+], Fe = ["saturday", "sunday"], Ie = (e) => e[0].toUpperCase() + e.slice(1, 3), Le = (e) => {
 	let [t, n] = e.split(":").map(Number);
 	return t * 60 + n;
 };
-function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor: a, demandFor: o, source: s, preheat: l }) {
+function Re({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor: a, demandFor: o, source: s, preheat: l }) {
 	let [u, d] = (0, c.useState)({}), [f, p] = (0, c.useState)({}), [m, h] = (0, c.useState)("monday"), [g, _] = (0, c.useState)({ kind: "idle" }), [v, y] = (0, c.useState)(null), [S, C] = (0, c.useState)(!1), T = t?.entry_id, E = n === "water", D = JSON.stringify(u) !== JSON.stringify(f), k = s?.noun ?? "receiver", A = (0, c.useCallback)(async () => {
 		_({
 			kind: "busy",
@@ -7432,7 +7426,7 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 				entry_id: T,
 				channel: n
 			}), r = t.rewrite ?? [], i = r.length ? Object.fromEntries(Object.entries(t.schedule).filter(([e]) => !r.includes(e))) : t.schedule;
-			r.length && !t.note && (t.note = `${r.map(Pe).join(", ")} ${r.length === 1 ? "was" : "were"} written by an older Hive Local in a way the receiver doesn't take as off, so the water may come on in an off slot. Save to write ${r.length === 1 ? "it" : "them"} again.`), d(t.edited ?? t.schedule), p(t.edited ? t.schedule : i);
+			r.length && !t.note && (t.note = `${r.map(Ie).join(", ")} ${r.length === 1 ? "was" : "were"} written by an older Hive Local in a way the receiver doesn't take as off, so the water may come on in an off slot. Save to write ${r.length === 1 ? "it" : "them"} again.`), d(t.edited ?? t.schedule), p(t.edited ? t.schedule : i);
 			let a = Object.keys(t.schedule).length;
 			t.complete ? (_({
 				kind: "ok",
@@ -7523,9 +7517,9 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 		}
 	}, M = u[m] ?? [], N = r.max_transitions, P = (e) => d((t) => ({
 		...t,
-		[m]: [...e].sort((e, t) => Fe(e.time) - Fe(t.time))
+		[m]: [...e].sort((e, t) => Le(e.time) - Le(t.time))
 	})), F = () => {
-		let e = M[M.length - 1], t = e ? Le(M, Fe(e.time) + 60) : "06:00", n = E ? r.water_on : e?.setpoint ?? 20;
+		let e = M[M.length - 1], t = e ? ze(M, Le(e.time) + 60) : "06:00", n = E ? r.water_on : e?.setpoint ?? 20;
 		P([...M, {
 			time: t,
 			setpoint: n
@@ -7534,36 +7528,36 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 		let n = { ...t };
 		for (let t of e) n[t] = M.map((e) => ({ ...e }));
 		return n;
-	}), I = (0, c.useMemo)(() => {
+	}), te = (0, c.useMemo)(() => {
 		let e = Object.values(u).flat().map((e) => e.setpoint).filter((e) => e > r.heat_min);
 		return {
 			lo: Math.min(15, ...e),
 			hi: Math.max(24, ...e)
 		};
-	}, [u, r.heat_min]), te = w[((/* @__PURE__ */ new Date()).getDay() + 6) % 7], [L, ne] = (0, c.useState)(null), [R, re] = (0, c.useState)(!1), [ie, ae] = (0, c.useState)(null), oe = s?.library ?? (T ? {
+	}, [u, r.heat_min]), ne = w[((/* @__PURE__ */ new Date()).getDay() + 6) % 7], [I, re] = (0, c.useState)(null), [ie, L] = (0, c.useState)(!1), [ae, oe] = (0, c.useState)(null), se = s?.library ?? (T ? {
 		entry_id: T,
 		channel: n ?? "heat"
-	} : null), se = (e, t) => {
+	} : null), ce = (e, t) => {
 		d((t) => ({
 			...t,
 			...e
-		})), ne(null), ae(null), _({
+		})), re(null), oe(null), _({
 			kind: "ok",
 			text: "Loaded"
 		}), y({
 			text: `${t}. Check it, then Save to write it to the ${k}.`,
 			error: !1
 		});
-	}, ce = w.filter((e) => JSON.stringify(u[e]) !== JSON.stringify(f[e])), le = w[(w.indexOf(m) + 1) % 7], ue = (u[le] ?? [])[0]?.time, de = (e) => E ? e.setpoint < r.water_on : Be(e.setpoint, r), fe = w[(w.indexOf(m) + 6) % 7], pe = (e) => {
-		let t = M[e], n = e > 0 ? M[e - 1] : (u[fe] ?? []).at(-1);
-		if (!l || de(t) || !n) return null;
-		let r = de(n);
+	}, le = w.filter((e) => JSON.stringify(u[e]) !== JSON.stringify(f[e])), ue = w[(w.indexOf(m) + 1) % 7], de = (u[ue] ?? [])[0]?.time, fe = (e) => E ? e.setpoint < r.water_on : He(e.setpoint, r), pe = w[(w.indexOf(m) + 6) % 7], me = (e) => {
+		let t = M[e], n = e > 0 ? M[e - 1] : (u[pe] ?? []).at(-1);
+		if (!l || fe(t) || !n) return null;
+		let r = fe(n);
 		if (!r && t.setpoint <= n.setpoint) return null;
-		let i = r ? l.current : Math.min(l.current ?? n.setpoint, n.setpoint), a = ge(l.info, t.setpoint, i);
-		return a == null ? null : _e(Fe(t.time) - a);
-	}, me = "Stored on the receiver, so it keeps running without Home Assistant.";
-	s?.statusLine ? me = s.statusLine : i === "schedule" ? me = "Your schedule is running." : i === "manual" ? me = `Your schedule isn't being used: ${E ? "hot water is always on" : "heating is on Manual"}.` : i === "off" ? me = `Your schedule isn't being used: ${E ? "hot water" : "heating"} is off.` : i === "boost" && a ? me = `Your schedule is running, starting early so it's warm by ${a}.` : i === "boost" && o ? me = `Your schedule is running, with extra heat for ${o}.` : i === "boost" && (me = "Boosting now. Your schedule carries on after the boost.");
-	let z = s?.chip ? s.chip : i === "schedule" ? {
+		let i = r ? l.current : Math.min(l.current ?? n.setpoint, n.setpoint), a = ye(l.info, t.setpoint, i);
+		return a == null ? null : B(Le(t.time) - a);
+	}, he = "Stored on the receiver, so it keeps running without Home Assistant.";
+	s?.statusLine ? he = s.statusLine : i === "schedule" ? he = "Your schedule is running." : i === "manual" ? he = `Your schedule isn't being used: ${E ? "hot water is always on" : "heating is on Manual"}.` : i === "off" ? he = `Your schedule isn't being used: ${E ? "hot water" : "heating"} is off.` : i === "boost" && a ? he = `Your schedule is running, starting early so it's warm by ${a}.` : i === "boost" && o ? he = `Your schedule is running, with extra heat for ${o}.` : i === "boost" && (he = "Boosting now. Your schedule carries on after the boost.");
+	let ge = s?.chip ? s.chip : i === "schedule" ? {
 		text: "Running",
 		icon: "check-circle",
 		kind: "ok"
@@ -7591,7 +7585,7 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 		text: "On the receiver",
 		icon: "check-circle",
 		kind: "idle"
-	}, he = [...v ? [v.text] : [], ...s?.notes ?? []];
+	}, R = [...v ? [v.text] : [], ...s?.notes ?? []];
 	return /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: `sched ${s?.embedded ? "embedded" : ""}`,
 		children: [
@@ -7599,9 +7593,9 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 				className: "sched-bar",
 				children: [
 					g.kind === "idle" ? /* @__PURE__ */ (0, b.jsxs)("span", {
-						className: `sched-chip ${z.kind}`,
-						title: me,
-						children: [/* @__PURE__ */ (0, b.jsx)(x, { name: z.icon }), z.text]
+						className: `sched-chip ${ge.kind}`,
+						title: he,
+						children: [/* @__PURE__ */ (0, b.jsx)(x, { name: ge.icon }), ge.text]
 					}) : g.retry ? /* @__PURE__ */ (0, b.jsxs)("button", {
 						type: "button",
 						className: "sched-chip error",
@@ -7620,11 +7614,11 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 					l && /* @__PURE__ */ (0, b.jsxs)("button", {
 						type: "button",
 						className: `sched-chip ${l.info.enabled ? "hot" : ""}`,
-						onClick: () => ae("preheat"),
+						onClick: () => oe("preheat"),
 						"aria-label": "Pre-heat settings",
 						children: [
 							/* @__PURE__ */ (0, b.jsx)(x, { name: "sun-clock" }),
-							ye(l.info),
+							xe(l.info),
 							/* @__PURE__ */ (0, b.jsx)(x, { name: "chevron-down" })
 						]
 					}),
@@ -7640,30 +7634,30 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 					/* @__PURE__ */ (0, b.jsxs)("div", {
 						className: "sched-copy",
 						children: [/* @__PURE__ */ (0, b.jsx)("button", {
-							className: `round ghost sched-icon ${he.length ? v?.error ? "flag error" : "flag" : ""}`,
-							title: he.length ? `More · ${he.length} to check` : "More",
+							className: `round ghost sched-icon ${R.length ? v?.error ? "flag error" : "flag" : ""}`,
+							title: R.length ? `More · ${R.length} to check` : "More",
 							"aria-label": "More",
-							"aria-expanded": R,
-							onClick: () => re(!R),
+							"aria-expanded": ie,
+							onClick: () => L(!ie),
 							children: /* @__PURE__ */ (0, b.jsx)(x, { name: "dots-vertical" })
-						}), R && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)("div", {
+						}), ie && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)("div", {
 							className: "sched-menu-backdrop",
-							onClick: () => re(!1)
+							onClick: () => L(!1)
 						}), /* @__PURE__ */ (0, b.jsxs)("div", {
 							className: "sched-menu",
 							role: "menu",
 							children: [
-								he.length > 0 && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [he.map((e, t) => /* @__PURE__ */ (0, b.jsxs)("div", {
+								R.length > 0 && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [R.map((e, t) => /* @__PURE__ */ (0, b.jsxs)("div", {
 									className: `sched-note ${v?.error && t === 0 ? "error" : ""}`,
 									role: "note",
 									children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "alert-circle-outline" }), /* @__PURE__ */ (0, b.jsx)("span", { children: e })]
 								}, t)), /* @__PURE__ */ (0, b.jsx)("span", { className: "sched-menu-sep" })] }),
-								oe && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
+								se && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
 									/* @__PURE__ */ (0, b.jsxs)("button", {
 										role: "menuitem",
 										disabled: S,
 										onClick: () => {
-											re(!1), ae("versions");
+											L(!1), oe("versions");
 										},
 										children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "history" }), " Earlier versions"]
 									}),
@@ -7671,7 +7665,7 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 										role: "menuitem",
 										disabled: S,
 										onClick: () => {
-											re(!1), ae("profiles");
+											L(!1), oe("profiles");
 										},
 										children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "bookmark-outline" }), " Profiles"]
 									}),
@@ -7681,12 +7675,12 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 									role: "menuitem",
 									disabled: S || !M.length,
 									onClick: () => {
-										re(!1), ee(Me);
+										L(!1), ee(Pe);
 									},
 									children: [
 										/* @__PURE__ */ (0, b.jsx)(x, { name: "content-copy" }),
 										" Copy ",
-										Pe(m),
+										Ie(m),
 										" to weekdays"
 									]
 								}),
@@ -7694,12 +7688,12 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 									role: "menuitem",
 									disabled: S || !M.length,
 									onClick: () => {
-										re(!1), ee(Ne);
+										L(!1), ee(Fe);
 									},
 									children: [
 										/* @__PURE__ */ (0, b.jsx)(x, { name: "content-copy" }),
 										" Copy ",
-										Pe(m),
+										Ie(m),
 										" to the weekend"
 									]
 								}),
@@ -7707,12 +7701,12 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 									role: "menuitem",
 									disabled: S || !M.length,
 									onClick: () => {
-										re(!1), ee([...w]);
+										L(!1), ee([...w]);
 									},
 									children: [
 										/* @__PURE__ */ (0, b.jsx)(x, { name: "content-copy" }),
 										" Copy ",
-										Pe(m),
+										Ie(m),
 										" to every day"
 									]
 								})
@@ -7729,11 +7723,11 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 					role: "tab",
 					"aria-selected": e === m,
 					"aria-label": e,
-					className: `sched-day ${e === m ? "on" : ""} ${e === te ? "today" : ""}`,
+					className: `sched-day ${e === m ? "on" : ""} ${e === ne ? "today" : ""}`,
 					onClick: () => {
-						h(e), ne(null);
+						h(e), re(null);
 					},
-					children: [e[0].toUpperCase(), ce.includes(e) && /* @__PURE__ */ (0, b.jsx)("i", {
+					children: [e[0].toUpperCase(), le.includes(e) && /* @__PURE__ */ (0, b.jsx)("i", {
 						className: "sched-dot",
 						"aria-label": "changed"
 					})]
@@ -7751,15 +7745,15 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 						]
 					}),
 					M.map((e, t) => {
-						let n = M[t + 1]?.time ?? (ue ? `${ue} (${Pe(le)})` : "00:00"), i = de(e), a = pe(t);
+						let n = M[t + 1]?.time ?? (de ? `${de} (${Ie(ue)})` : "00:00"), i = fe(e), a = me(t);
 						return /* @__PURE__ */ (0, b.jsxs)("button", {
 							className: "slot",
-							onClick: () => ne(t),
+							onClick: () => re(t),
 							disabled: S,
 							children: [
 								/* @__PURE__ */ (0, b.jsx)("span", {
 									className: `slot-badge ${i ? "off" : ""}`,
-									style: i ? void 0 : { borderColor: E ? "var(--hl-brand)" : Re(e.setpoint, I, r) },
+									style: i ? void 0 : { borderColor: E ? "var(--hl-brand)" : Be(e.setpoint, te, r) },
 									children: i ? /* @__PURE__ */ (0, b.jsx)(x, { name: E ? "power" : "snowflake" }) : E ? "On" : `${e.setpoint}°`
 								}),
 								/* @__PURE__ */ (0, b.jsxs)("span", {
@@ -7790,7 +7784,7 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 					/* @__PURE__ */ (0, b.jsxs)("button", {
 						className: "slot slot-add",
 						onClick: () => {
-							F(), ne(M.length);
+							F(), re(M.length);
 						},
 						disabled: S || M.length >= N,
 						children: [/* @__PURE__ */ (0, b.jsx)("span", {
@@ -7812,13 +7806,13 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 					}),
 					/* @__PURE__ */ (0, b.jsx)("span", {
 						className: "sched-changed",
-						title: `Changed: ${ce.map(Pe).join(", ")}`,
+						title: `Changed: ${le.map(Ie).join(", ")}`,
 						children: "Unsaved changes"
 					}),
 					/* @__PURE__ */ (0, b.jsx)("button", {
 						className: "sched-undo",
 						onClick: () => {
-							d(f), ne(null);
+							d(f), re(null);
 						},
 						disabled: S,
 						children: "Undo"
@@ -7831,56 +7825,56 @@ function Ie({ getHass: e, device: t, channel: n, limits: r, mode: i, preheatFor:
 					})
 				]
 			}),
-			oe && ie === "versions" && /* @__PURE__ */ (0, b.jsx)(Ae, {
+			se && ae === "versions" && /* @__PURE__ */ (0, b.jsx)(Me, {
 				getHass: e,
-				which: oe,
+				which: se,
 				noun: k,
 				current: u,
-				onRestore: (e, t) => se(e.schedule, `Restored the version from ${t}`),
-				onClose: () => ae(null)
+				onRestore: (e, t) => ce(e.schedule, `Restored the version from ${t}`),
+				onClose: () => oe(null)
 			}),
-			l && ie === "preheat" && /* @__PURE__ */ (0, b.jsx)(be, {
+			l && ae === "preheat" && /* @__PURE__ */ (0, b.jsx)(Se, {
 				control: l,
-				onClose: () => ae(null)
+				onClose: () => oe(null)
 			}),
-			oe && ie === "profiles" && /* @__PURE__ */ (0, b.jsx)(je, {
+			se && ae === "profiles" && /* @__PURE__ */ (0, b.jsx)(Ne, {
 				getHass: e,
-				which: oe,
+				which: se,
 				current: u,
-				onApply: (e) => se(e.schedule, `Applied ${e.name}`),
-				onClose: () => ae(null)
+				onApply: (e) => ce(e.schedule, `Applied ${e.name}`),
+				onClose: () => oe(null)
 			}),
-			L != null && M[L] && /* @__PURE__ */ (0, b.jsx)(ze, {
-				slot: M[L],
+			I != null && M[I] && /* @__PURE__ */ (0, b.jsx)(Ve, {
+				slot: M[I],
 				dayName: m[0].toUpperCase() + m.slice(1),
 				isWater: E,
 				limits: r,
 				canDelete: !0,
-				onChange: (e) => P(M.map((t, n) => n === L ? e : t)),
+				onChange: (e) => P(M.map((t, n) => n === I ? e : t)),
 				onDelete: () => {
-					P(M.filter((e, t) => t !== L)), ne(null);
+					P(M.filter((e, t) => t !== I)), re(null);
 				},
-				onClose: () => ne(null)
+				onClose: () => re(null)
 			})
 		]
 	});
 }
-function Le(e, t) {
-	let n = new Set(e.map((e) => Fe(e.time))), r = Math.min(t, 1410);
+function ze(e, t) {
+	let n = new Set(e.map((e) => Le(e.time))), r = Math.min(t, 1410);
 	for (; n.has(r) && r < 1439;) r += 15;
 	return `${String(Math.floor(r / 60)).padStart(2, "0")}:${String(r % 60).padStart(2, "0")}`;
 }
-function Re(e, t, n) {
+function Be(e, t, n) {
 	if (e <= n.heat_min) return "var(--hl-off-fill)";
 	let r = Math.min(1, Math.max(0, (e - t.lo) / Math.max(1, t.hi - t.lo)));
 	return `hsl(${Math.round(42 - 34 * r)} ${Math.round(88 + 4 * r)}% ${Math.round(64 - 14 * r)}%)`;
 }
-function ze({ slot: e, dayName: t, isWater: n, limits: r, canDelete: i, onChange: a, onDelete: o, onClose: s }) {
+function Ve({ slot: e, dayName: t, isWater: n, limits: r, canDelete: i, onChange: a, onDelete: o, onClose: s }) {
 	v(!0, s), (0, c.useEffect)(() => {
 		let e = (e) => e.key === "Escape" && s();
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [s]);
-	let l = n ? e.setpoint < r.water_on : Be(e.setpoint, r), u = (e) => Math.min(r.heat_max, Math.max(5, Math.round(e * 2) / 2)), d = l ? 20 : e.setpoint;
+	let l = n ? e.setpoint < r.water_on : He(e.setpoint, r), u = (e) => Math.min(r.heat_max, Math.max(5, Math.round(e * 2) / 2)), d = l ? 20 : e.setpoint;
 	return /* @__PURE__ */ (0, b.jsx)("div", {
 		className: "sheet-backdrop",
 		onClick: s,
@@ -7989,11 +7983,11 @@ function ze({ slot: e, dayName: t, isWater: n, limits: r, canDelete: i, onChange
 		})
 	});
 }
-function Be(e, t) {
+function He(e, t) {
 	return e <= t.heat_min || t.frost != null && e === t.frost;
 }
 // src/Stats.tsx
-var Ve = [
+var Ue = [
 	{
 		id: 1,
 		label: "D",
@@ -8009,10 +8003,10 @@ var Ve = [
 		label: "M",
 		name: "Month"
 	}
-], He = 3e5, Ue = (e) => {
+], We = 3e5, Ge = (e) => {
 	let t = Math.round(e);
 	return t < 60 ? `${t}m` : t % 60 ? `${Math.floor(t / 60)}h ${t % 60}m` : `${t / 60}h`;
-}, We = (e, t, n = 2) => {
+}, Ke = (e, t, n = 2) => {
 	try {
 		return e.toLocaleString([], {
 			style: "currency",
@@ -8023,12 +8017,12 @@ var Ve = [
 	} catch {
 		return `${e.toFixed(n)} ${t}`;
 	}
-}, Ge = (e, t) => We(e, t, 4), Ke = (e, t) => (/* @__PURE__ */ new Date(e * 1e3)).toLocaleDateString([], t), qe = (e) => (/* @__PURE__ */ new Date(e * 1e3)).toLocaleTimeString([], {
+}, qe = (e, t) => Ke(e, t, 4), Je = (e, t) => (/* @__PURE__ */ new Date(e * 1e3)).toLocaleDateString([], t), Ye = (e) => (/* @__PURE__ */ new Date(e * 1e3)).toLocaleTimeString([], {
 	hour: "2-digit",
 	minute: "2-digit"
 });
-function Je(e, t, n) {
-	if (n === 1) return Ke(e, {
+function Xe(e, t, n) {
+	if (n === 1) return Je(e, {
 		weekday: "short",
 		day: "numeric",
 		month: "short"
@@ -8036,17 +8030,17 @@ function Je(e, t, n) {
 	let r = t - 86400, i = /* @__PURE__ */ new Date(e * 1e3), a = /* @__PURE__ */ new Date(r * 1e3), o = (e) => e.toLocaleDateString([], { month: "short" });
 	return i.getMonth() === a.getMonth() ? `${i.getDate()}–${a.getDate()} ${o(a)}` : `${i.getDate()} ${o(i)} – ${a.getDate()} ${o(a)}`;
 }
-var Ye = (e) => e.filter((e) => e != null);
-function Xe(e) {
+var Ze = (e) => e.filter((e) => e != null);
+function Qe(e) {
 	if (e.period === 1) {
 		let t = [];
 		for (let n = 0; n < e.series.length; n += 4) {
 			let r = e.series.slice(n, n + 4).filter((e) => e.heating != null);
 			if (!r.length) continue;
-			let i = Ye(r.map((e) => e.current)), a = Ye(e.series.slice(n, n + 4).map((e) => e.outdoor));
+			let i = Ze(r.map((e) => e.current)), a = Ze(e.series.slice(n, n + 4).map((e) => e.outdoor));
 			t.push({
 				key: e.series[n].t,
-				label: [qe(e.series[n].t), ""],
+				label: [Ye(e.series[n].t), ""],
 				minutes: r.reduce((e, t) => e + (t.heating ?? 0) * 15, 0),
 				avg: i.length ? i.reduce((e, t) => e + t, 0) / i.length : null,
 				min: i.length ? Math.min(...i) : null,
@@ -8059,7 +8053,7 @@ function Xe(e) {
 	}
 	return e.days.filter((e) => e.heating_minutes != null).map((e) => ({
 		key: e.start,
-		label: [Ke(e.start, { weekday: "short" }), Ke(e.start, { day: "numeric" })],
+		label: [Je(e.start, { weekday: "short" }), Je(e.start, { day: "numeric" })],
 		minutes: e.heating_minutes,
 		avg: e.temp_avg,
 		min: e.temp_min,
@@ -8068,7 +8062,7 @@ function Xe(e) {
 		outMax: e.outdoor_max
 	})).reverse();
 }
-function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
+function $e({ getHass: e, devices: t, channel: n, roomId: r }) {
 	let i = n ?? (r ? "heat" : void 0), [a, o] = (0, c.useState)(t[0]?.entry_id), s = t.find((e) => e.entry_id === a) ?? t[0], l = i ?? "heat", [u, d] = (0, c.useState)(7), [f, p] = (0, c.useState)("time"), [m, h] = (0, c.useState)(0), [g, _] = (0, c.useState)(null), [v, y] = (0, c.useState)(""), [S, C] = (0, c.useState)(!0), w = l === "water", T = (0, c.useCallback)(() => {
 		(s || r) && e().callWS(r ? {
 			type: "hive_local/rooms/stats",
@@ -8099,10 +8093,10 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 		return t.addEventListener?.("ready", T), () => t.removeEventListener?.("ready", T);
 	}, [e, T]), (0, c.useEffect)(() => {
 		if (C(!0), T(), m) return;
-		let e = setInterval(T, He);
+		let e = setInterval(T, We);
 		return () => clearInterval(e);
 	}, [T, m]), !s && !r) return null;
-	let E = g && g.period === u && g.offset === m ? g : null, k = E ? Xe(E) : [], A = u === 1 ? "hour" : "day", j = !w && !!E?.outdoor, M = w ? null : E?.cost ?? null, N = w || f === "cost" && !M && E ? "time" : f;
+	let E = g && g.period === u && g.offset === m ? g : null, k = E ? Qe(E) : [], A = u === 1 ? "hour" : "day", j = !w && !!E?.outdoor, M = w ? null : E?.cost ?? null, N = w || f === "cost" && !M && E ? "time" : f;
 	return /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "history",
 		children: [
@@ -8129,7 +8123,7 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 					className: "history-toggle",
 					role: "radiogroup",
 					"aria-label": "Period",
-					children: Ve.map((e) => /* @__PURE__ */ (0, b.jsx)("button", {
+					children: Ue.map((e) => /* @__PURE__ */ (0, b.jsx)("button", {
 						role: "radio",
 						"aria-checked": e.id === u,
 						"aria-label": e.name,
@@ -8189,7 +8183,7 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 						children: [
 							/* @__PURE__ */ (0, b.jsx)(x, { name: "calendar-blank-outline" }),
 							" ",
-							E ? Je(E.start, E.period_end, u) : "…"
+							E ? Xe(E.start, E.period_end, u) : "…"
 						]
 					}),
 					/* @__PURE__ */ (0, b.jsx)("button", {
@@ -8213,7 +8207,7 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 				className: "muted history-empty",
 				children: [
 					"No history for this ",
-					Ve.find((e) => e.id === u).name.toLowerCase(),
+					Ue.find((e) => e.id === u).name.toLowerCase(),
 					". Home Assistant keeps 10 days unless",
 					" ",
 					/* @__PURE__ */ (0, b.jsx)("code", { children: "purge_keep_days" }),
@@ -8221,7 +8215,7 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 				]
 			}),
 			E?.has_data && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
-				/* @__PURE__ */ (0, b.jsx)($e, {
+				/* @__PURE__ */ (0, b.jsx)(tt, {
 					data: E,
 					metric: N,
 					water: w,
@@ -8241,13 +8235,13 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 							title: "Lowest and highest room temperature",
 							children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "thermometer" }), " Low · high"]
 						})]
-					}), k.map((e) => /* @__PURE__ */ (0, b.jsx)(nt, {
+					}), k.map((e) => /* @__PURE__ */ (0, b.jsx)(it, {
 						row: e,
 						metric: N,
 						water: w,
 						outdoor: j,
 						cost: M,
-						scale: Qe(k, N, u)
+						scale: et(k, N, u)
 					}, e.key))]
 				}),
 				N === "cost" && M && /* @__PURE__ */ (0, b.jsxs)("p", {
@@ -8256,7 +8250,7 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 						"An estimate: the boiler's time on × ",
 						M.kw.toFixed(1),
 						" kW × ",
-						Ge(M.price, M.currency),
+						qe(M.price, M.currency),
 						" per kWh, at today's price.",
 						" ",
 						M.basis === "meter" ? "The kW is the boiler's average while on, learned from your gas meter." : `The kW is 40% of the boiler's ${M.boiler_kw ?? "?"} kW rating, as a modulating boiler rarely runs flat out. Pick a gas meter in Settings for a closer figure.`
@@ -8270,7 +8264,7 @@ function Ze({ getHass: e, devices: t, channel: n, roomId: r }) {
 		]
 	});
 }
-function Qe(e, t, n) {
+function et(e, t, n) {
 	if (t === "time" || t === "cost") return {
 		lo: 0,
 		hi: Math.max(60, ...e.map((e) => e.minutes ?? 0))
@@ -8281,17 +8275,17 @@ function Qe(e, t, n) {
 		hi: Math.max(a, i + 4)
 	};
 }
-function $e({ data: e, metric: t, water: n, room: r, units: i, rows: a, cost: o }) {
-	let s = Math.max(1, a.filter((e) => e.minutes != null).length), c = e.previous, l = !!c?.has_data && c.known_minutes >= .5 * e.known_minutes, u = l ? e.heating_minutes - c.heating_minutes : 0, d = e.temperature, f = (e) => o ? We(e / 60 * o.per_hour, o.currency) : "–", [p, m, h, g] = t === "cost" ? [
+function tt({ data: e, metric: t, water: n, room: r, units: i, rows: a, cost: o }) {
+	let s = Math.max(1, a.filter((e) => e.minutes != null).length), c = e.previous, l = !!c?.has_data && c.known_minutes >= .5 * e.known_minutes, u = l ? e.heating_minutes - c.heating_minutes : 0, d = e.temperature, f = (e) => o ? Ke(e / 60 * o.per_hour, o.currency) : "–", [p, m, h, g] = t === "cost" ? [
 		"Estimated cost",
 		f(e.heating_minutes),
 		`Average per ${i}`,
 		f(e.heating_minutes / s)
 	] : t === "time" ? [
 		n ? "Hot water on" : r ? "Valves heating" : "Boiler on",
-		Ue(e.heating_minutes),
+		Ge(e.heating_minutes),
 		`Average per ${i}`,
-		Ue(e.heating_minutes / s)
+		Ge(e.heating_minutes / s)
 	] : [
 		"Average",
 		d.avg == null ? "–" : `${d.avg.toFixed(1)}°`,
@@ -8314,7 +8308,7 @@ function $e({ data: e, metric: t, water: n, room: r, units: i, rows: a, cost: o 
 	}), /* @__PURE__ */ (0, b.jsxs)("p", {
 		className: "history-note muted small",
 		children: [
-			t === "time" && l && (Math.abs(u) < 1 ? "Same as the period before · " : `${Ue(Math.abs(u))} ${u > 0 ? "more" : "less"} than the period before · `),
+			t === "time" && l && (Math.abs(u) < 1 ? "Same as the period before · " : `${Ge(Math.abs(u))} ${u > 0 ? "more" : "less"} than the period before · `),
 			t === "cost" && o && l && (Math.abs(u) < 1 ? "Same as the period before · " : `${f(Math.abs(u))} ${u > 0 ? "more" : "less"} than the period before · `),
 			r ? "Started heating" : "Fired up",
 			" ",
@@ -8323,23 +8317,23 @@ function $e({ data: e, metric: t, water: n, room: r, units: i, rows: a, cost: o 
 			e.cycles === 1 ? "" : "s",
 			e.boosts ? ` · ${e.boosts} boost${e.boosts === 1 ? "" : "s"}` : "",
 			t === "temp" && e.target_avg != null ? ` · average target ${e.target_avg.toFixed(1)}°` : "",
-			!n && et(e)
+			!n && nt(e)
 		]
 	})] });
 }
-function et(e) {
+function nt(e) {
 	let t = e.outdoor?.avg;
 	if (t == null) return "";
 	let n = e.previous?.outdoor_avg, r = n == null ? null : t - n, i = r == null ? "" : Math.abs(r) < .5 ? ", about the same as the period before" : `, ${Math.abs(r).toFixed(0)}° ${r < 0 ? "colder" : "milder"} than the period before`;
 	return ` · ${t.toFixed(0)}° outside${i}`;
 }
-function tt(e, t) {
+function rt(e, t) {
 	if (e == null || t == null) return "–";
 	let [n, r] = [e.toFixed(0), t.toFixed(0)];
 	return n === r ? `${n}°` : `${n}–${r}°`;
 }
-function nt({ row: e, metric: t, water: n, outdoor: r, cost: i, scale: a }) {
-	let o = t === "temp" ? e.avg : e.minutes, s = o == null ? "–" : t === "time" ? Ue(o) : t === "cost" && i ? We(o / 60 * i.per_hour, i.currency) : `${o.toFixed(1)}°`, c = o == null ? 0 : Math.max(.02, Math.min(1, (o - a.lo) / (a.hi - a.lo || 1)));
+function it({ row: e, metric: t, water: n, outdoor: r, cost: i, scale: a }) {
+	let o = t === "temp" ? e.avg : e.minutes, s = o == null ? "–" : t === "time" ? Ge(o) : t === "cost" && i ? Ke(o / 60 * i.per_hour, i.currency) : `${o.toFixed(1)}°`, c = o == null ? 0 : Math.max(.02, Math.min(1, (o - a.lo) / (a.hi - a.lo || 1)));
 	return /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: `history-row ${r ? "with-outdoor" : ""}`,
 		children: [
@@ -8361,7 +8355,7 @@ function nt({ row: e, metric: t, water: n, outdoor: r, cost: i, scale: a }) {
 			r && /* @__PURE__ */ (0, b.jsx)("span", {
 				className: "history-outdoor",
 				title: "Lowest and highest outside temperature",
-				children: tt(e.outMin, e.outMax)
+				children: rt(e.outMin, e.outMax)
 			}),
 			!n && /* @__PURE__ */ (0, b.jsxs)("span", {
 				className: "history-temps",
@@ -8372,11 +8366,11 @@ function nt({ row: e, metric: t, water: n, outdoor: r, cost: i, scale: a }) {
 	});
 }
 // src/Summary.tsx
-var rt = (e) => {
+var V = (e) => {
 	let [t, n] = e.split(":").map(Number);
 	return t * 60 + n;
 };
-function it({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a, preheat: o, current: s, onOpen: l, onPreheat: u }) {
+function at({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a, preheat: o, current: s, onOpen: l, onPreheat: u }) {
 	let [d, f] = (0, c.useState)(void 0), p = JSON.stringify(t);
 	(0, c.useEffect)(() => {
 		let n = !0;
@@ -8387,25 +8381,25 @@ function it({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a
 			n = !1;
 		};
 	}, [e, p]);
-	let m = /* @__PURE__ */ new Date(), h = (m.getDay() + 6) % 7, g = m.getHours() * 60 + m.getMinutes(), _ = (e) => [...d?.[e] ?? []].sort((e, t) => rt(e.time) - rt(t.time)), v = _(w[h]), y = _(w[(h + 1) % 7]), x = _(w[(h + 6) % 7]), S = (e) => n ? e < r.water_on : e <= r.heat_min || i != null && (e === i || e <= 5), C = (e) => S(e.setpoint) ? "off" : n ? "on" : `${e.setpoint}°`, T = v.map((e) => e.setpoint).filter((e) => !S(e)), E = {
+	let m = /* @__PURE__ */ new Date(), h = (m.getDay() + 6) % 7, g = m.getHours() * 60 + m.getMinutes(), _ = (e) => [...d?.[e] ?? []].sort((e, t) => V(e.time) - V(t.time)), v = _(w[h]), y = _(w[(h + 1) % 7]), x = _(w[(h + 6) % 7]), S = (e) => n ? e < r.water_on : e <= r.heat_min || i != null && (e === i || e <= 5), C = (e) => S(e.setpoint) ? "off" : n ? "on" : `${e.setpoint}°`, T = v.map((e) => e.setpoint).filter((e) => !S(e)), E = {
 		lo: Math.min(...T, 99),
 		hi: Math.max(...T, 0)
 	}, D = (e) => S(e) ? "var(--hl-off-fill)" : n || E.hi <= E.lo ? "var(--hl-brand)" : `color-mix(in srgb, var(--hl-brand) ${Math.round(45 + 55 * (e - E.lo) / (E.hi - E.lo))}%, var(--card-background-color))`, O = x.at(-1)?.setpoint ?? v.at(-1)?.setpoint, k = [...O == null ? [] : [{
 		from: 0,
 		sp: O
 	}], ...v.map((e) => ({
-		from: rt(e.time),
+		from: V(e.time),
 		sp: e.setpoint
-	}))], A = v.find((e) => rt(e.time) > g), j = d === void 0 ? "" : v.length ? A ? `Next: ${C(A)} at ${A.time}` : y[0] ? `Next: ${C(y[0])} at ${y[0].time} tomorrow` : "" : d ? "Nothing today" : "Not read yet", M = [], N = [];
+	}))], A = v.find((e) => V(e.time) > g), j = d === void 0 ? "" : v.length ? A ? `Next: ${C(A)} at ${A.time}` : y[0] ? `Next: ${C(y[0])} at ${y[0].time} tomorrow` : "" : d ? "Nothing today" : "Not read yet", M = [], N = [];
 	if (o && !n && (o.enabled || o.runs?.length)) {
 		let e = o.runs ?? [], t = (e) => `${e.start} – ${e.end ?? e.at}`;
 		for (let n of e.filter((e) => e.outcome !== "running").slice(-1)) n.outcome === "done" ? (M.push({
-			from: rt(n.start),
-			to: rt(n.end ?? n.at),
+			from: V(n.start),
+			to: V(n.end ?? n.at),
 			kind: "done"
 		}), n.late && M.push({
-			from: rt(n.at),
-			to: rt(n.at) + n.late,
+			from: V(n.at),
+			to: V(n.at) + n.late,
 			kind: "late"
 		}), n.ready && !n.late ? N.push({
 			icon: "check-circle-outline",
@@ -8447,8 +8441,8 @@ function it({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a
 		if (o.active_for) {
 			let t = e.find((e) => e.at === o.active_for && e.outcome === "running")?.start ?? (r && r.at === o.active_for ? r.start : null);
 			M.push({
-				from: t ? rt(t) : g,
-				to: rt(o.active_for),
+				from: t ? V(t) : g,
+				to: V(o.active_for),
 				kind: "on"
 			}), N.push({
 				icon: "sun-clock",
@@ -8464,8 +8458,8 @@ function it({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a
 				title: `Pre-heat skipped for ${r.at}`
 			});
 			else if (r) M.push({
-				from: rt(r.start),
-				to: rt(r.at),
+				from: V(r.start),
+				to: V(r.at),
 				kind: "plan"
 			}), N.push({
 				icon: "sun-clock",
@@ -8475,19 +8469,19 @@ function it({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a
 			});
 			else if (o.rate != null) {
 				let e = v.findIndex((e, t) => {
-					if (rt(e.time) <= g || S(e.setpoint)) return !1;
+					if (V(e.time) <= g || S(e.setpoint)) return !1;
 					let n = t > 0 ? v[t - 1].setpoint : O;
 					return n != null && (S(n) || e.setpoint > n);
-				}), t = e >= 0 ? v[e] : null, r = t ? ge(o, t.setpoint, s) : null;
+				}), t = e >= 0 ? v[e] : null, r = t ? ye(o, t.setpoint, s) : null;
 				t && r != null && (M.push({
-					from: rt(t.time) - r,
-					to: rt(t.time),
+					from: V(t.time) - r,
+					to: V(t.time),
 					kind: "plan"
 				}), N.push({
 					icon: "sun-clock",
 					kind: "",
-					text: `${n ? "Next" : "Pre-heat"} ~${_e(rt(t.time) - r)}`,
-					title: `Pre-heat from about ${_e(rt(t.time) - r)}, ready by ${t.time}`
+					text: `${n ? "Next" : "Pre-heat"} ~${B(V(t.time) - r)}`,
+					title: `Pre-heat from about ${B(V(t.time) - r)}, ready by ${t.time}`
 				}));
 			} else N.push({
 				icon: "sun-clock",
@@ -8500,8 +8494,8 @@ function it({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a
 	let P = M.filter((e) => e.to > e.from && e.to <= 1440).map((e) => ({
 		...e,
 		from: Math.max(0, e.from)
-	})), F = (e) => e.kind === "on" ? 0 : e.kind === "warn" ? 1 : e.icon === "sun-clock" ? 2 : 3, ee = [...N].sort((e, t) => F(e) - F(t))[0], I = o ? !o.enabled && !ee ? "Off" : ee?.text ?? "On" : null;
-	return /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsxs)(R, {
+	})), F = (e) => e.kind === "on" ? 0 : e.kind === "warn" ? 1 : e.icon === "sun-clock" ? 2 : 3, ee = [...N].sort((e, t) => F(e) - F(t))[0], te = o ? !o.enabled && !ee ? "Off" : ee?.text ?? "On" : null;
+	return /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsxs)(L, {
 		icon: "calendar-clock",
 		title: "Schedule",
 		value: j,
@@ -8548,16 +8542,16 @@ function it({ getHass: e, which: t, water: n = !1, limits: r, frost: i, inUse: a
 				"."
 			]
 		})]
-	}), o && !n && u && /* @__PURE__ */ (0, b.jsx)(R, {
+	}), o && !n && u && /* @__PURE__ */ (0, b.jsx)(L, {
 		icon: "sun-clock",
 		title: "Pre-heat",
-		value: I,
+		value: te,
 		valueClass: ee?.kind ?? "",
 		tooltip: N.map((e) => e.title).join("\n") || void 0,
 		onClick: u
 	})] });
 }
-function at({ getHass: e, query: t, onOpen: n }) {
+function ot({ getHass: e, query: t, onOpen: n }) {
 	let [r, i] = (0, c.useState)(null), [a, o] = (0, c.useState)(!1), s = JSON.stringify(t);
 	(0, c.useEffect)(() => {
 		let n = !0;
@@ -8569,7 +8563,7 @@ function at({ getHass: e, query: t, onOpen: n }) {
 		};
 	}, [e, s]);
 	let l = a ? "Not available" : r ? r.has_data ? `${r.heating_minutes < 60 ? `${Math.round(r.heating_minutes)} min` : `${Math.round(r.heating_minutes / 60)} h`} this week` : "Nothing yet" : "";
-	return /* @__PURE__ */ (0, b.jsx)(R, {
+	return /* @__PURE__ */ (0, b.jsx)(L, {
 		icon: "chart-bar",
 		title: "History",
 		value: l,
@@ -8577,7 +8571,7 @@ function at({ getHass: e, query: t, onOpen: n }) {
 	});
 }
 // src/DevicePage.tsx
-function ot(e, t, n, r) {
+function st(e, t, n, r) {
 	let i = (0, c.useRef)(n);
 	i.current = n, (0, c.useEffect)(() => {
 		e({
@@ -8591,7 +8585,7 @@ function ot(e, t, n, r) {
 		r
 	]), (0, c.useEffect)(() => () => e(null), [e]);
 }
-function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice: a, tab: o, onTab: s, onBack: l, onHead: u }) {
+function ct({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice: a, tab: o, onTab: s, onBack: l, onHead: u }) {
 	let [d, f] = (0, c.useState)(o === "schedule");
 	(0, c.useEffect)(() => {
 		o === "schedule" && f(!0);
@@ -8600,12 +8594,12 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 	(0, c.useEffect)(() => {
 		p.current?.scrollIntoView?.({ block: "nearest" });
 	}, [o]);
-	let g = r?.status, _ = o === "schedule" ? "Schedule" : o === "history" ? "History" : null, v = T[n], y = g?.mode === "schedule" || g?.mode === "boost" && !!(r?.preheat?.active_for || r?.demand?.active), x = V(e, { entry_id: t.entry_id }), S = n === "heat" && r?.preheat ? {
+	let g = r?.status, _ = o === "schedule" ? "Schedule" : o === "history" ? "History" : null, v = T[n], y = g?.mode === "schedule" || g?.mode === "boost" && !!(r?.preheat?.active_for || r?.demand?.active), x = z(e, { entry_id: t.entry_id }), S = n === "heat" && r?.preheat ? {
 		info: r.preheat,
 		current: g?.current_temperature,
 		...x
 	} : void 0;
-	return ot(u, _ ? `${v} ${_.toLowerCase()}` : a ? `${t.name} ${v.toLowerCase()}` : v, _ ? () => s("control") : l, _ ? `Back to ${v}` : "Back to the overview"), /* @__PURE__ */ (0, b.jsxs)("div", {
+	return st(u, _ ? `${v} ${_.toLowerCase()}` : a ? `${t.name} ${v.toLowerCase()}` : v, _ ? () => s("control") : l, _ ? `Back to ${v}` : "Back to the overview"), /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "device-page",
 		children: [
 			/* @__PURE__ */ (0, b.jsx)("div", {
@@ -8615,7 +8609,7 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 			o === "control" && /* @__PURE__ */ (0, b.jsxs)("div", {
 				className: "page-stack",
 				children: [
-					/* @__PURE__ */ (0, b.jsx)(pe, {
+					/* @__PURE__ */ (0, b.jsx)(he, {
 						getHass: e,
 						device: t,
 						channel: n,
@@ -8626,7 +8620,7 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 					}),
 					/* @__PURE__ */ (0, b.jsxs)("section", {
 						className: "card list page-rows",
-						children: [/* @__PURE__ */ (0, b.jsx)(it, {
+						children: [/* @__PURE__ */ (0, b.jsx)(at, {
 							getHass: e,
 							which: {
 								entry_id: t.entry_id,
@@ -8639,7 +8633,7 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 							current: g?.current_temperature,
 							onOpen: () => s("schedule"),
 							onPreheat: () => h(!0)
-						}), /* @__PURE__ */ (0, b.jsx)(at, {
+						}), /* @__PURE__ */ (0, b.jsx)(ot, {
 							getHass: e,
 							query: {
 								type: "hive_local/stats",
@@ -8650,7 +8644,7 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 							onOpen: () => s("history")
 						})]
 					}),
-					m && S && /* @__PURE__ */ (0, b.jsx)(be, {
+					m && S && /* @__PURE__ */ (0, b.jsx)(Se, {
 						control: S,
 						onClose: () => h(!1)
 					})
@@ -8658,7 +8652,7 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 			}),
 			d && /* @__PURE__ */ (0, b.jsx)("div", {
 				hidden: o !== "schedule",
-				children: /* @__PURE__ */ (0, b.jsx)(Ie, {
+				children: /* @__PURE__ */ (0, b.jsx)(Re, {
 					getHass: e,
 					device: t,
 					channel: n,
@@ -8669,7 +8663,7 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 					demandFor: g?.mode === "boost" && r?.demand?.active ? P(r.demand.rooms) : null
 				})
 			}),
-			o === "history" && /* @__PURE__ */ (0, b.jsx)(Ze, {
+			o === "history" && /* @__PURE__ */ (0, b.jsx)($e, {
 				getHass: e,
 				devices: [t],
 				channel: n
@@ -8678,14 +8672,14 @@ function st({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 	});
 }
 // src/Devices.tsx
-var ct = 20, lt = 6e4;
-function ut({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i }) {
+var lt = 20, ut = 6e4;
+function dt({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i }) {
 	let [a, o] = (0, c.useState)(null), [s, l] = (0, c.useState)(""), [u, d] = (0, c.useState)(!1), f = (0, c.useCallback)(() => {
 		e().callWS({ type: "hive_local/rooms/valves" }).then((e) => o(e.valves)).catch((e) => l(O(e)));
 	}, [e]);
 	(0, c.useEffect)(() => {
 		f();
-		let e = setInterval(f, lt);
+		let e = setInterval(f, ut);
 		return () => clearInterval(e);
 	}, [f]);
 	let p = t.length > 1;
@@ -8702,11 +8696,11 @@ function ut({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i }) {
 			}),
 			/* @__PURE__ */ (0, b.jsxs)("div", {
 				className: "device-grid",
-				children: [t.map((e) => /* @__PURE__ */ (0, b.jsx)(H, {
+				children: [t.map((e) => /* @__PURE__ */ (0, b.jsx)(mt, {
 					device: e,
 					status: n,
 					onOpen: (t) => i(e.entry_id, t)
-				}, e.entry_id)), a?.map((e) => /* @__PURE__ */ (0, b.jsx)(mt, { valve: e }, e.entity_id))]
+				}, e.entry_id)), a?.map((e) => /* @__PURE__ */ (0, b.jsx)(ht, { valve: e }, e.entity_id))]
 			}),
 			a && !a.length && /* @__PURE__ */ (0, b.jsx)("p", {
 				className: "muted",
@@ -8725,15 +8719,15 @@ function ut({ getHass: e, devices: t, status: n, limits: r, onOpenDevice: i }) {
 					children: /* @__PURE__ */ (0, b.jsx)(x, { name: "plus" })
 				})
 			}),
-			u && /* @__PURE__ */ (0, b.jsx)(ht, { onClose: () => d(!1) })
+			u && /* @__PURE__ */ (0, b.jsx)(gt, { onClose: () => d(!1) })
 		]
 	});
 }
-var dt = {
+var ft = {
 	z2m: "Zigbee2MQTT",
 	zha: "ZHA"
 };
-function ft({ items: e }) {
+function pt({ items: e }) {
 	return /* @__PURE__ */ (0, b.jsx)("div", {
 		className: "facts",
 		children: e.map((e) => /* @__PURE__ */ (0, b.jsxs)("span", {
@@ -8746,13 +8740,13 @@ function ft({ items: e }) {
 		}, e.text))
 	});
 }
-function pt({ online: e, text: t }) {
+function H({ online: e, text: t }) {
 	return /* @__PURE__ */ (0, b.jsxs)("span", {
 		className: `online ${e ? "" : "no"}`,
 		children: [/* @__PURE__ */ (0, b.jsx)("i", {}), t ?? (e ? "Online" : "Not responding")]
 	});
 }
-function H({ device: e, status: t, onOpen: n }) {
+function mt({ device: e, status: t, onOpen: n }) {
 	let r = e.channels.some((n) => t[e.entry_id]?.[n]?.status);
 	return /* @__PURE__ */ (0, b.jsxs)("section", {
 		className: "card hw",
@@ -8771,15 +8765,15 @@ function H({ device: e, status: t, onOpen: n }) {
 							children: ["Hive receiver", e.model ? ` · ${e.model}` : ""]
 						})]
 					}),
-					/* @__PURE__ */ (0, b.jsx)(pt, {
+					/* @__PURE__ */ (0, b.jsx)(H, {
 						online: r,
 						text: r ? "Online" : "Waiting"
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, b.jsx)(ft, { items: [{
+			/* @__PURE__ */ (0, b.jsx)(pt, { items: [{
 				icon: "zigbee",
-				text: dt[e.transport ?? "z2m"]
+				text: ft[e.transport ?? "z2m"]
 			}, {
 				icon: "fire",
 				text: e.channels.includes("water") ? "Heating and hot water" : "Heating only"
@@ -8799,8 +8793,8 @@ function H({ device: e, status: t, onOpen: n }) {
 		]
 	});
 }
-function mt({ valve: e }) {
-	let t = e.battery != null && !Number.isNaN(Number(e.battery)) ? Number(e.battery) : null, n = t != null && t < ct;
+function ht({ valve: e }) {
+	let t = e.battery != null && !Number.isNaN(Number(e.battery)) ? Number(e.battery) : null, n = t != null && t < lt;
 	return /* @__PURE__ */ (0, b.jsxs)("section", {
 		className: `card hw ${e.available ? "" : "off"}`,
 		children: [/* @__PURE__ */ (0, b.jsxs)("div", {
@@ -8817,9 +8811,9 @@ function mt({ valve: e }) {
 						children: "Hive radiator valve"
 					})]
 				}),
-				/* @__PURE__ */ (0, b.jsx)(pt, { online: e.available })
+				/* @__PURE__ */ (0, b.jsx)(H, { online: e.available })
 			]
-		}), /* @__PURE__ */ (0, b.jsx)(ft, { items: [
+		}), /* @__PURE__ */ (0, b.jsx)(pt, { items: [
 			{
 				icon: "home-outline",
 				text: e.room ?? "Not in a room"
@@ -8836,7 +8830,7 @@ function mt({ valve: e }) {
 		] })]
 	});
 }
-function ht({ onClose: e }) {
+function gt({ onClose: e }) {
 	let [t, n] = (0, c.useState)(!1);
 	return v(!0, e), (0, c.useEffect)(() => {
 		let t = (t) => t.key === "Escape" && e();
@@ -8906,9 +8900,9 @@ function ht({ onClose: e }) {
 	});
 }
 // src/Rooms.tsx
-var gt = 20, _t = (e) => e == null ? "–" : `${e.toFixed(1)}°`;
-function vt({ valve: e, heating: t }) {
-	let n = e.battery == null ? null : Number(e.battery), r = n != null && !Number.isNaN(n) && n <= gt;
+var _t = 20, vt = (e) => e == null ? "–" : `${e.toFixed(1)}°`;
+function yt({ valve: e, heating: t }) {
+	let n = e.battery == null ? null : Number(e.battery), r = n != null && !Number.isNaN(n) && n <= _t;
 	return /* @__PURE__ */ (0, b.jsxs)("li", {
 		className: `valve ${e.available ? "" : "off"}`,
 		children: [
@@ -8923,11 +8917,11 @@ function vt({ valve: e, heating: t }) {
 			e.available ? /* @__PURE__ */ (0, b.jsxs)("span", {
 				className: "valve-temps",
 				children: [
-					_t(e.current_temperature),
+					vt(e.current_temperature),
 					" ",
 					/* @__PURE__ */ (0, b.jsxs)("span", {
 						className: "muted",
-						children: ["→ ", _t(e.target)]
+						children: ["→ ", vt(e.target)]
 					})
 				]
 			}) : /* @__PURE__ */ (0, b.jsx)("span", {
@@ -8947,7 +8941,7 @@ function vt({ valve: e, heating: t }) {
 		]
 	});
 }
-function yt(e) {
+function bt(e) {
 	if (!e.sensor || !e.external_sensor) return null;
 	let t = e.valve_states.length, n = (t) => e.valve_states.filter((e) => e.external_sensor === t).map((e) => e.name);
 	if (e.external_sensor === "off") return {
@@ -8978,11 +8972,11 @@ function yt(e) {
 		warn: !1
 	};
 }
-var bt = 8;
-function xt({ getHass: e, valves: t, info: n, roomName: r, thisRoom: i, chosen: a, onToggle: o }) {
+var xt = 8;
+function St({ getHass: e, valves: t, info: n, roomName: r, thisRoom: i, chosen: a, onToggle: o }) {
 	let [s, l] = (0, c.useState)(null), [u, d] = (0, c.useState)(null), f = (0, c.useRef)();
 	(0, c.useEffect)(() => () => window.clearTimeout(f.current), []);
-	let [p, m] = (0, c.useState)(""), h = t.length > bt, g = p.trim().toLowerCase(), _ = r.trim().toLowerCase(), v = (e) => !!_ && (e.area ?? "").toLowerCase() === _, y = (e) => {
+	let [p, m] = (0, c.useState)(""), h = t.length > xt, g = p.trim().toLowerCase(), _ = r.trim().toLowerCase(), v = (e) => !!_ && (e.area ?? "").toLowerCase() === _, y = (e) => {
 		let t = n.get(e.entity_id)?.room;
 		return t && t !== i ? t : null;
 	}, [S] = (0, c.useState)(() => new Set(a)), C = (e) => S.has(e.entity_id) ? 0 : v(e) ? 1 : y(e) ? 3 : 2, w = [...t].sort((e, t) => C(e) - C(t)), T = g ? w.filter((e) => e.name.toLowerCase().includes(g) || (e.area ?? "").toLowerCase().includes(g)) : w, E = async (t) => {
@@ -9038,7 +9032,7 @@ function xt({ getHass: e, valves: t, info: n, roomName: r, thisRoom: i, chosen: 
 			T.length > 0 && /* @__PURE__ */ (0, b.jsx)("div", {
 				className: "valve-list",
 				children: T.map((e) => {
-					let t = n.get(e.entity_id), r = a.has(e.entity_id), i = t?.battery == null ? null : Number(t.battery), c = i != null && !Number.isNaN(i), l = c && i <= gt, u = y(e);
+					let t = n.get(e.entity_id), r = a.has(e.entity_id), i = t?.battery == null ? null : Number(t.battery), c = i != null && !Number.isNaN(i), l = c && i <= _t, u = y(e);
 					return /* @__PURE__ */ (0, b.jsxs)("div", {
 						className: `valve-pick ${r ? "on" : ""}`,
 						children: [/* @__PURE__ */ (0, b.jsxs)("button", {
@@ -9091,7 +9085,7 @@ function xt({ getHass: e, valves: t, info: n, roomName: r, thisRoom: i, chosen: 
 		]
 	}) : null;
 }
-function St({ dialog: e, label: t, onClose: n, children: r, className: i = "" }) {
+function Ct({ dialog: e, label: t, onClose: n, children: r, className: i = "" }) {
 	return e ? /* @__PURE__ */ (0, b.jsx)("div", {
 		className: "sheet-backdrop",
 		onClick: (e) => {
@@ -9110,20 +9104,20 @@ function St({ dialog: e, label: t, onClose: n, children: r, className: i = "" })
 		children: r
 	});
 }
-function Ct(e) {
-	return /* @__PURE__ */ (0, b.jsx)(jt, {
+function wt(e) {
+	return /* @__PURE__ */ (0, b.jsx)(Mt, {
 		...e,
 		dialog: !0
 	});
 }
-function wt({ on: e }) {
+function Tt({ on: e }) {
 	return /* @__PURE__ */ (0, b.jsx)("span", {
 		className: `hl-switch ${e ? "on" : ""}`,
 		"aria-hidden": "true",
 		children: /* @__PURE__ */ (0, b.jsx)("span", {})
 	});
 }
-function Tt({ title: e, sub: t, on: n, onChange: r }) {
+function Et({ title: e, sub: t, on: n, onChange: r }) {
 	return /* @__PURE__ */ (0, b.jsxs)("button", {
 		type: "button",
 		role: "switch",
@@ -9136,10 +9130,10 @@ function Tt({ title: e, sub: t, on: n, onChange: r }) {
 				className: "muted small",
 				children: t
 			})]
-		}), /* @__PURE__ */ (0, b.jsx)(wt, { on: n })]
+		}), /* @__PURE__ */ (0, b.jsx)(Tt, { on: n })]
 	});
 }
-function Et({ icon: e, title: t, value: n, warn: r, onOpen: i }) {
+function Dt({ icon: e, title: t, value: n, warn: r, onOpen: i }) {
 	return /* @__PURE__ */ (0, b.jsxs)("button", {
 		type: "button",
 		className: "ed-row ed-nav",
@@ -9164,7 +9158,7 @@ function Et({ icon: e, title: t, value: n, warn: r, onOpen: i }) {
 		]
 	});
 }
-function Dt({ on: e, title: t, sub: n, right: r, onPick: i }) {
+function Ot({ on: e, title: t, sub: n, right: r, onPick: i }) {
 	return /* @__PURE__ */ (0, b.jsx)("div", {
 		className: `valve-pick ${e ? "on" : ""}`,
 		children: /* @__PURE__ */ (0, b.jsxs)("button", {
@@ -9193,7 +9187,7 @@ function Dt({ on: e, title: t, sub: n, right: r, onPick: i }) {
 		})
 	});
 }
-function Ot({ title: e, count: t, note: n, children: r }) {
+function kt({ title: e, count: t, note: n, children: r }) {
 	return /* @__PURE__ */ (0, b.jsxs)("section", {
 		className: "ed-section",
 		children: [
@@ -9209,17 +9203,17 @@ function Ot({ title: e, count: t, note: n, children: r }) {
 		]
 	});
 }
-function kt(e) {
+function At(e) {
 	let t = Number(e.state);
 	return e.state == null || e.state === "" || Number.isNaN(t) ? e.state === "unavailable" ? "Not responding" : null : `${t.toFixed(1)}°`;
 }
-var At = {
+var jt = {
 	valves: "Radiator valves",
 	temperature: "Temperature",
 	heating: "Heated by",
 	name: "Name"
 };
-function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onPage: o, before: s }) {
+function Mt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onPage: o, before: s }) {
 	let [l, u] = (0, c.useState)(null), d = o ? a ?? null : l, [f, p] = (0, c.useState)(!1), m = (e) => {
 		p(e == null), (o ?? u)(e);
 	}, h = (0, c.useRef)(d);
@@ -9236,22 +9230,22 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 		n,
 		d
 	]);
-	let [g, _] = (0, c.useState)(null), [y, S] = (0, c.useState)(t?.receiver ?? ""), [C, w] = (0, c.useState)(t?.name ?? ""), [T, E] = (0, c.useState)(new Set(t?.valves ?? [])), [D, k] = (0, c.useState)(t?.sensor ?? ""), [A, j] = (0, c.useState)(t?.sensor_on_valves ?? !0), [M, N] = (0, c.useState)(!1), [P, F] = (0, c.useState)(!1), [ee, I] = (0, c.useState)(""), [te, L] = (0, c.useState)(/* @__PURE__ */ new Map());
+	let [g, _] = (0, c.useState)(null), [y, S] = (0, c.useState)(t?.receiver ?? ""), [C, w] = (0, c.useState)(t?.name ?? ""), [T, E] = (0, c.useState)(new Set(t?.valves ?? [])), [D, k] = (0, c.useState)(t?.sensor ?? ""), [A, j] = (0, c.useState)(t?.sensor_on_valves ?? !0), [M, N] = (0, c.useState)(!1), [P, F] = (0, c.useState)(!1), [ee, te] = (0, c.useState)(""), [ne, I] = (0, c.useState)(/* @__PURE__ */ new Map());
 	(0, c.useEffect)(() => {
-		e().callWS({ type: "hive_local/rooms/candidates" }).then(_).catch((e) => I(O(e))), e().callWS({ type: "hive_local/rooms/valves" }).then((e) => L(new Map(e.valves.map((e) => [e.entity_id, e])))).catch(() => {});
+		e().callWS({ type: "hive_local/rooms/candidates" }).then(_).catch((e) => te(O(e))), e().callWS({ type: "hive_local/rooms/valves" }).then((e) => I(new Map(e.valves.map((e) => [e.entity_id, e])))).catch(() => {});
 	}, [e]);
-	let ne = (g?.receivers.length ?? 0) > 1, R = t && t.sensor === D && A && (t.sensor_on_valves ?? !0) ? yt(t) : null, re = async (t) => {
-		N(!0), I("");
+	let re = (g?.receivers.length ?? 0) > 1, ie = t && t.sensor === D && A && (t.sensor_on_valves ?? !0) ? bt(t) : null, L = async (t) => {
+		N(!0), te("");
 		try {
 			await e().callWS(t), n();
 		} catch (e) {
-			I(O(e)), N(!1);
+			te(O(e)), N(!1);
 		}
-	}, ie = (e) => E((t) => {
+	}, ae = (e) => E((t) => {
 		let n = new Set(t);
 		return n.has(e) ? n.delete(e) : n.add(e), n;
-	}), ae = t ? `Edit ${t.name}` : "New room", oe = !M && !!C.trim() && T.size > 0 && (!ne || !!y), se = g?.sensors.find((e) => e.entity_id === D)?.name ?? (D || null), ce = g?.receivers.find((e) => e.entry_id === y)?.name ?? null, le = C.trim().toLowerCase(), ue = [...g?.sensors ?? []].sort((e, t) => Number(t.area?.toLowerCase() === le) - Number(e.area?.toLowerCase() === le)), de = {
-		valves: () => /* @__PURE__ */ (0, b.jsxs)(Ot, {
+	}), oe = t ? `Edit ${t.name}` : "New room", se = !M && !!C.trim() && T.size > 0 && (!re || !!y), ce = g?.sensors.find((e) => e.entity_id === D)?.name ?? (D || null), le = g?.receivers.find((e) => e.entry_id === y)?.name ?? null, ue = C.trim().toLowerCase(), de = [...g?.sensors ?? []].sort((e, t) => Number(t.area?.toLowerCase() === ue) - Number(e.area?.toLowerCase() === ue)), fe = {
+		valves: () => /* @__PURE__ */ (0, b.jsxs)(kt, {
 			note: "Tap the bulb to make a valve flash its light.",
 			children: [
 				!g && !ee && /* @__PURE__ */ (0, b.jsx)("span", {
@@ -9262,49 +9256,49 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 					className: "muted small",
 					children: "No Hive radiator valves yet. Pair them with ZHA or Zigbee2MQTT first."
 				}),
-				/* @__PURE__ */ (0, b.jsx)(xt, {
+				/* @__PURE__ */ (0, b.jsx)(St, {
 					getHass: e,
 					valves: g?.valves ?? [],
-					info: te,
+					info: ne,
 					roomName: C,
 					thisRoom: t?.name ?? null,
 					chosen: T,
-					onToggle: ie
+					onToggle: ae
 				})
 			]
 		}),
-		temperature: () => /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(Ot, {
+		temperature: () => /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(kt, {
 			title: "Reading from",
 			children: /* @__PURE__ */ (0, b.jsxs)("div", {
 				className: "valve-list ed-list",
 				role: "radiogroup",
 				"aria-label": "Room temperature from",
-				children: [/* @__PURE__ */ (0, b.jsx)(Dt, {
+				children: [/* @__PURE__ */ (0, b.jsx)(Ot, {
 					on: !D,
 					title: "The valves",
 					sub: "Their average, taken beside the radiators",
 					onPick: () => k("")
-				}), ue.map((e) => /* @__PURE__ */ (0, b.jsx)(Dt, {
+				}), de.map((e) => /* @__PURE__ */ (0, b.jsx)(Ot, {
 					on: D === e.entity_id,
 					title: e.name,
 					sub: e.area,
-					right: kt(e),
+					right: At(e),
 					onPick: () => k(e.entity_id)
 				}, e.entity_id))]
 			})
-		}), D && /* @__PURE__ */ (0, b.jsx)(Ot, { children: /* @__PURE__ */ (0, b.jsx)("div", {
+		}), D && /* @__PURE__ */ (0, b.jsx)(kt, { children: /* @__PURE__ */ (0, b.jsx)("div", {
 			className: "ed-group",
-			children: /* @__PURE__ */ (0, b.jsx)(Tt, {
+			children: /* @__PURE__ */ (0, b.jsx)(Et, {
 				title: "Send it to the valves",
-				sub: R ? /* @__PURE__ */ (0, b.jsx)("span", {
-					className: R.warn ? "warn" : "",
-					children: R.text
+				sub: ie ? /* @__PURE__ */ (0, b.jsx)("span", {
+					className: ie.warn ? "warn" : "",
+					children: ie.text
 				}) : "They heat to it, not their own reading",
 				on: A,
 				onChange: j
 			})
 		}) })] }),
-		name: () => /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(Ot, { children: /* @__PURE__ */ (0, b.jsx)("input", {
+		name: () => /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(kt, { children: /* @__PURE__ */ (0, b.jsx)("input", {
 			className: "ed-name",
 			id: `room-name-${t?.id ?? "new"}`,
 			type: "text",
@@ -9339,7 +9333,7 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 						type: "button",
 						className: "danger solid",
 						disabled: M,
-						onClick: () => re({
+						onClick: () => L({
 							type: "hive_local/rooms/delete",
 							room_id: t.id
 						}),
@@ -9356,43 +9350,43 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 				})]
 			})
 		})] }),
-		heating: () => /* @__PURE__ */ (0, b.jsx)(Ot, {
+		heating: () => /* @__PURE__ */ (0, b.jsx)(kt, {
 			note: "The receiver whose heating zone the room's radiators are on.",
 			children: /* @__PURE__ */ (0, b.jsx)("div", {
 				className: "valve-list ed-list",
 				role: "radiogroup",
 				"aria-label": "Heated by",
-				children: (g?.receivers ?? []).map((e) => /* @__PURE__ */ (0, b.jsx)(Dt, {
+				children: (g?.receivers ?? []).map((e) => /* @__PURE__ */ (0, b.jsx)(Ot, {
 					on: y === e.entry_id,
 					title: e.name,
 					onPick: () => S(e.entry_id)
 				}, e.entry_id))
 			})
 		})
-	}, fe = T.size ? i && t?.lowest_battery != null ? `${T.size} · ${t.lowest_battery}%` : `${T.size} valve${T.size === 1 ? "" : "s"}` : "Choose some", pe = /* @__PURE__ */ (0, b.jsxs)("div", {
+	}, pe = T.size ? i && t?.lowest_battery != null ? `${T.size} · ${t.lowest_battery}%` : `${T.size} valve${T.size === 1 ? "" : "s"}` : "Choose some", me = /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "ed-group",
 		children: [
-			/* @__PURE__ */ (0, b.jsx)(Et, {
+			/* @__PURE__ */ (0, b.jsx)(Dt, {
 				icon: "radiator",
 				title: "Radiator valves",
-				value: fe,
+				value: pe,
 				warn: !T.size,
 				onOpen: () => m("valves")
 			}),
-			/* @__PURE__ */ (0, b.jsx)(Et, {
+			/* @__PURE__ */ (0, b.jsx)(Dt, {
 				icon: "thermometer",
 				title: "Temperature",
-				value: se ?? "The valves",
+				value: ce ?? "The valves",
 				onOpen: () => m("temperature")
 			}),
-			ne && /* @__PURE__ */ (0, b.jsx)(Et, {
+			re && /* @__PURE__ */ (0, b.jsx)(Dt, {
 				icon: "fire",
 				title: "Heated by",
-				value: ce ?? "Choose one",
+				value: le ?? "Choose one",
 				warn: !y,
 				onOpen: () => m("heating")
 			}),
-			i && /* @__PURE__ */ (0, b.jsx)(Et, {
+			i && /* @__PURE__ */ (0, b.jsx)(Dt, {
 				icon: "pencil-outline",
 				title: "Name",
 				value: C || "Choose one",
@@ -9400,7 +9394,7 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 				onOpen: () => m("name")
 			})
 		]
-	}), me = /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(Ot, {
+	}), he = /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(kt, {
 		title: "Name",
 		children: /* @__PURE__ */ (0, b.jsx)("input", {
 			className: "ed-name",
@@ -9412,10 +9406,10 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 			"aria-label": "Name",
 			onChange: (e) => w(e.target.value)
 		})
-	}), /* @__PURE__ */ (0, b.jsx)(Ot, {
+	}), /* @__PURE__ */ (0, b.jsx)(kt, {
 		title: "Set up",
-		children: pe
-	})] }), z = !!C.trim() && T.size > 0 && (!ne || !!y), he = {
+		children: me
+	})] }), ge = !!C.trim() && T.size > 0 && (!re || !!y), R = {
 		type: "hive_local/rooms/save",
 		room_id: t?.id,
 		name: C.trim(),
@@ -9423,48 +9417,48 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 		sensor: D || null,
 		receiver: y || null,
 		sensor_on_valves: A
-	}, B = JSON.stringify(he), V = (0, c.useRef)(B), ge = (0, c.useRef)({
-		payload: he,
-		key: B,
-		valid: z
+	}, _e = JSON.stringify(R), ve = (0, c.useRef)(_e), z = (0, c.useRef)({
+		payload: R,
+		key: _e,
+		valid: ge
 	});
-	ge.current = {
-		payload: he,
-		key: B,
-		valid: z
+	z.current = {
+		payload: R,
+		key: _e,
+		valid: ge
 	};
-	let _e = (0, c.useRef)(), [ve, ye] = (0, c.useState)("idle"), be = async () => {
-		window.clearTimeout(_e.current);
-		let { payload: t, key: n, valid: r } = ge.current;
-		if (r && n !== V.current) {
-			V.current = n, ye("saving"), I("");
+	let ye = (0, c.useRef)(), [B, be] = (0, c.useState)("idle"), xe = async () => {
+		window.clearTimeout(ye.current);
+		let { payload: t, key: n, valid: r } = z.current;
+		if (r && n !== ve.current) {
+			ve.current = n, be("saving"), te("");
 			try {
-				await e().callWS(t), ye("saved");
+				await e().callWS(t), be("saved");
 			} catch (e) {
-				V.current = "", ye("idle"), I(O(e));
+				ve.current = "", be("idle"), te(O(e));
 			}
 		}
 	};
 	if ((0, c.useEffect)(() => {
-		i && t && z && B !== V.current && (window.clearTimeout(_e.current), _e.current = window.setTimeout(be, 700));
+		i && t && ge && _e !== ve.current && (window.clearTimeout(ye.current), ye.current = window.setTimeout(xe, 700));
 	}, [
 		i,
-		B,
-		z
-	]), (0, c.useEffect)(() => () => void (i && be()), []), i && t) {
-		let e = C.trim() ? T.size ? ne && !y ? "Choose what heats it to save it" : null : "A room needs at least one valve: not saved" : "Give the room a name to save it";
+		_e,
+		ge
+	]), (0, c.useEffect)(() => () => void (i && xe()), []), i && t) {
+		let e = C.trim() ? T.size ? re && !y ? "Choose what heats it to save it" : null : "A room needs at least one valve: not saved" : "Give the room a name to save it";
 		return /* @__PURE__ */ (0, b.jsxs)("div", {
 			className: "ed ed-inline",
 			children: [d && !o && /* @__PURE__ */ (0, b.jsxs)("button", {
 				type: "button",
 				className: "ed-back",
 				onClick: () => m(null),
-				children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "chevron-left" }), /* @__PURE__ */ (0, b.jsx)("span", { children: At[d] })]
+				children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "chevron-left" }), /* @__PURE__ */ (0, b.jsx)("span", { children: jt[d] })]
 			}), /* @__PURE__ */ (0, b.jsxs)("div", {
 				className: `ed-body ${f ? "back" : ""}`,
 				children: [
 					!d && s,
-					d ? de[d]() : pe,
+					d ? fe[d]() : me,
 					ee && /* @__PURE__ */ (0, b.jsx)("div", {
 						className: "status error",
 						children: ee
@@ -9472,21 +9466,21 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 					(d || e) && /* @__PURE__ */ (0, b.jsx)("div", {
 						className: `ed-saved small ${e ? "warn" : "muted"}`,
 						"aria-live": "polite",
-						children: e ?? (ve === "saving" ? "Saving…" : ve === "saved" ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "check" }), " Saved"] }) : "Changes save as you make them")
+						children: e ?? (B === "saving" ? "Saving…" : B === "saved" ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "check" }), " Saved"] }) : "Changes save as you make them")
 					})
 				]
 			}, d ?? "main")]
 		});
 	}
-	return /* @__PURE__ */ (0, b.jsx)(St, {
+	return /* @__PURE__ */ (0, b.jsx)(Ct, {
 		dialog: !!r,
-		label: ae,
+		label: oe,
 		onClose: n,
 		className: "ed",
 		children: /* @__PURE__ */ (0, b.jsxs)("form", {
 			className: "ed-form",
 			onSubmit: (e) => {
-				e.preventDefault(), oe && re({
+				e.preventDefault(), se && L({
 					type: "hive_local/rooms/save",
 					...t ? { room_id: t.id } : {},
 					name: C,
@@ -9509,7 +9503,7 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 								onClick: () => m(null),
 								children: /* @__PURE__ */ (0, b.jsx)(x, { name: "chevron-left" })
 							}) : /* @__PURE__ */ (0, b.jsx)("span", { className: "ed-title-pad" }),
-							/* @__PURE__ */ (0, b.jsx)("h2", { children: d ? At[d] : ae }),
+							/* @__PURE__ */ (0, b.jsx)("h2", { children: d ? jt[d] : oe }),
 							/* @__PURE__ */ (0, b.jsx)("button", {
 								type: "button",
 								className: "ghost round",
@@ -9522,7 +9516,7 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 				}),
 				/* @__PURE__ */ (0, b.jsxs)("div", {
 					className: `ed-body ${f ? "back" : ""}`,
-					children: [d ? de[d]() : /* @__PURE__ */ (0, b.jsx)(b.Fragment, { children: me }), ee && /* @__PURE__ */ (0, b.jsx)("div", {
+					children: [d ? fe[d]() : /* @__PURE__ */ (0, b.jsx)(b.Fragment, { children: he }), ee && /* @__PURE__ */ (0, b.jsx)("div", {
 						className: "status error",
 						children: ee
 					})]
@@ -9548,7 +9542,7 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 							type: "button",
 							className: "danger solid",
 							disabled: M,
-							onClick: () => re({
+							onClick: () => L({
 								type: "hive_local/rooms/delete",
 								room_id: t.id
 							}),
@@ -9579,7 +9573,7 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 						}), /* @__PURE__ */ (0, b.jsx)("button", {
 							className: "primary",
 							type: "submit",
-							disabled: !oe,
+							disabled: !se,
 							children: t ? "Save" : "Add room"
 						})] })
 					] })
@@ -9588,7 +9582,7 @@ function jt({ getHass: e, room: t, onDone: n, dialog: r, inline: i, page: a, onP
 		})
 	});
 }
-var Mt = [
+var Nt = [
 	{
 		id: "schedule",
 		label: "Schedule"
@@ -9602,7 +9596,7 @@ var Mt = [
 		label: "Off"
 	}
 ];
-function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
+function Pt({ getHass: e, room: t, page: n = !1, boost: r }) {
 	let [i, a] = (0, c.useState)(!1), [o, s] = (0, c.useState)(!1), [l, u] = (0, c.useState)(null), [d, f] = (0, c.useState)(!1), [p, m] = (0, c.useState)(""), h = (0, c.useRef)();
 	(0, c.useEffect)(() => () => window.clearTimeout(h.current), []);
 	let g = t.mode ?? "manual", _ = (e) => `Didn't take on ${t.valve_states.filter((t) => e.includes(t.entity_id)).map((e) => e.name).join(", ")}. It may be asleep: press its dial to wake it and try again.`, v = l ?? t.boost?.temperature ?? t.target ?? t.target_range?.[1] ?? 20, y = g !== "off" || !!t.boost, S = (n) => {
@@ -9624,7 +9618,10 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 	}, C = async (n) => {
 		f(!0), m("");
 		try {
-			let r = await e().callWS({
+			let r = await e().callWS(n === "back" ? {
+				type: "hive_local/rooms/back_to_schedule",
+				room_id: t.id
+			} : {
 				type: "hive_local/rooms/mode",
 				room_id: t.id,
 				mode: n
@@ -9635,7 +9632,7 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 		} finally {
 			f(!1);
 		}
-	}, w = yt(t), T = t.boost ? "Keeps the boost's time left" : g === "off" ? "Turn the room on to set a target" : g === "schedule" ? "Until the valves' next scheduled change" : t.target_range && l == null ? `The valves are set to ${_t(t.target_range[0])}–${_t(t.target_range[1])}` : "Held until you change it";
+	}, w = bt(t), T = t.boost ? "Keeps the boost's time left" : g === "off" ? "Turn the room on to set a target" : g === "schedule" ? "Until the valves' next scheduled change" : t.target_range && l == null ? `The valves are set to ${vt(t.target_range[0])}–${vt(t.target_range[1])}` : "Held until you change it";
 	if (n) {
 		let e = t.target_range && l == null && !t.boost, n = {
 			schedule: "The valves follow their own schedule",
@@ -9654,24 +9651,29 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 			/* @__PURE__ */ (0, b.jsxs)("section", {
 				className: "card list page-rows",
 				children: [
-					/* @__PURE__ */ (0, b.jsx)(R, {
+					/* @__PURE__ */ (0, b.jsx)(L, {
 						icon: "thermometer",
 						title: e ? "Valves" : t.boost ? "Boost to" : g === "off" ? "Off" : "Target",
-						right: /* @__PURE__ */ (0, b.jsx)(re, {
+						right: /* @__PURE__ */ (0, b.jsx)(ae, {
 							value: y ? e ? `${t.target_range[0]}–${t.target_range[1]}°` : `${v.toFixed(1)}°` : "–",
 							disabled: !y,
 							pending: l != null,
 							onStep: (e) => S(v + e)
 						})
 					}),
-					/* @__PURE__ */ (0, b.jsx)(R, {
-						icon: ue[g](!1),
+					/* @__PURE__ */ (0, b.jsx)(L, {
+						icon: fe[g](!1),
 						title: "Mode",
-						value: t.away ? "Away" : Mt.find((e) => e.id === g)?.label,
+						value: t.away ? "Away" : Nt.find((e) => e.id === g)?.label,
 						onClick: () => s(!0),
 						disabled: d
 					}),
-					r
+					r,
+					!t.away && t.has_schedule && (t.boost || g !== "schedule") && /* @__PURE__ */ (0, b.jsx)(te, {
+						text: t.boost ? "Boosting instead of the valves' schedule" : "The valves' schedule isn't being used",
+						busy: d,
+						onClick: () => C("back")
+					})
 				]
 			}),
 			t.away && /* @__PURE__ */ (0, b.jsxs)("p", {
@@ -9694,11 +9696,11 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 				className: "status error",
 				children: p
 			}),
-			o && /* @__PURE__ */ (0, b.jsx)(ie, {
+			o && /* @__PURE__ */ (0, b.jsx)(oe, {
 				title: t.name,
-				options: Mt.map((e) => ({
+				options: Nt.map((e) => ({
 					...e,
-					icon: ue[e.id](!1),
+					icon: fe[e.id](!1),
 					sub: n[e.id]
 				})),
 				value: g,
@@ -9753,11 +9755,16 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 					]
 				})]
 			}),
+			!t.away && t.has_schedule && (t.boost || g !== "schedule") && /* @__PURE__ */ (0, b.jsx)(te, {
+				text: t.boost ? "Boosting instead of the valves' schedule" : "The valves' schedule isn't being used",
+				busy: d,
+				onClick: () => C("back")
+			}),
 			/* @__PURE__ */ (0, b.jsx)("div", {
 				className: "segmented full",
 				role: "radiogroup",
 				"aria-label": "Mode",
-				children: Mt.map((e) => /* @__PURE__ */ (0, b.jsx)("button", {
+				children: Nt.map((e) => /* @__PURE__ */ (0, b.jsx)("button", {
 					role: "radio",
 					"aria-checked": g === e.id,
 					className: g === e.id ? "on" : "",
@@ -9797,7 +9804,7 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 					children: "Valves"
 				}), /* @__PURE__ */ (0, b.jsx)("ul", {
 					className: "valves",
-					children: t.valve_states.map((e) => /* @__PURE__ */ (0, b.jsx)(vt, {
+					children: t.valve_states.map((e) => /* @__PURE__ */ (0, b.jsx)(yt, {
 						valve: e,
 						heating: t.heating_valves.includes(e.entity_id)
 					}, e.entity_id))
@@ -9811,7 +9818,7 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 					children: [/* @__PURE__ */ (0, b.jsx)(x, { name: "pencil-outline" }), " Edit room"]
 				})
 			}),
-			i && /* @__PURE__ */ (0, b.jsx)(jt, {
+			i && /* @__PURE__ */ (0, b.jsx)(Mt, {
 				getHass: e,
 				room: t,
 				onDone: () => a(!1),
@@ -9820,11 +9827,11 @@ function Nt({ getHass: e, room: t, page: n = !1, boost: r }) {
 		]
 	});
 }
-function Pt(e) {
+function Ft(e) {
 	let t = e.toLowerCase();
 	return /lounge|living|sitting|family|snug/.test(t) ? "sofa-outline" : /bed|nursery|guest/.test(t) ? "bed-outline" : /kitchen|dining/.test(t) ? "silverware-fork-knife" : /landing|hall|stair/.test(t) ? "stairs" : /study|office/.test(t) ? "desk" : /bath|shower|en-?suite|wc|toilet/.test(t) ? "shower" : "home-thermometer-outline";
 }
-function Ft({ getHass: e, onDone: t }) {
+function It({ getHass: e, onDone: t }) {
 	let [n, r] = (0, c.useState)(null), [i, a] = (0, c.useState)(/* @__PURE__ */ new Map()), [o, s] = (0, c.useState)(/* @__PURE__ */ new Set()), [l, u] = (0, c.useState)({}), [d, f] = (0, c.useState)(!1), [p, m] = (0, c.useState)("");
 	(0, c.useEffect)(() => {
 		e().callWS({ type: "hive_local/rooms/suggest" }).then((e) => {
@@ -9849,7 +9856,7 @@ function Ft({ getHass: e, onDone: t }) {
 		let n = new Set(t);
 		return n.has(e) ? n.delete(e) : n.add(e), n;
 	});
-	return /* @__PURE__ */ (0, b.jsxs)(St, {
+	return /* @__PURE__ */ (0, b.jsxs)(Ct, {
 		dialog: !0,
 		label: "Set up your rooms",
 		onClose: t,
@@ -9910,7 +9917,7 @@ function Ft({ getHass: e, onDone: t }) {
 								}),
 								/* @__PURE__ */ (0, b.jsx)("span", {
 									className: "device-icon",
-									children: /* @__PURE__ */ (0, b.jsx)(x, { name: Pt(e.name) })
+									children: /* @__PURE__ */ (0, b.jsx)(x, { name: Ft(e.name) })
 								})
 							]
 						}), h && r && /* @__PURE__ */ (0, b.jsxs)("select", {
@@ -9953,7 +9960,7 @@ function Ft({ getHass: e, onDone: t }) {
 	});
 }
 // src/Settings.tsx
-function It({ getHass: e, devices: t, status: n, onSetup: r, onOpenRoom: i }) {
+function Lt({ getHass: e, devices: t, status: n, onSetup: r, onOpenRoom: i }) {
 	let [a, o] = (0, c.useState)(null), [s, l] = (0, c.useState)("");
 	(0, c.useEffect)(() => {
 		e().callWS({ type: "hive_local/settings" }).then(o).catch((e) => l(O(e)));
@@ -10015,11 +10022,11 @@ function It({ getHass: e, devices: t, status: n, onSetup: r, onOpenRoom: i }) {
 					})
 				})]
 			}),
-			a && /* @__PURE__ */ (0, b.jsx)(zt, {
+			a && /* @__PURE__ */ (0, b.jsx)(Bt, {
 				data: a,
 				save: u
 			}),
-			/* @__PURE__ */ (0, b.jsx)(Vt, {
+			/* @__PURE__ */ (0, b.jsx)(Ht, {
 				getHass: e,
 				onOpenRoom: i
 			}),
@@ -10027,19 +10034,19 @@ function It({ getHass: e, devices: t, status: n, onSetup: r, onOpenRoom: i }) {
 				className: "settings-section",
 				children: [/* @__PURE__ */ (0, b.jsx)("h3", { children: t.length > 1 ? r.name : "Receiver" }), /* @__PURE__ */ (0, b.jsxs)("div", {
 					className: "settings-group",
-					children: [r.channels.map((t) => /* @__PURE__ */ (0, b.jsx)(Wt, {
+					children: [r.channels.map((t) => /* @__PURE__ */ (0, b.jsx)(Gt, {
 						getHass: e,
 						device: r,
 						channel: t,
 						info: n[r.entry_id]?.[t]
-					}, t)), n[r.entry_id]?.heat?.demand && /* @__PURE__ */ (0, b.jsx)(Kt, {
+					}, t)), n[r.entry_id]?.heat?.demand && /* @__PURE__ */ (0, b.jsx)(qt, {
 						getHass: e,
 						device: r,
 						info: n[r.entry_id].heat.demand
 					})]
 				})]
 			}, r.entry_id)),
-			/* @__PURE__ */ (0, b.jsx)(Rt, { getHass: e }),
+			/* @__PURE__ */ (0, b.jsx)(U, { getHass: e }),
 			r && /* @__PURE__ */ (0, b.jsxs)("section", {
 				className: "settings-section",
 				children: [/* @__PURE__ */ (0, b.jsx)("h3", { children: "Setup" }), /* @__PURE__ */ (0, b.jsx)("div", {
@@ -10070,8 +10077,8 @@ function It({ getHass: e, devices: t, status: n, onSetup: r, onOpenRoom: i }) {
 		]
 	});
 }
-var Lt = (e, t, n = `${t}s`) => `${e} ${e === 1 ? t : n}`;
-function Rt({ getHass: e, bare: t, empty: n }) {
+var Rt = (e, t, n = `${t}s`) => `${e} ${e === 1 ? t : n}`;
+function U({ getHass: e, bare: t, empty: n }) {
 	let [r, i] = (0, c.useState)(null), [a, o] = (0, c.useState)(!1), [s, l] = (0, c.useState)(""), u = (t) => {
 		o(!0), e().callWS({ type: t }).then((e) => {
 			i(e), l("");
@@ -10081,7 +10088,7 @@ function Rt({ getHass: e, bare: t, empty: n }) {
 		className: "muted",
 		children: n
 	}) : null;
-	let d = [r.receiver.length ? `${Lt(r.receiver.length, "receiver thermostat")} from ZHA or Zigbee2MQTT ${r.receiver.length === 1 ? "is" : "are"} disabled` : null, r.valves.length ? `${Lt(r.valves.length, "room valve")} ${r.valves.length === 1 ? "is" : "are"} hidden` : null].filter(Boolean), f = r.pending ? "Hive Local's heating and room entities replace them. Valves are only hidden: rooms still use them." : `Done: ${d.join(", and ")}. Switch any back in their entity settings, or Undo.`, p = /* @__PURE__ */ (0, b.jsx)("div", {
+	let d = [r.receiver.length ? `${Rt(r.receiver.length, "receiver thermostat")} from ZHA or Zigbee2MQTT ${r.receiver.length === 1 ? "is" : "are"} disabled` : null, r.valves.length ? `${Rt(r.valves.length, "room valve")} ${r.valves.length === 1 ? "is" : "are"} hidden` : null].filter(Boolean), f = r.pending ? "Hive Local's heating and room entities replace them. Valves are only hidden: rooms still use them." : `Done: ${d.join(", and ")}. Switch any back in their entity settings, or Undo.`, p = /* @__PURE__ */ (0, b.jsx)("div", {
 		className: "settings-group",
 		children: /* @__PURE__ */ (0, b.jsxs)("div", {
 			className: "settings-row",
@@ -10129,7 +10136,7 @@ function Rt({ getHass: e, bare: t, empty: n }) {
 		]
 	});
 }
-var U = [
+var zt = [
 	6,
 	9,
 	12,
@@ -10146,11 +10153,11 @@ var U = [
 	45,
 	50
 ];
-function zt({ data: e, save: t }) {
+function Bt({ data: e, save: t }) {
 	let [n, r] = (0, c.useState)(null), i = (0, c.useRef)(null), a = (0, c.useRef)(), o = e.boiler_kw, s = (e) => {
 		if (o == null) return t({ boiler_kw: 24 });
-		t({ boiler_kw: (e > 0 ? U.find((e) => e > o) : [...U].reverse().find((e) => e < o)) ?? o });
-	}, l = Bt[e.currency], u = n ?? e.fixed_price, d = (n, o = 0) => {
+		t({ boiler_kw: (e > 0 ? zt.find((e) => e > o) : [...zt].reverse().find((e) => e < o)) ?? o });
+	}, l = Vt[e.currency], u = n ?? e.fixed_price, d = (n, o = 0) => {
 		let s = i.current ?? e.fixed_price ?? .06, c = o > 15 ? .001 : 1e-4, l = Math.max(0, Math.round((n > 0 ? Math.floor(s / c + 1e-6) + 1 : Math.ceil(s / c - 1e-6) - 1) * c * 1e4) / 1e4);
 		i.current = l, r(l), window.clearTimeout(a.current), a.current = window.setTimeout(() => {
 			t({
@@ -10161,7 +10168,7 @@ function zt({ data: e, save: t }) {
 	}, f = (n) => t(n === "fixed" && e.fixed_price == null ? {
 		price_source: n,
 		fixed_price: e.price ?? .06
-	} : { price_source: n || null }), p = e.fit, m = e.gas_meter ? p ? `Learned ${p.kw.toFixed(1)} kW while heating from ${p.days} days${p.baseline >= .5 ? ` (plus ${p.baseline.toFixed(0)} kWh a day for hot water and cooking)` : ""}.` : e.learned_at ? "Not enough yet: it needs at least 4 days of readings with the heating on. Checked every 6 hours." : "Learning from the last 14 days…" : "Learns the boiler's real average output from your gas use. Hot water and cooking on the same meter are allowed for.", h = e.price_source === "fixed" ? "Your unit rate, below." : e.price_source === "energy" && e.energy_price == null ? "The Energy dashboard has no gas price (or it can't be read)." : e.price_source && e.price_source !== "fixed" && e.price == null ? "That entity has no price right now." : ((t) => t == null ? null : `${Ge(t, e.currency)} per kWh`)(e.price) ?? "Pick where the price comes from.";
+	} : { price_source: n || null }), p = e.fit, m = e.gas_meter ? p ? `Learned ${p.kw.toFixed(1)} kW while heating from ${p.days} days${p.baseline >= .5 ? ` (plus ${p.baseline.toFixed(0)} kWh a day for hot water and cooking)` : ""}.` : e.learned_at ? "Not enough yet: it needs at least 4 days of readings with the heating on. Checked every 6 hours." : "Learning from the last 14 days…" : "Learns the boiler's real average output from your gas use. Hot water and cooking on the same meter are allowed for.", h = e.price_source === "fixed" ? "Your unit rate, below." : e.price_source === "energy" && e.energy_price == null ? "The Energy dashboard has no gas price (or it can't be read)." : e.price_source && e.price_source !== "fixed" && e.price == null ? "That entity has no price right now." : ((t) => t == null ? null : `${qe(t, e.currency)} per kWh`)(e.price) ?? "Pick where the price comes from.";
 	return /* @__PURE__ */ (0, b.jsxs)("section", {
 		className: "settings-section",
 		children: [
@@ -10217,7 +10224,7 @@ function zt({ data: e, save: t }) {
 							}),
 							/* @__PURE__ */ (0, b.jsxs)("div", {
 								className: "settings-controls",
-								children: [/* @__PURE__ */ (0, b.jsx)(qt, {
+								children: [/* @__PURE__ */ (0, b.jsx)(Jt, {
 									value: o == null ? "Not set" : `${o.toLocaleString()} kW`,
 									onLower: () => s(-1),
 									onRaise: () => s(1)
@@ -10292,8 +10299,8 @@ function zt({ data: e, save: t }) {
 							}),
 							/* @__PURE__ */ (0, b.jsx)("div", {
 								className: "settings-controls",
-								children: /* @__PURE__ */ (0, b.jsx)(qt, {
-									value: u == null ? "–" : l ? `${(u * 100).toFixed(2)}${l}` : Ge(u, e.currency),
+								children: /* @__PURE__ */ (0, b.jsx)(Jt, {
+									value: u == null ? "–" : l ? `${(u * 100).toFixed(2)}${l}` : qe(u, e.currency),
 									onLower: (e) => d(-1, e),
 									onRaise: (e) => d(1, e),
 									hold: !0
@@ -10306,7 +10313,7 @@ function zt({ data: e, save: t }) {
 		]
 	});
 }
-var Bt = {
+var Vt = {
 	GBP: "p",
 	EUR: "c",
 	USD: "¢",
@@ -10315,7 +10322,7 @@ var Bt = {
 	NZD: "c",
 	IEP: "p"
 };
-function Vt({ getHass: e, onOpenRoom: t }) {
+function Ht({ getHass: e, onOpenRoom: t }) {
 	let [n, r] = (0, c.useState)(null), [i, a] = (0, c.useState)([]), [o, s] = (0, c.useState)(null), [l, u] = (0, c.useState)(!1), [d, f] = (0, c.useState)(0);
 	(0, c.useEffect)(() => {
 		e().callWS({ type: "hive_local/rooms/suggest" }).then((e) => f(e.rooms.length)).catch(() => {});
@@ -10397,11 +10404,11 @@ function Vt({ getHass: e, onOpenRoom: t }) {
 					})
 				]
 			}),
-			l && /* @__PURE__ */ (0, b.jsx)(Ft, {
+			l && /* @__PURE__ */ (0, b.jsx)(It, {
 				getHass: e,
 				onDone: () => u(!1)
 			}),
-			o && /* @__PURE__ */ (0, b.jsx)(Ct, {
+			o && /* @__PURE__ */ (0, b.jsx)(wt, {
 				getHass: e,
 				room: o === "new" ? void 0 : n?.find((e) => e.id === o),
 				onDone: () => s(null)
@@ -10409,7 +10416,7 @@ function Vt({ getHass: e, onOpenRoom: t }) {
 		]
 	});
 }
-var Ht = (e) => e < 60 ? `${e} min` : e % 60 ? `${Math.floor(e / 60)} h ${e % 60} min` : `${e / 60} h`, Ut = [
+var Ut = (e) => e < 60 ? `${e} min` : e % 60 ? `${Math.floor(e / 60)} h ${e % 60} min` : `${e / 60} h`, Wt = [
 	15,
 	30,
 	45,
@@ -10420,7 +10427,7 @@ var Ht = (e) => e < 60 ? `${e} min` : e % 60 ? `${Math.floor(e / 60)} h ${e % 60
 	240,
 	360
 ];
-function Wt({ getHass: e, device: t, channel: n, info: r }) {
+function Gt({ getHass: e, device: t, channel: n, info: r }) {
 	let [i, a] = (0, c.useState)(null), o = (0, c.useRef)(), s = i ?? r;
 	if (!s) return null;
 	let l = (r, i) => {
@@ -10437,8 +10444,8 @@ function Wt({ getHass: e, device: t, channel: n, info: r }) {
 			}).finally(() => a(null));
 		}, 800);
 	}, u = (e) => {
-		let t = Ut.findIndex((e) => e >= s.boost_minutes), n = t < 0 ? Ut.length - 1 : t;
-		return Ut[Math.min(Ut.length - 1, Math.max(0, n + e))];
+		let t = Wt.findIndex((e) => e >= s.boost_minutes), n = t < 0 ? Wt.length - 1 : t;
+		return Wt[Math.min(Wt.length - 1, Math.max(0, n + e))];
 	}, d = n === "water";
 	return /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "settings-row",
@@ -10456,12 +10463,12 @@ function Wt({ getHass: e, device: t, channel: n, info: r }) {
 			}),
 			/* @__PURE__ */ (0, b.jsxs)("div", {
 				className: "settings-controls",
-				children: [/* @__PURE__ */ (0, b.jsx)(qt, {
+				children: [/* @__PURE__ */ (0, b.jsx)(Jt, {
 					label: "How long",
-					value: Ht(s.boost_minutes),
+					value: Ut(s.boost_minutes),
 					onLower: () => l("boost_minutes", u(-1)),
 					onRaise: () => l("boost_minutes", u(1))
-				}), !d && /* @__PURE__ */ (0, b.jsx)(qt, {
+				}), !d && /* @__PURE__ */ (0, b.jsx)(Jt, {
 					label: "Temperature",
 					value: `${s.boost_temperature.toFixed(1)}°`,
 					onLower: () => l("boost_temperature", Math.max(5, s.boost_temperature - .5)),
@@ -10485,7 +10492,7 @@ function Wt({ getHass: e, device: t, channel: n, info: r }) {
 			}),
 			/* @__PURE__ */ (0, b.jsx)("div", {
 				className: "settings-controls",
-				children: /* @__PURE__ */ (0, b.jsx)(qt, {
+				children: /* @__PURE__ */ (0, b.jsx)(Jt, {
 					value: `${s.frost_temperature.toFixed(1)}°`,
 					onLower: () => l("frost_temperature", Math.max(5, s.frost_temperature - .5)),
 					onRaise: () => l("frost_temperature", Math.min(16, s.frost_temperature + .5))
@@ -10494,7 +10501,7 @@ function Wt({ getHass: e, device: t, channel: n, info: r }) {
 		]
 	})] });
 }
-var Gt = {
+var Kt = {
 	warm: "On. The rooms are warm.",
 	no_rooms: "On, but no room has recent valve readings.",
 	stopped: "Stopped for now: it starts again once the rooms are warm.",
@@ -10505,8 +10512,8 @@ var Gt = {
 	preheat: "On. Pre-heating comes first.",
 	waiting: "On. The boiler rests a few minutes between requests."
 };
-function Kt({ getHass: e, device: t, info: n }) {
-	let { busy: r, result: i, send: a } = k(e, t.entry_id, "heat"), o = n.enabled ? n.active ? `On. Heating for ${P(n.rooms)} now.` : Gt[n.reason ?? ""] ?? "On." : "When a room this receiver heats is cold, or one of its valves is heating, the heating comes on for it. Each request lasts 30 min at a time, so it stops by itself if Home Assistant does.", s = (e, t, n) => /* @__PURE__ */ (0, b.jsx)("div", {
+function qt({ getHass: e, device: t, info: n }) {
+	let { busy: r, result: i, send: a } = k(e, t.entry_id, "heat"), o = n.enabled ? n.active ? `On. Heating for ${P(n.rooms)} now.` : Kt[n.reason ?? ""] ?? "On." : "When a room this receiver heats is cold, or one of its valves is heating, the heating comes on for it. Each request lasts 30 min at a time, so it stops by itself if Home Assistant does.", s = (e, t, n) => /* @__PURE__ */ (0, b.jsx)("div", {
 		className: "segmented",
 		role: "radiogroup",
 		"aria-label": n,
@@ -10569,8 +10576,8 @@ function Kt({ getHass: e, device: t, info: n }) {
 		})
 	] });
 }
-function qt({ label: e, value: t, onLower: n, onRaise: r, hold: i }) {
-	let a = Jt(n, i), o = Jt(r, i);
+function Jt({ label: e, value: t, onLower: n, onRaise: r, hold: i }) {
+	let a = Yt(n, i), o = Yt(r, i);
 	return /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "adjust",
 		children: [e && /* @__PURE__ */ (0, b.jsx)("span", {
@@ -10599,7 +10606,7 @@ function qt({ label: e, value: t, onLower: n, onRaise: r, hold: i }) {
 		})]
 	});
 }
-function Jt(e, t) {
+function Yt(e, t) {
 	let n = (0, c.useRef)(e);
 	n.current = e;
 	let r = (0, c.useRef)(), i = () => window.clearTimeout(r.current);
@@ -10622,14 +10629,14 @@ function Jt(e, t) {
 	} : { onClick: () => e(0) };
 }
 // src/Onboarding.tsx
-var Yt = {
+var Xt = {
 	rooms: "Your rooms",
 	demand: "Rooms call for heat",
 	tidy: "Tidy up duplicate entities",
 	outside: "Outside temperature",
 	done: "You're all set"
 };
-function Xt({ getHass: e, devices: t, status: n, onDone: r }) {
+function Zt({ getHass: e, devices: t, status: n, onDone: r }) {
 	let i = t.filter((e) => e.channels.includes("heat")), a = [
 		"rooms",
 		...i.length ? ["demand"] : [],
@@ -10655,17 +10662,17 @@ function Xt({ getHass: e, devices: t, status: n, onDone: r }) {
 					"aria-hidden": "true",
 					children: a.map((e, t) => /* @__PURE__ */ (0, b.jsx)("i", { className: t === o ? "on" : t < o ? "past" : "" }, e))
 				}),
-				/* @__PURE__ */ (0, b.jsx)("h2", { children: Yt[l] }),
+				/* @__PURE__ */ (0, b.jsx)("h2", { children: Xt[l] }),
 				/* @__PURE__ */ (0, b.jsxs)("div", {
 					className: "onboarding-body",
 					children: [
-						l === "rooms" && /* @__PURE__ */ (0, b.jsx)(Zt, { getHass: e }),
+						l === "rooms" && /* @__PURE__ */ (0, b.jsx)(Qt, { getHass: e }),
 						l === "demand" && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)("p", {
 							className: "muted",
 							children: "Lets a cold room bring the heating on even when the receiver's own thermostat is warm enough. Off unless you turn it on."
 						}), /* @__PURE__ */ (0, b.jsx)("div", {
 							className: "settings-group",
-							children: i.map((t) => n[t.entry_id]?.heat?.demand ? /* @__PURE__ */ (0, b.jsx)(Kt, {
+							children: i.map((t) => n[t.entry_id]?.heat?.demand ? /* @__PURE__ */ (0, b.jsx)(qt, {
 								getHass: e,
 								device: t,
 								info: n[t.entry_id].heat.demand
@@ -10674,12 +10681,12 @@ function Xt({ getHass: e, devices: t, status: n, onDone: r }) {
 						l === "tidy" && /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)("p", {
 							className: "muted",
 							children: "ZHA or Zigbee2MQTT makes its own thermostat for the receiver and for each valve."
-						}), /* @__PURE__ */ (0, b.jsx)(Rt, {
+						}), /* @__PURE__ */ (0, b.jsx)(U, {
 							getHass: e,
 							bare: !0,
 							empty: "Nothing to tidy up: no duplicates found."
 						})] }),
-						l === "outside" && /* @__PURE__ */ (0, b.jsx)(Qt, { getHass: e }),
+						l === "outside" && /* @__PURE__ */ (0, b.jsx)($t, { getHass: e }),
 						l === "done" && /* @__PURE__ */ (0, b.jsxs)("p", {
 							className: "muted",
 							children: [
@@ -10712,7 +10719,7 @@ function Xt({ getHass: e, devices: t, status: n, onDone: r }) {
 		})
 	});
 }
-function Zt({ getHass: e }) {
+function Qt({ getHass: e }) {
 	let [t, n] = (0, c.useState)(null), [r, i] = (0, c.useState)(0), [a, o] = (0, c.useState)(!1), [s, l] = (0, c.useState)(""), u = () => e().callWS({ type: "hive_local/rooms/suggest" }).then((e) => n(e.rooms.length)).catch((e) => l(O(e)));
 	return (0, c.useEffect)(() => {
 		u(), e().callWS({ type: "hive_local/rooms/valves" }).then((e) => i(new Set(e.valves.map((e) => e.room).filter(Boolean)).size)).catch(() => {});
@@ -10749,7 +10756,7 @@ function Zt({ getHass: e }) {
 				]
 			})
 		}),
-		a && /* @__PURE__ */ (0, b.jsx)(Ft, {
+		a && /* @__PURE__ */ (0, b.jsx)(It, {
 			getHass: e,
 			onDone: () => {
 				o(!1), u(), e().callWS({ type: "hive_local/rooms/valves" }).then((e) => i(new Set(e.valves.map((e) => e.room).filter(Boolean)).size)).catch(() => {});
@@ -10757,7 +10764,7 @@ function Zt({ getHass: e }) {
 		})
 	] });
 }
-function Qt({ getHass: e }) {
+function $t({ getHass: e }) {
 	let [t, n] = (0, c.useState)(null), [r, i] = (0, c.useState)("");
 	(0, c.useEffect)(() => {
 		e().callWS({ type: "hive_local/settings" }).then(n).catch((e) => i(O(e)));
@@ -10812,7 +10819,7 @@ function Qt({ getHass: e }) {
 	] });
 }
 // src/RoomSchedule.tsx
-var $t = {
+var en = {
 	max_transitions: 6,
 	heat_min: 5,
 	heat_max: 32,
@@ -10820,20 +10827,20 @@ var $t = {
 	boost_max_minutes: 360,
 	water_on: 22,
 	water_off: 1
-}, en = (e) => e[0].toUpperCase() + e.slice(1, 3);
-function tn(e) {
+}, tn = (e) => e[0].toUpperCase() + e.slice(1, 3);
+function nn(e) {
 	return e == null ? "its clock isn't set" : `its clock is ${Math.round(Math.abs(e) / 60)} min ${e < 0 ? "behind" : "ahead"}`;
 }
-function nn({ getHass: e, room: t, onClose: n, page: r, preheat: i }) {
-	let [a, o] = (0, c.useState)([]), [s, l] = (0, c.useState)([]), [u, d] = (0, c.useState)($t);
+function rn({ getHass: e, room: t, onClose: n, page: r, preheat: i }) {
+	let [a, o] = (0, c.useState)([]), [s, l] = (0, c.useState)([]), [u, d] = (0, c.useState)(en);
 	(0, c.useEffect)(() => {
 		let e = (e) => !r && e.key === "Escape" && n?.();
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [n, r]);
 	let f = [];
-	for (let e of a) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${tn(e.clock.offset)}. It's set when you save.`);
+	for (let e of a) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${nn(e.clock.offset)}. It's set when you save.`);
 	let p = t.mode === "schedule" ? a.filter((e) => e.schedule_mode === !1) : [];
-	p.length && f.push(`${p.map((e) => e.name).join(", ")} ${p.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the room's page.`), s.length && a.length > 1 && f.push(`The valves have different times on ${s.map(en).join(", ")}. This shows ${a.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
+	p.length && f.push(`${p.map((e) => e.name).join(", ")} ${p.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the room's page.`), s.length && a.length > 1 && f.push(`The valves have different times on ${s.map(tn).join(", ")}. This shows ${a.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
 	let m = (0, c.useMemo)(() => ({
 		noun: "valves",
 		embedded: !r,
@@ -10855,19 +10862,19 @@ function nn({ getHass: e, room: t, onClose: n, page: r, preheat: i }) {
 				room_id: t.id
 			});
 			o(n.valves), l(n.differs), d({
-				...$t,
+				...en,
 				...n.limits
 			});
 			let r = n.limits.frost;
 			if (r == null) return n;
-			let i = 0, a = Object.fromEntries(Object.entries(n.schedule).map(([e, t]) => [e, (t ?? []).map((e) => e.setpoint <= $t.heat_min && e.setpoint !== r ? (i++, {
+			let i = 0, a = Object.fromEntries(Object.entries(n.schedule).map(([e, t]) => [e, (t ?? []).map((e) => e.setpoint <= en.heat_min && e.setpoint !== r ? (i++, {
 				...e,
 				setpoint: r
 			}) : e)]));
 			return i ? {
 				...n,
 				edited: a,
-				note: `Off used to keep the valves at ${$t.heat_min}°; it's now frost protection, ${r}°. Save to write the change to the valves.`
+				note: `Off used to keep the valves at ${en.heat_min}°; it's now frost protection, ${r}°. Save to write the change to the valves.`
 			} : n;
 		},
 		write: async (n) => {
@@ -10875,7 +10882,7 @@ function nn({ getHass: e, room: t, onClose: n, page: r, preheat: i }) {
 				type: "hive_local/rooms/schedule/set",
 				room_id: t.id,
 				schedule: n
-			}), i = w.filter((e) => e in r.schedule).map(en).join(", "), a = r.valves.filter((e) => e.clock?.set).map((e) => e.name), o = r.valves.filter((e) => e.error), s = [o.length ? `Wrote ${i} to ${r.valves.length - o.length} of ${r.valves.length} valves. ${o.map((e) => `${e.name}: ${e.error}`).join(" ")}` : `Wrote ${i} to ${r.valves.length === 1 ? "the valve" : `all ${r.valves.length} valves`}. Read back to confirm they kept it.`, a.length ? `Set the clock on ${a.join(", ")}.` : ""];
+			}), i = w.filter((e) => e in r.schedule).map(tn).join(", "), a = r.valves.filter((e) => e.clock?.set).map((e) => e.name), o = r.valves.filter((e) => e.error), s = [o.length ? `Wrote ${i} to ${r.valves.length - o.length} of ${r.valves.length} valves. ${o.map((e) => `${e.name}: ${e.error}`).join(" ")}` : `Wrote ${i} to ${r.valves.length === 1 ? "the valve" : `all ${r.valves.length} valves`}. Read back to confirm they kept it.`, a.length ? `Set the clock on ${a.join(", ")}.` : ""];
 			return {
 				schedule: r.schedule,
 				note: s.filter(Boolean).join(" "),
@@ -10909,7 +10916,7 @@ function nn({ getHass: e, room: t, onClose: n, page: r, preheat: i }) {
 				})]
 			})]
 		}),
-		/* @__PURE__ */ (0, b.jsx)(Ie, {
+		/* @__PURE__ */ (0, b.jsx)(Re, {
 			getHass: e,
 			limits: u,
 			source: m,
@@ -10939,8 +10946,8 @@ function nn({ getHass: e, room: t, onClose: n, page: r, preheat: i }) {
 	});
 }
 // src/RoomPage.tsx
-function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, onTab: o, onBack: s, onHead: l }) {
-	let [u, d] = (0, c.useState)(null), [f, p] = (0, c.useState)(!1), [m, h] = (0, c.useState)(null), [g, _] = (0, c.useState)(!1), y = V(e, { room_id: t });
+function an({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, onTab: o, onBack: s, onHead: l }) {
+	let [u, d] = (0, c.useState)(null), [f, p] = (0, c.useState)(!1), [m, h] = (0, c.useState)(null), [g, _] = (0, c.useState)(!1), y = z(e, { room_id: t });
 	v(!!m, () => h(null));
 	let x = (0, c.useRef)(null);
 	(0, c.useEffect)(() => {
@@ -10960,8 +10967,8 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 	}, [a]), (0, c.useEffect)(() => {
 		x.current?.scrollIntoView?.({ block: "nearest" });
 	}, [a, m]);
-	let w = m ? At[m] : a === "schedule" ? "Schedule" : a === "history" ? "History" : null, T = () => m ? h(null) : a === "control" ? s() : o("control"), E = u?.name ?? "";
-	if (ot(l, w ? m ? w : `${E} ${w.toLowerCase()}` : E, T, w ? `Back to ${E}` : "Back to the overview"), !u) return null;
+	let w = m ? jt[m] : a === "schedule" ? "Schedule" : a === "history" ? "History" : null, T = () => m ? h(null) : a === "control" ? s() : o("control"), E = u?.name ?? "";
+	if (st(l, w ? m ? w : `${E} ${w.toLowerCase()}` : E, T, w ? `Back to ${E}` : "Back to the overview"), !u) return null;
 	let D = r[u.receiver ?? n[0]?.entry_id ?? ""]?.heat;
 	return /* @__PURE__ */ (0, b.jsxs)("div", {
 		className: "device-page room-page",
@@ -10972,7 +10979,7 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 			}),
 			S && /* @__PURE__ */ (0, b.jsx)("div", {
 				hidden: a !== "schedule",
-				children: /* @__PURE__ */ (0, b.jsx)(nn, {
+				children: /* @__PURE__ */ (0, b.jsx)(rn, {
 					getHass: e,
 					room: u,
 					page: !0,
@@ -10984,14 +10991,14 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 					} : void 0
 				})
 			}),
-			a === "history" && /* @__PURE__ */ (0, b.jsx)(Ze, {
+			a === "history" && /* @__PURE__ */ (0, b.jsx)($e, {
 				getHass: e,
 				devices: n,
 				roomId: u.id
 			}),
 			/* @__PURE__ */ (0, b.jsx)("div", {
 				hidden: a !== "control",
-				children: /* @__PURE__ */ (0, b.jsx)(jt, {
+				children: /* @__PURE__ */ (0, b.jsx)(Mt, {
 					getHass: e,
 					room: u,
 					onDone: () => {},
@@ -11001,7 +11008,7 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 					before: a === "control" && /* @__PURE__ */ (0, b.jsxs)("div", {
 						className: "page-stack",
 						children: [
-							/* @__PURE__ */ (0, b.jsx)(fe, {
+							/* @__PURE__ */ (0, b.jsx)(me, {
 								getHass: e,
 								room: u,
 								showReceiver: !1,
@@ -11009,7 +11016,7 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 								defaultMinutes: D?.boost_minutes ?? 60,
 								defaultTemp: D?.boost_temperature ?? 21,
 								page: !0,
-								control: (t) => /* @__PURE__ */ (0, b.jsx)(Nt, {
+								control: (t) => /* @__PURE__ */ (0, b.jsx)(Pt, {
 									getHass: e,
 									room: u,
 									page: !0,
@@ -11018,17 +11025,17 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 							}),
 							/* @__PURE__ */ (0, b.jsxs)("section", {
 								className: "card list page-rows",
-								children: [/* @__PURE__ */ (0, b.jsx)(it, {
+								children: [/* @__PURE__ */ (0, b.jsx)(at, {
 									getHass: e,
 									which: { room_id: u.id },
-									limits: $t,
+									limits: en,
 									frost: u.frost,
 									inUse: u.mode === "schedule",
 									preheat: u.preheat ?? void 0,
 									current: u.current_temperature,
 									onOpen: () => o("schedule"),
 									onPreheat: () => _(!0)
-								}), /* @__PURE__ */ (0, b.jsx)(at, {
+								}), /* @__PURE__ */ (0, b.jsx)(ot, {
 									getHass: e,
 									query: {
 										type: "hive_local/rooms/stats",
@@ -11037,7 +11044,7 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 									onOpen: () => o("history")
 								})]
 							}),
-							g && u.preheat && /* @__PURE__ */ (0, b.jsx)(be, {
+							g && u.preheat && /* @__PURE__ */ (0, b.jsx)(Se, {
 								control: {
 									info: u.preheat,
 									current: u.current_temperature,
@@ -11054,7 +11061,7 @@ function rn({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 	});
 }
 // src/App.tsx
-var an = [
+var on = [
 	{
 		id: "overview",
 		label: "Overview",
@@ -11076,7 +11083,7 @@ var an = [
 		icon: "tune-variant"
 	}
 ];
-function on({ getHass: e, narrow: t, onToggleMenu: n }) {
+function sn({ getHass: e, narrow: t, onToggleMenu: n }) {
 	let [r, i] = (0, c.useState)([]), [a, o] = (0, c.useState)(null), [s, l] = (0, c.useState)({}), [u, d] = (0, c.useState)("overview"), [f, p] = (0, c.useState)(null), [m, h] = (0, c.useState)("control"), [g, _] = (0, c.useState)(null), [y, S] = (0, c.useState)(""), [w, T] = (0, c.useState)(!1), [E, D] = (0, c.useState)(null);
 	(0, c.useEffect)(() => {
 		e().callWS({ type: "hive_local/devices" }).then((e) => {
@@ -11100,13 +11107,13 @@ function on({ getHass: e, narrow: t, onToggleMenu: n }) {
 	}, [F, A]), v(!!f, () => p(null)), v(!!g, N), v(F && m !== "control", () => h("control"));
 	let ee = (e) => {
 		d(e), p(null), _(null);
-	}, I = f && r.find((e) => e.entry_id === f.entry), te = an, L = !!(I && a || g);
+	}, te = f && r.find((e) => e.entry_id === f.entry), ne = on, I = !!(te && a || g);
 	return /* @__PURE__ */ (0, b.jsxs)("div", {
-		className: `panel ${L ? "on-page" : ""}`,
+		className: `panel ${I ? "on-page" : ""}`,
 		children: [
 			/* @__PURE__ */ (0, b.jsx)("header", { children: /* @__PURE__ */ (0, b.jsxs)("div", {
 				className: "toolbar-row",
-				children: [E && L ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)("button", {
+				children: [E && I ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)("button", {
 					className: "menu",
 					onClick: E.back,
 					"aria-label": E.backLabel,
@@ -11122,10 +11129,10 @@ function on({ getHass: e, narrow: t, onToggleMenu: n }) {
 				}), /* @__PURE__ */ (0, b.jsxs)("div", {
 					className: "brand",
 					children: [/* @__PURE__ */ (0, b.jsx)(C, {}), /* @__PURE__ */ (0, b.jsx)("h1", { children: "Hive Local" })]
-				})] }), !L && /* @__PURE__ */ (0, b.jsx)("nav", {
+				})] }), !I && /* @__PURE__ */ (0, b.jsx)("nav", {
 					className: "tabs",
 					role: "tablist",
-					children: te.map((e) => /* @__PURE__ */ (0, b.jsxs)("button", {
+					children: ne.map((e) => /* @__PURE__ */ (0, b.jsxs)("button", {
 						role: "tab",
 						"aria-selected": e.id === u,
 						className: e.id === u ? "on" : "",
@@ -11145,18 +11152,18 @@ function on({ getHass: e, narrow: t, onToggleMenu: n }) {
 						className: "empty-state",
 						children: [/* @__PURE__ */ (0, b.jsx)(C, { size: 56 }), /* @__PURE__ */ (0, b.jsx)("p", { children: "No receivers yet. Add one under Settings → Devices & services → Add integration → Hive Local." })]
 					}),
-					I && a ? /* @__PURE__ */ (0, b.jsx)(st, {
+					te && a ? /* @__PURE__ */ (0, b.jsx)(ct, {
 						getHass: e,
-						device: I,
+						device: te,
 						channel: f.channel,
-						info: s[I.entry_id]?.[f.channel],
+						info: s[te.entry_id]?.[f.channel],
 						limits: a,
 						showDevice: r.length > 1,
 						tab: m,
 						onTab: h,
 						onBack: () => p(null),
 						onHead: D
-					}, `${f.entry}-${f.channel}`) : g ? /* @__PURE__ */ (0, b.jsx)(rn, {
+					}, `${f.entry}-${f.channel}`) : g ? /* @__PURE__ */ (0, b.jsx)(an, {
 						getHass: e,
 						roomId: g,
 						devices: r,
@@ -11167,7 +11174,7 @@ function on({ getHass: e, narrow: t, onToggleMenu: n }) {
 						onBack: N,
 						onHead: D
 					}, g) : /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
-						u === "overview" && /* @__PURE__ */ (0, b.jsx)(oe, {
+						u === "overview" && /* @__PURE__ */ (0, b.jsx)(ce, {
 							getHass: e,
 							devices: r,
 							status: s,
@@ -11175,18 +11182,18 @@ function on({ getHass: e, narrow: t, onToggleMenu: n }) {
 							onOpenDevice: P,
 							onOpenRoom: M
 						}),
-						u === "devices" && r.length > 0 && /* @__PURE__ */ (0, b.jsx)(ut, {
+						u === "devices" && r.length > 0 && /* @__PURE__ */ (0, b.jsx)(dt, {
 							getHass: e,
 							devices: r,
 							status: s,
 							limits: a,
 							onOpenDevice: P
 						}),
-						u === "stats" && r.length > 0 && /* @__PURE__ */ (0, b.jsx)(Ze, {
+						u === "stats" && r.length > 0 && /* @__PURE__ */ (0, b.jsx)($e, {
 							getHass: e,
 							devices: r
 						}),
-						u === "settings" && r.length > 0 && /* @__PURE__ */ (0, b.jsx)(It, {
+						u === "settings" && r.length > 0 && /* @__PURE__ */ (0, b.jsx)(Lt, {
 							getHass: e,
 							devices: r,
 							status: s,
@@ -11196,7 +11203,7 @@ function on({ getHass: e, narrow: t, onToggleMenu: n }) {
 					] })
 				]
 			}),
-			w && r.length > 0 && /* @__PURE__ */ (0, b.jsx)(Xt, {
+			w && r.length > 0 && /* @__PURE__ */ (0, b.jsx)(Zt, {
 				getHass: e,
 				devices: r,
 				status: s,
@@ -11211,7 +11218,7 @@ function on({ getHass: e, narrow: t, onToggleMenu: n }) {
 	});
 }
 // src/styles.ts
-var sn = "\n:host {\n  /* One accent for everything that's on or active (heating, hot water, boosting, the selected tab):\n     HA's heating orange. Heating and hot water share it. */\n  --hl-brand: var(--state-climate-heat-color, #ff8100);\n  --hl-heat: var(--hl-brand);\n  /* Main buttons and selected chips use the accent too, not HA's blue. */\n  --hl-accent: var(--hl-brand);\n  --hl-water: var(--hl-brand);\n  --hl-idle: var(--secondary-text-color, #727272);\n  --hl-off: var(--disabled-text-color, #9e9e9e);\n  --hl-off-fill: color-mix(in srgb, var(--secondary-text-color, #888) 18%, transparent);\n  --hl-radius: 18px;\n  --hl-soft: color-mix(in srgb, var(--primary-text-color, #000) 6%, transparent);\n  display: block; height: 100%;\n  background: var(--primary-background-color);\n  color: var(--primary-text-color);\n  font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, sans-serif));\n  -webkit-font-smoothing: antialiased;\n}\n* { box-sizing: border-box; }\n.panel { min-height: 100%; background: var(--primary-background-color); }\n.icon-wrap { display: inline-flex; align-items: center; justify-content: center; line-height: 0; --mdc-icon-size: 20px; }\n.spacer { flex: 1; }\n.muted { color: var(--secondary-text-color); font-size: 14px; }\n.small { font-size: 12px; }\n\n/* Header: logo and title, with the tabs inline beside them (they wrap to a row of their own when there's no room) */\nheader { position: sticky; top: 0; z-index: 2; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); border-bottom: var(--app-header-border-bottom, none); }\n/* In the companion app HA already places the panel below the status bar / Dynamic Island,\n   leaving that strip in its own colour. Paint the header's colour up into it, as HA's own\n   top bars reach it. Nothing shows where there's no safe area (desktop, browsers). */\nheader::before { content: \"\"; position: absolute; left: 0; right: 0; bottom: 100%; height: env(safe-area-inset-top, 0px); background: inherit; pointer-events: none; }\n.toolbar-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: 20px; min-height: 56px; padding: 0 16px; }\n.brand { display: flex; align-items: center; gap: 10px; height: 56px; flex: none; }\n.toolbar-row h1 { font-size: 20px; font-weight: 400; margin: 0; white-space: nowrap; }\n.logo-mark { display: block; flex: none; }\n.empty-state .logo-mark { opacity: .9; }\n.toolbar-row .menu { background: transparent; border: 0; color: inherit; padding: 8px; margin-left: -8px; margin-right: -10px; border-radius: 50%; }\n.toolbar-row .menu:hover { background: rgba(255,255,255,.12); }\n/* Pills. flex-shrink 0: when they don't fit beside the logo, the tabs wrap onto their own row instead of squashing. */\n.tabs { display: flex; align-items: center; gap: 4px; flex: 1 0 auto; padding: 10px 0; margin: 0 -8px 0 -4px; overflow-x: auto; scrollbar-width: none; }\n.tabs::-webkit-scrollbar { display: none; }\n.tabs button { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: inherit; opacity: .75; padding: 0 14px; font-weight: 500; letter-spacing: .01em; }\n.tabs button:hover:not(:disabled) { opacity: .95; background: color-mix(in srgb, currentColor 7%, transparent); }\n.tabs button:active:not(:disabled) { transform: none; }\n.tabs button.on, .tabs button.on:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, currentColor 13%, transparent); }\n.tabs .icon-wrap { --mdc-icon-size: 18px; }\n\nmain { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }\n.stack { display: flex; flex-direction: column; gap: 16px; }\n\n/* Cards */\n.card { background: var(--card-background-color); border-radius: var(--hl-radius); border: 1px solid var(--divider-color); padding: 18px; display: flex; flex-direction: column; gap: 14px; }\n.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }\n.title { display: flex; align-items: center; gap: 12px; }\n.title-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; --mdc-icon-size: 22px; color: var(--secondary-text-color); background: var(--hl-soft); }\n.card.heat { --hl-accent: var(--hl-heat); }\n.card.water { --hl-accent: var(--hl-water); }\nh2 { font-size: 18px; font-weight: 500; margin: 0; }\nh3 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--secondary-text-color); margin: 6px 0 -4px; }\n\n/* Controls */\nbutton { font: inherit; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; transition: background .15s, border-color .15s, opacity .15s, transform .1s; }\nbutton:hover:not(:disabled) { background: var(--hl-soft); }\nbutton:active:not(:disabled) { transform: scale(.98); }\nbutton:disabled { opacity: .45; cursor: default; }\nbutton:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\nbutton.primary { background: var(--hl-accent, var(--primary-color)); color: var(--text-primary-color, #fff); border-color: transparent; }\nbutton.primary:hover:not(:disabled) { background: var(--hl-accent, var(--primary-color)); filter: brightness(1.08); }\nbutton.ghost { border-color: transparent; background: transparent; color: var(--secondary-text-color); padding-right: 6px; }\nbutton.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; }\nbutton.danger { color: var(--error-color); border-color: transparent; background: transparent; }\nselect, input[type=time], input[type=text] { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; }\n.toolbar, .actions, .inline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.inline-row { gap: 12px; }\n\n.segmented { display: inline-flex; padding: 3px; gap: 3px; border-radius: 12px; background: var(--hl-soft); }\n.segmented.full { display: flex; }\n.segmented.full button { flex: 1; }\n.segmented button { border: 0; border-radius: 9px; background: transparent; padding: 7px 12px; color: var(--secondary-text-color); }\n.segmented button.on { background: var(--card-background-color); color: var(--primary-text-color); font-weight: 500; }\n.segmented .raw { padding: 7px 10px; }\n\n.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); white-space: nowrap; }\n.chip .icon-wrap { --mdc-icon-size: 14px; }\n.chip.mode-boost { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.water .chip.mode-boost { background: color-mix(in srgb, var(--hl-water) 16%, transparent); color: var(--hl-water); }\n.chip.unsaved { background: color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent); color: var(--warning-color, #ffa600); }\n.channel-switch { align-self: flex-start; }\n.channel-switch .icon-wrap { --mdc-icon-size: 18px; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; }\n.chip-btn { border-radius: 999px; padding: 6px 14px; }\n.chip-btn.on { background: color-mix(in srgb, var(--hl-accent, var(--primary-color)) 16%, transparent); border-color: var(--hl-accent, var(--primary-color)); color: var(--hl-accent, var(--primary-color)); font-weight: 500; }\n\n.status { padding: 10px 14px; border-radius: 10px; font-size: 14px; background: var(--hl-soft); }\n.status.ok { background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }\n.status.error { background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); color: var(--error-color); }\n.status.busy { opacity: .8; }\n\n.empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 16px; color: var(--secondary-text-color); }\n.empty-state .icon-wrap { --mdc-icon-size: 48px; opacity: .5; }\n\n/* Overview: quick actions, filter pills and device cards */\n.home { display: flex; flex-direction: column; gap: 12px; }\n.home-section { font-size: 19px; font-weight: 700; letter-spacing: -.01em; text-transform: none; letter-spacing: 0; color: var(--primary-text-color); margin: 6px 0 0; }\n.quick { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }\n.quick::-webkit-scrollbar { display: none; }\n.quick-action { flex: none; padding: 0; gap: 0; border-radius: 14px; overflow: hidden; align-items: stretch; background: var(--card-background-color); }\n.quick-icon { padding-left: 14px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); }\n.quick-icon .icon-wrap { --mdc-icon-size: 22px; }\n.quick-label { padding: 14px 16px 14px 10px; white-space: nowrap; }\n.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }\n.pills::-webkit-scrollbar { display: none; }\n.pill { flex: none; border-radius: 999px; padding: 8px 16px; background: var(--card-background-color); }\n.pill .icon-wrap { --mdc-icon-size: 18px; }\n.pill.on, .pill.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; border-color: transparent; font-weight: 500; }\n/* Cards in a row share its height. */\n.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: stretch; }\n.card.device { padding: 0; gap: 0; overflow: hidden; height: 100%; }\n.device-head { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px; cursor: pointer; outline: none; transition: background .15s; }\n.device-head:hover { background: color-mix(in srgb, var(--primary-text-color) 3%, transparent); }\n.device-head:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }\n.device-row { display: flex; align-items: center; gap: 12px; }\n/* Our own icon tile: a rounded square with the logo's warm gradient (not a diamond). */\n/* Icons: grey, in a shaded rounded box. */\n.device-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); background: var(--hl-soft); }\n.device-icon .icon-wrap { --mdc-icon-size: 22px; }\n.device-name { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 17px; font-weight: 500; }\n.device-name .small { font-weight: 400; }\n.device-status { font-size: 14px; color: var(--secondary-text-color); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }\n.device-status b { color: var(--primary-text-color); font-weight: 600; }\n.status-icon { --mdc-icon-size: 18px; color: var(--hl-heat); }\n.water .status-icon { color: var(--hl-water); }\n.device-big { flex: 1; font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: auto 1fr; }\n.device-big span { font-size: 30px; line-height: 1.1; }\n.device-big small { grid-column: 1 / -1; font-size: 13px; letter-spacing: 0; color: var(--secondary-text-color); margin-top: 4px; font-weight: 400; }\n.device-action { min-width: 120px; height: 50px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 500; color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.device-action:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 20%, transparent); }\n.device-action.boosting, .device-action.boosting:hover:not(:disabled) { color: #fff; background: var(--hl-accent); }\n.status-icon.done { color: var(--success-color, #43a047); }\n.status-icon.away { color: var(--secondary-text-color); }\n.stop-square { width: 16px; height: 16px; border-radius: 3px; background: currentColor; }\n.device.heat { --hl-accent: var(--hl-heat); }\n.device.water { --hl-accent: var(--hl-water); }\n.device-name .warn { color: var(--warning-color, #ffa600); font-weight: 500; }\n\n\n.device-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 16px; border-top: 1px solid var(--divider-color); }\n.schedule-link { align-self: center; }\n\n/* Boost sheet: slides up from the bottom on phones, a centred dialog on wider screens */\n.sheet-backdrop { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); animation: hl-fade .15s ease-out; }\n.sheet { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; padding: 14px 20px 18px; border-radius: 24px; background: var(--card-background-color); color: var(--primary-text-color); }\n.sheet.heat { --hl-accent: var(--hl-heat); }\n.sheet.water { --hl-accent: var(--hl-water); }\n.sheet-handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--divider-color); }\n.sheet-title { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }\n.sheet-title h2 { font-size: 24px; }\n.sheet-field { display: flex; flex-direction: column; gap: 10px; }\n.sheet-label { font-size: 14px; color: var(--secondary-text-color); }\n.sheet-temp { display: flex; align-items: center; gap: 12px; }\n.sheet-step { width: 52px; height: 52px; flex: none; border-color: var(--divider-color); }\n.sheet-step .icon-wrap { --mdc-icon-size: 24px; }\n.sheet-temp-value { flex: 1; text-align: center; padding: 14px 0; border-radius: 18px; color: #fff; font-size: 44px; font-weight: 300; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #FF9F43, #F0532B); }\n.sheet-lengths { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }\n.sheet-lengths button { height: 46px; padding: 0 6px; border-radius: 12px; }\n.sheet-lengths button.on, .sheet-lengths button.on:hover:not(:disabled) { background: var(--hl-accent); border-color: transparent; color: #fff; font-weight: 500; }\n.sheet-live { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 8px 0; }\n.sheet-live .icon-wrap { --mdc-icon-size: 22px; color: var(--secondary-text-color); }\n.sheet-go { height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; color: #fff; background: var(--hl-accent); }\n.sheet-go:hover:not(:disabled) { background: var(--hl-accent); filter: brightness(1.06); }\n.sheet-go.stop { color: var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent); }\n.sheet-cancel { align-self: center; padding: 8px 16px; font-size: 15px; }\n@keyframes hl-fade { from { opacity: 0; } }\n@keyframes hl-rise { from { transform: translateY(40px); opacity: 0; } }\n\n/* Device controls (opened from a card) */\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }\n.channel { gap: 16px; }\n.holiday-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--hl-soft); }\n.holiday-row > .icon-wrap { --mdc-icon-size: 20px; color: var(--secondary-text-color); }\n.holiday-text { flex: 1; }\n.holiday-row > button { padding: 6px 12px; }\n.target-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; }\n.target-text { display: flex; flex-direction: column; gap: 2px; }\n.target-label { font-size: 16px; font-weight: 500; }\n.target-control { display: inline-flex; align-items: center; gap: 6px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.target-btn { width: 44px; height: 44px; background: var(--card-background-color); }\n.target-btn .icon-wrap { --mdc-icon-size: 22px; }\n.target-value { min-width: 76px; text-align: center; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }\n.target-value.pending { color: var(--hl-heat); }\n.card-actions { display: flex; align-items: center; gap: 8px; }\n\n.stepper { background: var(--card-background-color); }\n.stepper { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: 999px; background: var(--hl-soft); }\n.stepper button.round { border-color: transparent; background: transparent; width: 32px; height: 32px; }\n.stepper button.round:hover { background: var(--card-background-color); }\n.stepper-value { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }\n\n/* Schedule: a status line, a strip of day circles, and the day's time slots */\n.sched { display: flex; flex-direction: column; gap: 14px; position: relative; padding-bottom: 72px; }\n\n/* Read, Earlier versions, Profiles and Copy: one row of labelled pills under the status line that scrolls sideways when it doesn't fit. */\n/* On a phone the row runs to the screen's edges. */\n/* On a phone the row fades out at an end with more to scroll to, and a grey chevron there scrolls it along. */\n/* The menu hangs off the head, not the pill, so the scrolling row doesn't clip it. */\n.sched-copy { position: relative; }\n.sched-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.sched-bar-gap { flex: 1; }\n.sched-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 10px; border-radius: 16px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font-size: 13.5px; font-weight: 500; white-space: nowrap; --mdc-icon-size: 17px; }\n.sched-chip .icon-wrap { color: var(--secondary-text-color); }\n.sched-chip.ok .icon-wrap { color: var(--success-color, #43a047); }\n.sched-chip.hot { border-color: color-mix(in srgb, var(--hl-brand) 45%, transparent); background: color-mix(in srgb, var(--hl-brand) 8%, var(--card-background-color)); color: var(--hl-accent); }\n.sched-chip.hot .icon-wrap { color: var(--hl-accent); }\n.sched-chip.idle, .sched-chip.busy { color: var(--secondary-text-color); }\n.sched-chip.done .icon-wrap { color: var(--success-color, #43a047); }\n.sched-chip.error { border-color: color-mix(in srgb, var(--error-color, #db4437) 45%, transparent); background: color-mix(in srgb, var(--error-color, #db4437) 8%, var(--card-background-color)); color: var(--error-color, #db4437); }\n.sched-chip.error .icon-wrap { color: var(--error-color, #db4437); }\nbutton.sched-chip.error:hover { background: color-mix(in srgb, var(--error-color, #db4437) 14%, var(--card-background-color)); }\n.sched-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--hl-brand) 30%, transparent); border-top-color: var(--hl-brand); animation: sched-spin 0.9s linear infinite; }\n@keyframes sched-spin { to { transform: rotate(360deg); } }\n@media (prefers-reduced-motion: reduce) { .sched-spin { animation-duration: 3s; } }\n.sched-icon.flag { position: relative; }\n.sched-icon.flag::after { content: \"\"; position: absolute; top: 5px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }\n.sched-icon.flag.error::after { background: var(--error-color, #db4437); }\n.sched-note { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; color: var(--primary-text-color); white-space: normal; --mdc-icon-size: 18px; }\n.sched-note .icon-wrap { flex: none; color: var(--warning-color, #ffa600); }\n.sched-note.error .icon-wrap { color: var(--error-color, #db4437); }\nbutton.sched-chip:hover:not(:disabled) { background: var(--hl-soft); }\nbutton.sched-chip .icon-wrap:last-child { --mdc-icon-size: 16px; margin-left: -2px; }\n.sched-icon { flex: none; width: 40px; height: 40px; --mdc-icon-size: 22px; color: var(--secondary-text-color); }\n.sched-menu button { gap: 10px; --mdc-icon-size: 18px; }\n.sched-menu button .icon-wrap { color: var(--secondary-text-color); }\n.sched-menu-sep { height: 1px; margin: 4px 6px; background: var(--divider-color); }\n.sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }\n.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; max-width: min(340px, calc(100vw - 32px)); display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }\n.sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }\n.sched-menu button:hover:not(:disabled) { background: var(--hl-soft); }\n.sched-days { display: flex; justify-content: space-between; gap: 4px; padding: 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.sched-day { position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: transparent; font-size: 18px; font-weight: 500; color: var(--primary-text-color); }\n.sched-day:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.sched-day.today { border-color: var(--hl-brand); color: var(--hl-brand); }\n.sched-day.on, .sched-day.on:hover:not(:disabled) { background: var(--hl-brand); border-color: var(--hl-brand); color: #fff; }\n.sched-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }\n.sched-list { display: flex; flex-direction: column; gap: 4px; }\n.sched-empty { margin: 8px 4px; }\n.slot { justify-content: flex-start; gap: 18px; padding: 10px 8px; border: 0; border-radius: 16px; background: transparent; text-align: left; }\n.slot:hover:not(:disabled) { background: var(--hl-soft); }\n.slot-badge { width: 58px; height: 58px; flex: none; border-radius: 50%; border: 3px solid var(--hl-brand); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }\n.slot-badge.off { border-color: var(--divider-color); color: var(--secondary-text-color); }\n.slot-badge.off .icon-wrap, .slot-badge.add .icon-wrap { --mdc-icon-size: 24px; }\n.slot-badge.add { border: 2px dashed var(--divider-color); color: var(--secondary-text-color); }\n.slot-time { flex: 1; font-size: 20px; font-variant-numeric: tabular-nums; }\n.slot-add .slot-time { font-size: 16px; color: var(--secondary-text-color); }\n.slot-chev { color: var(--secondary-text-color); }\n/* Unwritten changes: a dark bar across the bottom, above the tab bar on phones. */\n.sched-save { position: sticky; bottom: 16px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 16px; background: var(--primary-text-color); color: var(--card-background-color); }\n.sched-save-icon { --mdc-icon-size: 20px; opacity: .8; }\n.sched-undo { border: 0; background: transparent; color: inherit; opacity: .8; padding: 10px 12px; }\n.sched-undo:hover:not(:disabled) { background: color-mix(in srgb, var(--card-background-color) 12%, transparent); opacity: 1; }\n.sched-write { border: 0; border-radius: 12px; padding: 10px 20px; background: var(--hl-brand); color: #fff; font-weight: 600; }\n.sched-write:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.sched-changed { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }\n.fab-wrap { position: fixed; right: 24px; bottom: 24px; z-index: 4; }\n.fab { width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 0; background: var(--hl-brand); color: #fff; }\n.fab:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.fab .icon-wrap { --mdc-icon-size: 26px; }\n.sheet-time { font: inherit; font-size: 28px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; text-align: center; }\n.sheet-note { margin: -6px 0 0; text-align: center; }\n/* Schedule versions and profiles (ScheduleLibrary.tsx). */\n.lib-sheet { max-height: calc(100vh - 32px); overflow-y: auto; gap: 14px; }\n.lib-sheet .sheet-title .muted { max-width: 360px; }\n.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; }\n.lib-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }\n.lib-row + .lib-row { border-top: 1px solid var(--divider-color); }\n.lib-icon { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.lib-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }\n.lib-name { display: flex; align-items: center; gap: 8px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.lib-chip { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); }\n.lib-row > button { flex: none; }\n.lib-empty { margin: 0; text-align: center; }\n.lib-save { display: flex; flex-direction: column; gap: 8px; }\n.lib-save-row { display: flex; gap: 8px; }\n.lib-save-row input { flex: 1; min-width: 0; }\n.room-sheet { max-height: calc(100vh - 32px); overflow-y: auto; }\n.room-sheet .sheet-live .heating { color: var(--hl-heat); }\n.room-sheet-actions { display: flex; justify-content: space-between; align-items: center; }\n.room-sheet-actions .sheet-cancel { align-self: auto; }\n.room-sensor-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: -8px; text-align: center; --mdc-icon-size: 16px; }\n.room-sensor-note.warn { color: var(--warning-color, #ffa600); }\n.sensor-toggle { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }\n.sensor-toggle-main { justify-content: flex-start; gap: 12px; padding: 11px 14px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; text-align: left; }\n.sensor-toggle-main:hover:not(:disabled) { background: transparent; }\n.sensor-toggle .warn { color: var(--warning-color, #ffa600); }\n.room-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; text-align: left; justify-content: flex-start; }\n.room-sheet-row > span:nth-child(2) { flex: 1; }\n.room-sheet-row .icon-wrap { color: var(--secondary-text-color); }\n.room-schedule { max-width: 520px; gap: 14px; }\n.room-schedule-head { display: flex; align-items: center; gap: 10px; }\n.room-schedule-head .page-title { flex: 1; min-width: 0; }\n.room-schedule-head h2 { font-size: 20px; }\n.room-schedule-note { margin: 0; }\n.room-schedule-mode { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color); }\n.room-schedule-mode-text { flex: 1; }\n.room-schedule-mode .icon-wrap { color: var(--secondary-text-color); }\n/* In a dialog the save bar sticks to its bottom instead of the page's. */\n.sched.embedded { padding-bottom: 0; }\n.sched.embedded .sched-save { bottom: 0; }\n.valve-count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--hl-brand) 14%, transparent); color: var(--hl-brand); }\n.valve-picker { display: flex; flex-direction: column; gap: 8px; }\n.valve-search { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.valve-search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 0; border: 0; background: transparent; color: var(--primary-text-color); outline: none; }\n.valve-search input::-webkit-search-cancel-button { display: none; }\n.valve-search .round { width: 30px; height: 30px; }\n.valve-search:focus-within { outline: 2px solid var(--primary-color); outline-offset: 0; }\n.valve-list { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; overflow-y: auto; max-height: 300px; overscroll-behavior: contain; }\n.valve-pick { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 10px; }\n.valve-pick + .valve-pick { border-top: 1px solid var(--divider-color); }\n.valve-pick.on { background: color-mix(in srgb, var(--hl-brand) 7%, transparent); }\n.valve-pick-main { flex: 1; min-width: 0; justify-content: flex-start; gap: 12px; padding: 11px 6px 11px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; }\n.valve-pick-main:hover:not(:disabled) { background: transparent; }\n.valve-check { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--divider-color); display: flex; align-items: center; justify-content: center; --mdc-icon-size: 16px; color: #fff; }\n.valve-check.on { background: var(--hl-brand); border-color: var(--hl-brand); }\n.valve-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14.5px; }\n.valve-pick-read { color: var(--secondary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }\n.valve-pick .warn { color: var(--warning-color, #ffa600); }\n.valve-find { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; color: var(--secondary-text-color); --mdc-icon-size: 16px; }\n.valve-find.on, .valve-find.on:disabled { opacity: 1; border-color: var(--hl-brand); color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.setup-intro { text-align: center; margin: -6px 8px 0; line-height: 1.45; }\n.setup-list { display: flex; flex-direction: column; gap: 8px; }\n.setup-room { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--divider-color); border-radius: 14px; padding-bottom: 0; }\n.setup-room.on { border-color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 6%, transparent); }\n.setup-room.on select { margin: 0 14px 12px 48px; }\n.setup-room-main { justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 0; background: transparent; text-align: left; }\n.setup-room-main:hover:not(:disabled) { background: transparent; }\n.setup-room-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 500; }\n.setup-room-text .muted { font-weight: 400; }\n.room-sheet.room-editor:not(.ed) h2 { text-align: center; font-size: 22px; }\n/* The room editor: a sticky header (Back, title, Close), a first page of rows that open sub-pages, and a sticky footer. */\n.sheet.ed { max-width: 520px; padding: 0; gap: 0; overflow: hidden; display: flex; max-height: min(860px, calc(100vh - 32px)); }\n.ed-form { display: flex; flex-direction: column; min-height: 0; flex: 1; }\n.ed-head { display: flex; flex-direction: column; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--divider-color); }\n.ed-head .sheet-handle { display: none; }\n.ed-title { display: flex; align-items: center; gap: 6px; min-height: 40px; }\n.ed-title h2 { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ed-title-pad { width: 36px; flex: none; }\n.ed-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 22px; padding: 18px 22px 22px; animation: hl-ed-in .18s ease-out; }\n.ed-body.back { animation-name: hl-ed-back; }\n@keyframes hl-ed-in { from { opacity: 0; transform: translateX(24px); } }\n@keyframes hl-ed-back { from { opacity: 0; transform: translateX(-24px); } }\n@media (prefers-reduced-motion: reduce) { .ed-body { animation: none; } }\n.ed-section { display: flex; flex-direction: column; gap: 8px; }\n.ed-section h3 { display: flex; align-items: center; margin: 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--secondary-text-color); }\n.ed-section h3 .valve-count { text-transform: none; letter-spacing: 0; }\n.ed-note { margin: 0 2px; }\n.ed-name { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); }\n.ed-name:focus { outline: 2px solid var(--hl-brand); outline-offset: -1px; border-color: transparent; }\n.ed-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; overflow: hidden; }\n.ed-inline .ed-group { background: var(--card-background-color); border-radius: var(--hl-radius); }\n.ed .ed-group > * + * { border-top: 1px solid var(--divider-color); }\n.ed-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; font: inherit; color: inherit; box-sizing: border-box; }\n.ed-row:hover:not(:disabled) { background: transparent; }\nbutton.ed-row { cursor: pointer; }\nbutton.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }\n.ed-nav:hover:not(:disabled) { background: var(--hl-soft); }\n.ed-icon { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.ed-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 15px; }\n.ed-text .warn { color: var(--warning-color, #ffa600); }\n.ed-inline .ed-group { border-color: var(--ha-card-border-color, var(--divider-color)); }\n.ed-inline .ed-nav { gap: 16px; padding: 0 12px 0 16px; }\n.ed-inline .ed-nav .ed-icon { width: auto; height: auto; background: none; --mdc-icon-size: 22px; }\n.ed-inline .ed-nav .ed-value { font-size: 14px; }\n.ed-value { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; color: var(--secondary-text-color); }\n.ed-value.warn { color: var(--warning-color, #ffa600); }\n.ed-chev { color: var(--secondary-text-color); --mdc-icon-size: 20px; margin-right: -4px; }\n.ed .valve-list { border-radius: 14px; max-height: none; overflow: hidden; }\n.ed .valve-find { width: 34px; height: 34px; padding: 0; border-radius: 50%; }\n.ed-radio { width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--divider-color); }\n.ed-radio.on { border: 7px solid var(--hl-brand); }\n.ed-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--divider-color); background: var(--card-background-color); }\n.ed-foot .primary { min-width: 96px; }\n.ed-foot .spacer { flex: 1; }\n.ed-foot button.danger-text { color: var(--error-color, #db4437); }\n.ed-confirm { flex: 1; min-width: 0; }\nbutton.danger.solid { background: var(--error-color, #db4437); color: #fff; }\n/* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */\n/* A device or room page (option 5, Elliot 2026-12-08): the reading big on the page, then grouped rows like HA's Settings. */\n.page-header { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 8px; }\n.page-reading { font-size: 64px; font-weight: 400; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }\n.page-reading span { font-size: 28px; vertical-align: top; line-height: 1.5; margin-left: 1px; }\n.page-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 5px 12px; border-radius: 999px; font-size: 13px; color: var(--secondary-text-color); background: var(--hl-soft); --mdc-icon-size: 15px; text-align: center; }\n.page-status.hot { color: var(--hl-brand); font-weight: 500; background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.page-status .warn { color: var(--warning-color, #ffa600); }\n.card.list { padding: 0; gap: 0; overflow: hidden; }\n.lrow { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; width: 100%; box-sizing: border-box; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; }\n.lrow + .lrow, .list > .holiday-row { border-top: 1px solid var(--divider-color); }\nbutton.lrow { cursor: pointer; }\nbutton.lrow:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); }\nbutton.lrow:active:not(:disabled) { transform: none; }\n.lrow-line { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 12px 0 16px; --mdc-icon-size: 22px; }\n.lrow-line > .icon-wrap:first-child { color: var(--secondary-text-color); flex: none; }\n.lrow-title { flex: 1; min-width: 0; font-size: 15px; }\n.lrow-value { font-size: 14px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }\n.lrow-value.on { color: var(--hl-brand); font-weight: 500; }\n.lrow-value.warn { color: var(--warning-color, #ffa600); font-weight: 500; }\n.lrow-value.ok { color: var(--success-color, #43a047); }\n.lrow-chev { color: var(--secondary-text-color); --mdc-icon-size: 20px; flex: none; }\n.lrow .sum-strip-wrap, .lrow .sum-note { padding: 0 16px 14px 54px; box-sizing: border-box; }\n.row-step { display: inline-flex; align-items: center; gap: 6px; }\n.row-step button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary-text-color); background: color-mix(in srgb, var(--primary-text-color) 6%, transparent); --mdc-icon-size: 20px; }\n.row-step button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 11%, transparent); }\n.row-step button:disabled { opacity: .35; }\n.row-step b { min-width: 58px; text-align: center; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }\n.row-step b.pending { opacity: .6; }\n.row-step.off b { color: var(--secondary-text-color); }\n.list > .holiday-row { padding: 10px 12px 10px 16px; margin: 0; border-radius: 0; }\n.mode-list { display: flex; flex-direction: column; }\n.mode-opt { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: inherit; text-align: left; --mdc-icon-size: 22px; }\n.mode-opt > .icon-wrap:first-child { color: var(--secondary-text-color); }\n.mode-opt.on > .icon-wrap:first-child, .mode-check { color: var(--hl-brand); }\n.mode-opt:hover { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }\n.mode-opt-text { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }\n.room-mode-note { margin: 0 4px; }\n.toolbar-row .page-h1 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 12px; }\n.page-top { height: 0; scroll-margin-top: 80px; }\n.preheat-set { background: var(--card-background-color); }\n.preheat-set > * + * { border-top: 1px solid var(--divider-color); }\n.preheat-lead { flex-wrap: wrap; }\n.preheat-chips { display: flex; gap: 6px; }\n.preheat-chips button { height: 32px; padding: 0 10px; border-radius: 16px; font-size: 13px; }\n.preheat-chips button.on, .preheat-chips button.on:hover:not(:disabled) { background: var(--hl-accent); border-color: transparent; color: #fff; font-weight: 500; }\n.slot-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }\n.slot-pre { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--hl-accent); --mdc-icon-size: 14px; }\n.sum-pre { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 0 3px, color-mix(in srgb, var(--hl-brand) 15%, var(--card-background-color)) 3px 6px); }\n.sum-pre.on { background: repeating-linear-gradient(135deg, var(--hl-brand) 0 3px, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 3px 6px); }\n.sum-pre.done { background: repeating-linear-gradient(135deg, var(--hl-brand) 0 3px, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 3px 6px); }\n.sum-pre.late { background: repeating-linear-gradient(135deg, var(--warning-color, #ffa600) 0 3px, color-mix(in srgb, var(--warning-color, #ffa600) 35%, var(--card-background-color)) 3px 6px); }\n.ed-inline .ed-body { gap: 10px; }\n.page-stack { display: flex; flex-direction: column; gap: 10px; }\n.sum-strip-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; }\n.sum-strip { position: relative; display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--hl-off-fill); }\n.sum-strip.idle { opacity: .55; }\n.sum-strip i { display: block; flex-basis: 0; }\n.sum-strip em { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--primary-text-color); }\n.sum-ticks { display: flex; justify-content: space-between; font-size: 11px; }\n.sum-note { width: 100%; }\n.ed-inline { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 640px; margin: 0 auto; }\n.ed-inline .ed-body { flex: none; overflow: visible; padding: 4px 0 24px; }\n.ed-back { align-self: flex-start; display: flex; align-items: center; gap: 4px; padding: 6px 10px 6px 2px; border: 0; background: transparent; color: var(--primary-text-color); font-size: 17px; font-weight: 600; --mdc-icon-size: 22px; }\n.ed-back:hover:not(:disabled) { background: transparent; }\nbutton.ed-delete, button.ed-delete .ed-text { color: var(--error-color, #db4437); }\n.ed-delete .icon-wrap { --mdc-icon-size: 20px; }\n.ed-saved { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 20px; --mdc-icon-size: 16px; }\n.ed-saved.warn { color: var(--warning-color, #ffa600); }\n.hl-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--secondary-text-color) 35%, transparent); transition: background .15s; }\n.hl-switch > span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }\n.hl-switch.on { background: var(--hl-brand); }\n.hl-switch.on > span { transform: translateX(18px); }\n.danger-text { color: var(--error-color, #db4437); }\n\n/* Rooms */\n.dot-heating { width: 10px; height: 10px; border-radius: 50%; background: var(--hl-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hl-accent) 20%, transparent); flex: none; }\n.zone { display: flex; flex-direction: column; gap: 10px; }\n.zone h3 { margin: 4px 0 0; }\n/* Room for the + button under the last room / device. */\n.devices-page { padding-bottom: 72px; }\n.add-options { display: flex; flex-direction: column; gap: 8px; }\n.add-option { justify-content: flex-start; gap: 14px; padding: 14px; border-radius: 16px; text-align: left; }\n.add-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }\n.add-text b { font-size: 16px; font-weight: 500; }\n.room.heating { --hl-accent: var(--hl-heat); }\n.chip.heating { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.room-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }\n.room-temp { font-size: 44px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }\n.room-temp .unit { font-size: 18px; margin-left: 2px; color: var(--secondary-text-color); vertical-align: top; }\n.room-target { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }\n.valves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.valve { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider-color); font-size: 14px; }\n.valve.off { opacity: .6; }\n.valve-icon { color: var(--secondary-text-color); --mdc-icon-size: 18px; }\n.valve-icon.heating { color: var(--hl-heat); }\n.valve-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.valve-temps { font-variant-numeric: tabular-nums; white-space: nowrap; }\n.battery { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.battery .icon-wrap { --mdc-icon-size: 16px; }\n.battery.low { color: var(--warning-color, #ffa600); font-weight: 500; }\n.room-editor h2 { margin: 0; }\n.field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }\n.field > span, .field legend { font-size: 13px; font-weight: 500; color: var(--secondary-text-color); padding: 0; margin-bottom: 6px; }\n.field input[type=text], .field select { width: 100%; max-width: 420px; }\n.checklist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 0; }\n.checklist > .muted { width: 100%; }\n.pick { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }\n\n/* A device's own page (heating or hot water), opened from its Overview card */\n.device-page { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n.device-page .history { max-width: none; }\n.page-title { display: flex; flex-direction: column; }\n.page-title h2 { font-size: 24px; font-weight: 700; }\n.page-tabs { margin-top: -6px; }\n.card.device.page .device-head, .device-head.static { cursor: default; }\n.device-head.static:hover { background: transparent; }\n.room-device.off { opacity: .6; }\n/* Devices tab: about the hardware, not controlling it */\n.card.hw { gap: 12px; padding: 18px; }\n.card.hw.off .device-name, .card.hw.off .facts { opacity: .6; }\n.hw-head { display: flex; align-items: center; gap: 12px; }\n.online { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; }\n.online i { width: 8px; height: 8px; border-radius: 50%; background: var(--success-color, #43a047); }\n.online.no { color: var(--warning-color, #ffa600); }\n.online.no i { background: var(--warning-color, #ffa600); }\n.facts { display: flex; flex-wrap: wrap; gap: 6px; }\n.fact { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); }\n.fact .icon-wrap { --mdc-icon-size: 15px; }\n.fact.warn { color: var(--warning-color, #ffa600); background: color-mix(in srgb, var(--warning-color, #ffa600) 14%, transparent); font-weight: 500; }\n.hw-links { display: flex; gap: 8px; border-top: 1px solid var(--divider-color); margin: 0 -18px -18px; padding: 6px 8px; }\n.hw-link { flex: 1; justify-content: space-between; border: 0; background: transparent; padding: 10px; font-weight: 500; }\n.hw-link .icon-wrap { color: var(--secondary-text-color); }\n/* The page title already names it. */\n.card.device.page .device-icon, .card.device.page .device-name { display: none; }\n.history-title { font-size: 24px; font-weight: 700; margin: 4px 0 -4px; }\n.card.device.page .device-head:hover { background: transparent; }\n\n/* Stats: heating history, after the Hive app's */\n.history { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n/* Underlined tabs: receivers on Stats, Control · Schedule · History on a device page. */\n.history-tabs, .page-tabs { display: flex; border-bottom: 1px solid var(--divider-color); overflow-x: auto; scrollbar-width: none; }\n.history-tabs button, .page-tabs button { flex: 1 0 auto; border: 0; border-radius: 0; background: transparent; padding: 12px 16px; color: var(--secondary-text-color); border-bottom: 2px solid transparent; margin-bottom: -1px; }\n.history-tabs button.on, .page-tabs button.on { color: var(--hl-brand); border-bottom-color: var(--hl-brand); font-weight: 500; }\n.history-controls { display: flex; justify-content: space-between; gap: 12px; }\n.history-toggle { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.history-toggle button { min-width: 44px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; color: var(--primary-text-color); }\n.history-toggle button.wide { min-width: 60px; }\n.history-toggle button.on, .history-toggle button.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; }\n.history-toggle .icon-wrap { --mdc-icon-size: 22px; }\n.history-date { display: flex; align-items: center; justify-content: space-between; }\n.history-date .round { width: 40px; height: 40px; }\n.history-range { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--hl-brand) 10%, transparent); color: var(--hl-brand); font-weight: 500; }\n.history-range .icon-wrap { --mdc-icon-size: 18px; }\n.history-summary { display: flex; align-items: center; padding: 22px 12px; border-radius: 18px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.history-summary > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }\n.history-summary b { font-size: 30px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }\n.history-summary i { width: 1px; align-self: stretch; background: var(--divider-color); }\n.history-note { margin: -6px 0 0; text-align: center; }\n.history-empty { text-align: center; margin: 24px 0; }\n.history-rows { display: flex; flex-direction: column; gap: 6px; }\n.history-key { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; }\n.history-key .icon-wrap { --mdc-icon-size: 16px; }\n.history-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; min-height: 40px; }\n.history-day { font-size: 15px; color: var(--secondary-text-color); white-space: nowrap; }\n.history-day span { display: inline-block; min-width: 20px; margin-left: 4px; }\n.history-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.history-bar i { display: block; height: 14px; max-width: calc(100% - 64px); border-radius: 999px; background: var(--hl-brand); flex: none; }\n.history-value { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-temps { display: inline-flex; gap: 10px; padding: 4px 10px; border-radius: 10px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.history-temps span { color: var(--primary-text-color); }\n.history-row.with-outdoor { grid-template-columns: 64px 1fr auto auto; }\n.history-key.with-outdoor { display: flex; justify-content: flex-end; gap: 16px; align-self: stretch; }\n.history-key span { display: inline-flex; align-items: center; gap: 4px; }\n.history-outdoor { min-width: 52px; text-align: right; font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-hint { text-align: center; margin: 0; }\n\n/* Settings: grouped rows, like a phone's settings */\n.settings { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 640px; margin: 0 auto; }\n.settings-section { display: flex; flex-direction: column; gap: 8px; }\n.settings-section h3 { margin: 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary-text-color); }\n.settings-help { margin: -2px 4px 2px; }\n.settings-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: var(--hl-radius); background: var(--card-background-color); overflow: hidden; }\n.settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 64px; flex-wrap: wrap; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; transition: background .15s; }\n.settings-group > * + * { border-top: 1px solid var(--divider-color); }\n.settings-row.link:hover:not(:disabled) { background: var(--hl-soft); }\n.settings-row.add .settings-text > span:first-child { color: var(--hl-brand); font-weight: 500; }\n.settings-text { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; }\n.settings-row select { max-width: 220px; }\n.onboarding { max-width: 560px; gap: 14px; }\n.onboarding h2 { margin: 0; text-align: center; }\n.onboarding-body { display: flex; flex-direction: column; gap: 12px; }\n.onboarding-body p { margin: 0; line-height: 1.45; }\n.onboarding-dots { display: flex; justify-content: center; gap: 6px; }\n.onboarding-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--divider-color); }\n.onboarding-dots i.past { background: color-mix(in srgb, var(--hl-brand) 45%, transparent); }\n.onboarding-dots i.on { background: var(--hl-brand); width: 20px; border-radius: 4px; }\n.onboarding-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }\n.onboarding-actions .sheet-go { flex: 1; }\n.room-control { display: flex; flex-direction: column; gap: 14px; }\n.room-control .room-sensor-note { margin-top: 0; justify-content: flex-start; text-align: left; }\n.room-mode-note { margin: -4px 0 0; }\n.room-schedule-page { max-width: none; display: flex; flex-direction: column; gap: 12px; }\n.room-schedule-page .room-schedule-head { justify-content: flex-end; }\n.tidy-action { min-width: 0; height: 40px; padding: 0 18px; font-size: 15px; }\n.stepper .round { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }\n.settings-chevron { color: var(--secondary-text-color); }\n.settings-controls { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }\n.adjust { display: flex; flex-direction: column; align-items: center; gap: 4px; }\n.adjust .stepper-value { min-width: 72px; text-align: center; }\n@media (max-width: 600px) { .settings-controls { width: 100%; justify-content: flex-end; } .valve-find-label { display: none; } .valve-find { width: 36px; height: 36px; padding: 0; } }\ncode { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--hl-soft); }\n\n@media (max-width: 600px) {\n  /* Room at the bottom for the tab bar (and the phone's home indicator). */\n  main { padding: 12px 8px calc(88px + env(safe-area-inset-bottom)); gap: 12px; overflow-x: clip; }\n  .card { padding: 14px; }\n  .grid { grid-template-columns: 1fr; }\n  .device-grid { grid-template-columns: 1fr; }\n    .device-big { font-size: 46px; }\n  .sheet-backdrop { align-items: flex-end; padding: 0; }\n  .fab-wrap { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); }\n  /* Above the bottom tab bar. */\n  .sched-save { bottom: calc(84px + env(safe-area-inset-bottom)); }\n  /* A page has no tab bar: only the home indicator to clear. */\n  .on-page main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }\n  .on-page .sched-save { bottom: calc(12px + env(safe-area-inset-bottom)); }\n  .sched.embedded .sched-save { bottom: 0; right: auto; }\n  .sheet.ed { max-height: calc(100vh - 24px); }\n  .ed-head { padding-top: 8px; }\n  .ed-head .sheet-handle { display: block; align-self: center; }\n  .ed-body { padding: 16px 16px 20px; }\n  .ed-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }\n  .sheet { max-width: none; border-radius: 24px 24px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); animation: hl-rise .2s ease-out; }\n  /* Phones: the tabs become a bar along the bottom, in thumb reach. */\n  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; margin: 0; gap: 0; justify-content: space-around;\n    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); overflow: visible;\n    background: var(--card-background-color); color: var(--primary-text-color); border-top: 1px solid var(--divider-color); }\n  .tabs button { flex: 1 1 0; flex-direction: column; gap: 2px; height: 54px; padding: 0; border-radius: 14px; font-size: 11.5px; letter-spacing: 0; opacity: .7; }\n  .tabs button:hover:not(:disabled) { background: transparent; }\n  .tabs button.on, .tabs button.on:hover:not(:disabled) { background: transparent; color: var(--hl-heat); opacity: 1; }\n  .tabs .icon-wrap { --mdc-icon-size: 22px; padding: 3px 16px; border-radius: 999px; transition: background .15s; }\n  .tabs button.on .icon-wrap { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); }\n}\n", cn = class extends HTMLElement {
+var cn = "\n:host {\n  /* One accent for everything that's on or active (heating, hot water, boosting, the selected tab):\n     HA's heating orange. Heating and hot water share it. */\n  --hl-brand: var(--state-climate-heat-color, #ff8100);\n  --hl-heat: var(--hl-brand);\n  /* Main buttons and selected chips use the accent too, not HA's blue. */\n  --hl-accent: var(--hl-brand);\n  --hl-water: var(--hl-brand);\n  --hl-idle: var(--secondary-text-color, #727272);\n  --hl-off: var(--disabled-text-color, #9e9e9e);\n  --hl-off-fill: color-mix(in srgb, var(--secondary-text-color, #888) 18%, transparent);\n  --hl-radius: 18px;\n  --hl-soft: color-mix(in srgb, var(--primary-text-color, #000) 6%, transparent);\n  display: block; height: 100%;\n  background: var(--primary-background-color);\n  color: var(--primary-text-color);\n  font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, sans-serif));\n  -webkit-font-smoothing: antialiased;\n}\n* { box-sizing: border-box; }\n.panel { min-height: 100%; background: var(--primary-background-color); }\n.icon-wrap { display: inline-flex; align-items: center; justify-content: center; line-height: 0; --mdc-icon-size: 20px; }\n.spacer { flex: 1; }\n.muted { color: var(--secondary-text-color); font-size: 14px; }\n.small { font-size: 12px; }\n\n/* Header: logo and title, with the tabs inline beside them (they wrap to a row of their own when there's no room) */\nheader { position: sticky; top: 0; z-index: 2; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); border-bottom: var(--app-header-border-bottom, none); }\n/* In the companion app HA already places the panel below the status bar / Dynamic Island,\n   leaving that strip in its own colour. Paint the header's colour up into it, as HA's own\n   top bars reach it. Nothing shows where there's no safe area (desktop, browsers). */\nheader::before { content: \"\"; position: absolute; left: 0; right: 0; bottom: 100%; height: env(safe-area-inset-top, 0px); background: inherit; pointer-events: none; }\n.toolbar-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: 20px; min-height: 56px; padding: 0 16px; }\n.brand { display: flex; align-items: center; gap: 10px; height: 56px; flex: none; }\n.toolbar-row h1 { font-size: 20px; font-weight: 400; margin: 0; white-space: nowrap; }\n.logo-mark { display: block; flex: none; }\n.empty-state .logo-mark { opacity: .9; }\n.toolbar-row .menu { background: transparent; border: 0; color: inherit; padding: 8px; margin-left: -8px; margin-right: -10px; border-radius: 50%; }\n.toolbar-row .menu:hover { background: rgba(255,255,255,.12); }\n/* Pills. flex-shrink 0: when they don't fit beside the logo, the tabs wrap onto their own row instead of squashing. */\n.tabs { display: flex; align-items: center; gap: 4px; flex: 1 0 auto; padding: 10px 0; margin: 0 -8px 0 -4px; overflow-x: auto; scrollbar-width: none; }\n.tabs::-webkit-scrollbar { display: none; }\n.tabs button { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: inherit; opacity: .75; padding: 0 14px; font-weight: 500; letter-spacing: .01em; }\n.tabs button:hover:not(:disabled) { opacity: .95; background: color-mix(in srgb, currentColor 7%, transparent); }\n.tabs button:active:not(:disabled) { transform: none; }\n.tabs button.on, .tabs button.on:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, currentColor 13%, transparent); }\n.tabs .icon-wrap { --mdc-icon-size: 18px; }\n\nmain { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }\n.stack { display: flex; flex-direction: column; gap: 16px; }\n\n/* Cards */\n.card { background: var(--card-background-color); border-radius: var(--hl-radius); border: 1px solid var(--divider-color); padding: 18px; display: flex; flex-direction: column; gap: 14px; }\n.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }\n.title { display: flex; align-items: center; gap: 12px; }\n.title-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; --mdc-icon-size: 22px; color: var(--secondary-text-color); background: var(--hl-soft); }\n.card.heat { --hl-accent: var(--hl-heat); }\n.card.water { --hl-accent: var(--hl-water); }\nh2 { font-size: 18px; font-weight: 500; margin: 0; }\nh3 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--secondary-text-color); margin: 6px 0 -4px; }\n\n/* Controls */\nbutton { font: inherit; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; transition: background .15s, border-color .15s, opacity .15s, transform .1s; }\nbutton:hover:not(:disabled) { background: var(--hl-soft); }\nbutton:active:not(:disabled) { transform: scale(.98); }\nbutton:disabled { opacity: .45; cursor: default; }\nbutton:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\nbutton.primary { background: var(--hl-accent, var(--primary-color)); color: var(--text-primary-color, #fff); border-color: transparent; }\nbutton.primary:hover:not(:disabled) { background: var(--hl-accent, var(--primary-color)); filter: brightness(1.08); }\nbutton.ghost { border-color: transparent; background: transparent; color: var(--secondary-text-color); padding-right: 6px; }\nbutton.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; }\nbutton.danger { color: var(--error-color); border-color: transparent; background: transparent; }\nselect, input[type=time], input[type=text] { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; }\n.toolbar, .actions, .inline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.inline-row { gap: 12px; }\n\n.segmented { display: inline-flex; padding: 3px; gap: 3px; border-radius: 12px; background: var(--hl-soft); }\n.segmented.full { display: flex; }\n.segmented.full button { flex: 1; }\n.segmented button { border: 0; border-radius: 9px; background: transparent; padding: 7px 12px; color: var(--secondary-text-color); }\n.segmented button.on { background: var(--card-background-color); color: var(--primary-text-color); font-weight: 500; }\n.segmented .raw { padding: 7px 10px; }\n\n.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); white-space: nowrap; }\n.chip .icon-wrap { --mdc-icon-size: 14px; }\n.chip.mode-boost { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.water .chip.mode-boost { background: color-mix(in srgb, var(--hl-water) 16%, transparent); color: var(--hl-water); }\n.chip.unsaved { background: color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent); color: var(--warning-color, #ffa600); }\n.channel-switch { align-self: flex-start; }\n.channel-switch .icon-wrap { --mdc-icon-size: 18px; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; }\n.chip-btn { border-radius: 999px; padding: 6px 14px; }\n.chip-btn.on { background: color-mix(in srgb, var(--hl-accent, var(--primary-color)) 16%, transparent); border-color: var(--hl-accent, var(--primary-color)); color: var(--hl-accent, var(--primary-color)); font-weight: 500; }\n\n.status { padding: 10px 14px; border-radius: 10px; font-size: 14px; background: var(--hl-soft); }\n.status.ok { background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }\n.status.error { background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); color: var(--error-color); }\n.status.busy { opacity: .8; }\n\n.empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 16px; color: var(--secondary-text-color); }\n.empty-state .icon-wrap { --mdc-icon-size: 48px; opacity: .5; }\n\n/* Overview: quick actions, filter pills and device cards */\n.home { display: flex; flex-direction: column; gap: 12px; }\n.home-section { font-size: 19px; font-weight: 700; letter-spacing: -.01em; text-transform: none; letter-spacing: 0; color: var(--primary-text-color); margin: 6px 0 0; }\n.quick { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }\n.quick::-webkit-scrollbar { display: none; }\n.quick-action { flex: none; padding: 0; gap: 0; border-radius: 14px; overflow: hidden; align-items: stretch; background: var(--card-background-color); }\n.quick-icon { padding-left: 14px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); }\n.quick-icon .icon-wrap { --mdc-icon-size: 22px; }\n.quick-label { padding: 14px 16px 14px 10px; white-space: nowrap; }\n.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }\n.pills::-webkit-scrollbar { display: none; }\n.pill { flex: none; border-radius: 999px; padding: 8px 16px; background: var(--card-background-color); }\n.pill .icon-wrap { --mdc-icon-size: 18px; }\n.pill.on, .pill.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; border-color: transparent; font-weight: 500; }\n/* Cards in a row share its height. */\n.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: stretch; }\n.card.device { padding: 0; gap: 0; overflow: hidden; height: 100%; }\n.device-head { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px; cursor: pointer; outline: none; transition: background .15s; }\n.device-head:hover { background: color-mix(in srgb, var(--primary-text-color) 3%, transparent); }\n.device-head:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }\n.device-row { display: flex; align-items: center; gap: 12px; }\n/* Our own icon tile: a rounded square with the logo's warm gradient (not a diamond). */\n/* Icons: grey, in a shaded rounded box. */\n.device-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); background: var(--hl-soft); }\n.device-icon .icon-wrap { --mdc-icon-size: 22px; }\n.device-name { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 17px; font-weight: 500; }\n.device-name .small { font-weight: 400; }\n.device-status { font-size: 14px; color: var(--secondary-text-color); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }\n.device-status b { color: var(--primary-text-color); font-weight: 600; }\n.status-icon { --mdc-icon-size: 18px; color: var(--hl-heat); }\n.water .status-icon { color: var(--hl-water); }\n.device-big { flex: 1; font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: auto 1fr; }\n.device-big span { font-size: 30px; line-height: 1.1; }\n.device-big small { grid-column: 1 / -1; font-size: 13px; letter-spacing: 0; color: var(--secondary-text-color); margin-top: 4px; font-weight: 400; }\n.device-action { min-width: 120px; height: 50px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 500; color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.device-action:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 20%, transparent); }\n.device-action.boosting, .device-action.boosting:hover:not(:disabled) { color: #fff; background: var(--hl-accent); }\n.status-icon.done { color: var(--success-color, #43a047); }\n.status-icon.away { color: var(--secondary-text-color); }\n.stop-square { width: 16px; height: 16px; border-radius: 3px; background: currentColor; }\n.device.heat { --hl-accent: var(--hl-heat); }\n.device.water { --hl-accent: var(--hl-water); }\n.device-name .warn { color: var(--warning-color, #ffa600); font-weight: 500; }\n\n\n.device-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 16px; border-top: 1px solid var(--divider-color); }\n.schedule-link { align-self: center; }\n\n/* Boost sheet: slides up from the bottom on phones, a centred dialog on wider screens */\n.sheet-backdrop { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); animation: hl-fade .15s ease-out; }\n.sheet { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; padding: 14px 20px 18px; border-radius: 24px; background: var(--card-background-color); color: var(--primary-text-color); }\n.sheet.heat { --hl-accent: var(--hl-heat); }\n.sheet.water { --hl-accent: var(--hl-water); }\n.sheet-handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--divider-color); }\n.sheet-title { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }\n.sheet-title h2 { font-size: 24px; }\n.sheet-field { display: flex; flex-direction: column; gap: 10px; }\n.sheet-label { font-size: 14px; color: var(--secondary-text-color); }\n.sheet-temp { display: flex; align-items: center; gap: 12px; }\n.sheet-step { width: 52px; height: 52px; flex: none; border-color: var(--divider-color); }\n.sheet-step .icon-wrap { --mdc-icon-size: 24px; }\n.sheet-temp-value { flex: 1; text-align: center; padding: 14px 0; border-radius: 18px; color: #fff; font-size: 44px; font-weight: 300; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #FF9F43, #F0532B); }\n.sheet-lengths { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }\n.sheet-lengths button { height: 46px; padding: 0 6px; border-radius: 12px; }\n.sheet-lengths button.on, .sheet-lengths button.on:hover:not(:disabled) { background: var(--hl-accent); border-color: transparent; color: #fff; font-weight: 500; }\n.sheet-live { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 8px 0; }\n.sheet-live .icon-wrap { --mdc-icon-size: 22px; color: var(--secondary-text-color); }\n.sheet-go { height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; color: #fff; background: var(--hl-accent); }\n.sheet-go:hover:not(:disabled) { background: var(--hl-accent); filter: brightness(1.06); }\n.sheet-go.stop { color: var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent); }\n.sheet-cancel { align-self: center; padding: 8px 16px; font-size: 15px; }\n@keyframes hl-fade { from { opacity: 0; } }\n@keyframes hl-rise { from { transform: translateY(40px); opacity: 0; } }\n\n/* Device controls (opened from a card) */\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }\n.channel { gap: 16px; }\n.holiday-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--hl-soft); }\n.holiday-row > .icon-wrap { --mdc-icon-size: 20px; color: var(--secondary-text-color); }\n.holiday-text { flex: 1; }\n.holiday-row > button { padding: 6px 12px; }\n.target-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; }\n.target-text { display: flex; flex-direction: column; gap: 2px; }\n.target-label { font-size: 16px; font-weight: 500; }\n.target-control { display: inline-flex; align-items: center; gap: 6px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.target-btn { width: 44px; height: 44px; background: var(--card-background-color); }\n.target-btn .icon-wrap { --mdc-icon-size: 22px; }\n.target-value { min-width: 76px; text-align: center; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }\n.target-value.pending { color: var(--hl-heat); }\n.card-actions { display: flex; align-items: center; gap: 8px; }\n\n.stepper { background: var(--card-background-color); }\n.stepper { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: 999px; background: var(--hl-soft); }\n.stepper button.round { border-color: transparent; background: transparent; width: 32px; height: 32px; }\n.stepper button.round:hover { background: var(--card-background-color); }\n.stepper-value { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }\n\n/* Schedule: a status line, a strip of day circles, and the day's time slots */\n.sched { display: flex; flex-direction: column; gap: 14px; position: relative; padding-bottom: 72px; }\n\n/* Read, Earlier versions, Profiles and Copy: one row of labelled pills under the status line that scrolls sideways when it doesn't fit. */\n/* On a phone the row runs to the screen's edges. */\n/* On a phone the row fades out at an end with more to scroll to, and a grey chevron there scrolls it along. */\n/* The menu hangs off the head, not the pill, so the scrolling row doesn't clip it. */\n.sched-copy { position: relative; }\n.sched-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.sched-bar-gap { flex: 1; }\n.sched-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 10px; border-radius: 16px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); font-size: 13.5px; font-weight: 500; white-space: nowrap; --mdc-icon-size: 17px; }\n.sched-chip .icon-wrap { color: var(--secondary-text-color); }\n.sched-chip.ok .icon-wrap { color: var(--success-color, #43a047); }\n.sched-chip.hot { border-color: color-mix(in srgb, var(--hl-brand) 45%, transparent); background: color-mix(in srgb, var(--hl-brand) 8%, var(--card-background-color)); color: var(--hl-accent); }\n.sched-chip.hot .icon-wrap { color: var(--hl-accent); }\n.sched-chip.idle, .sched-chip.busy { color: var(--secondary-text-color); }\n.sched-chip.done .icon-wrap { color: var(--success-color, #43a047); }\n.sched-chip.error { border-color: color-mix(in srgb, var(--error-color, #db4437) 45%, transparent); background: color-mix(in srgb, var(--error-color, #db4437) 8%, var(--card-background-color)); color: var(--error-color, #db4437); }\n.sched-chip.error .icon-wrap { color: var(--error-color, #db4437); }\nbutton.sched-chip.error:hover { background: color-mix(in srgb, var(--error-color, #db4437) 14%, var(--card-background-color)); }\n.sched-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--hl-brand) 30%, transparent); border-top-color: var(--hl-brand); animation: sched-spin 0.9s linear infinite; }\n@keyframes sched-spin { to { transform: rotate(360deg); } }\n@media (prefers-reduced-motion: reduce) { .sched-spin { animation-duration: 3s; } }\n.sched-icon.flag { position: relative; }\n.sched-icon.flag::after { content: \"\"; position: absolute; top: 5px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }\n.sched-icon.flag.error::after { background: var(--error-color, #db4437); }\n.sched-note { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; color: var(--primary-text-color); white-space: normal; --mdc-icon-size: 18px; }\n.sched-note .icon-wrap { flex: none; color: var(--warning-color, #ffa600); }\n.sched-note.error .icon-wrap { color: var(--error-color, #db4437); }\nbutton.sched-chip:hover:not(:disabled) { background: var(--hl-soft); }\nbutton.sched-chip .icon-wrap:last-child { --mdc-icon-size: 16px; margin-left: -2px; }\n.sched-icon { flex: none; width: 40px; height: 40px; --mdc-icon-size: 22px; color: var(--secondary-text-color); }\n.sched-menu button { gap: 10px; --mdc-icon-size: 18px; }\n.sched-menu button .icon-wrap { color: var(--secondary-text-color); }\n.sched-menu-sep { height: 1px; margin: 4px 6px; background: var(--divider-color); }\n.sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }\n.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; max-width: min(340px, calc(100vw - 32px)); display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }\n.sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }\n.sched-menu button:hover:not(:disabled) { background: var(--hl-soft); }\n.sched-days { display: flex; justify-content: space-between; gap: 4px; padding: 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.sched-day { position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: transparent; font-size: 18px; font-weight: 500; color: var(--primary-text-color); }\n.sched-day:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.sched-day.today { border-color: var(--hl-brand); color: var(--hl-brand); }\n.sched-day.on, .sched-day.on:hover:not(:disabled) { background: var(--hl-brand); border-color: var(--hl-brand); color: #fff; }\n.sched-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }\n.sched-list { display: flex; flex-direction: column; gap: 4px; }\n.sched-empty { margin: 8px 4px; }\n.slot { justify-content: flex-start; gap: 18px; padding: 10px 8px; border: 0; border-radius: 16px; background: transparent; text-align: left; }\n.slot:hover:not(:disabled) { background: var(--hl-soft); }\n.slot-badge { width: 58px; height: 58px; flex: none; border-radius: 50%; border: 3px solid var(--hl-brand); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }\n.slot-badge.off { border-color: var(--divider-color); color: var(--secondary-text-color); }\n.slot-badge.off .icon-wrap, .slot-badge.add .icon-wrap { --mdc-icon-size: 24px; }\n.slot-badge.add { border: 2px dashed var(--divider-color); color: var(--secondary-text-color); }\n.slot-time { flex: 1; font-size: 20px; font-variant-numeric: tabular-nums; }\n.slot-add .slot-time { font-size: 16px; color: var(--secondary-text-color); }\n.slot-chev { color: var(--secondary-text-color); }\n/* Unwritten changes: a dark bar across the bottom, above the tab bar on phones. */\n.sched-save { position: sticky; bottom: 16px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 16px; background: var(--primary-text-color); color: var(--card-background-color); }\n.sched-save-icon { --mdc-icon-size: 20px; opacity: .8; }\n.sched-undo { border: 0; background: transparent; color: inherit; opacity: .8; padding: 10px 12px; }\n.sched-undo:hover:not(:disabled) { background: color-mix(in srgb, var(--card-background-color) 12%, transparent); opacity: 1; }\n.sched-write { border: 0; border-radius: 12px; padding: 10px 20px; background: var(--hl-brand); color: #fff; font-weight: 600; }\n.sched-write:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.sched-changed { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }\n.fab-wrap { position: fixed; right: 24px; bottom: 24px; z-index: 4; }\n.fab { width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 0; background: var(--hl-brand); color: #fff; }\n.fab:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.fab .icon-wrap { --mdc-icon-size: 26px; }\n.sheet-time { font: inherit; font-size: 28px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; text-align: center; }\n.sheet-note { margin: -6px 0 0; text-align: center; }\n/* Schedule versions and profiles (ScheduleLibrary.tsx). */\n.lib-sheet { max-height: calc(100vh - 32px); overflow-y: auto; gap: 14px; }\n.lib-sheet .sheet-title .muted { max-width: 360px; }\n.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; }\n.lib-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }\n.lib-row + .lib-row { border-top: 1px solid var(--divider-color); }\n.lib-icon { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.lib-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }\n.lib-name { display: flex; align-items: center; gap: 8px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.lib-chip { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); }\n.lib-row > button { flex: none; }\n.lib-empty { margin: 0; text-align: center; }\n.lib-save { display: flex; flex-direction: column; gap: 8px; }\n.lib-save-row { display: flex; gap: 8px; }\n.lib-save-row input { flex: 1; min-width: 0; }\n.room-sheet { max-height: calc(100vh - 32px); overflow-y: auto; }\n.room-sheet .sheet-live .heating { color: var(--hl-heat); }\n.room-sheet-actions { display: flex; justify-content: space-between; align-items: center; }\n.room-sheet-actions .sheet-cancel { align-self: auto; }\n.room-sensor-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: -8px; text-align: center; --mdc-icon-size: 16px; }\n.room-sensor-note.warn { color: var(--warning-color, #ffa600); }\n.sensor-toggle { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }\n.sensor-toggle-main { justify-content: flex-start; gap: 12px; padding: 11px 14px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; text-align: left; }\n.sensor-toggle-main:hover:not(:disabled) { background: transparent; }\n.sensor-toggle .warn { color: var(--warning-color, #ffa600); }\n.room-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; text-align: left; justify-content: flex-start; }\n.room-sheet-row > span:nth-child(2) { flex: 1; }\n.room-sheet-row .icon-wrap { color: var(--secondary-text-color); }\n.room-schedule { max-width: 520px; gap: 14px; }\n.room-schedule-head { display: flex; align-items: center; gap: 10px; }\n.room-schedule-head .page-title { flex: 1; min-width: 0; }\n.room-schedule-head h2 { font-size: 20px; }\n.room-schedule-note { margin: 0; }\n.room-schedule-mode { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color); }\n.room-schedule-mode-text { flex: 1; }\n.room-schedule-mode .icon-wrap { color: var(--secondary-text-color); }\n/* In a dialog the save bar sticks to its bottom instead of the page's. */\n.sched.embedded { padding-bottom: 0; }\n.sched.embedded .sched-save { bottom: 0; }\n.valve-count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--hl-brand) 14%, transparent); color: var(--hl-brand); }\n.valve-picker { display: flex; flex-direction: column; gap: 8px; }\n.valve-search { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.valve-search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 0; border: 0; background: transparent; color: var(--primary-text-color); outline: none; }\n.valve-search input::-webkit-search-cancel-button { display: none; }\n.valve-search .round { width: 30px; height: 30px; }\n.valve-search:focus-within { outline: 2px solid var(--primary-color); outline-offset: 0; }\n.valve-list { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; overflow-y: auto; max-height: 300px; overscroll-behavior: contain; }\n.valve-pick { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 10px; }\n.valve-pick + .valve-pick { border-top: 1px solid var(--divider-color); }\n.valve-pick.on { background: color-mix(in srgb, var(--hl-brand) 7%, transparent); }\n.valve-pick-main { flex: 1; min-width: 0; justify-content: flex-start; gap: 12px; padding: 11px 6px 11px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; }\n.valve-pick-main:hover:not(:disabled) { background: transparent; }\n.valve-check { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--divider-color); display: flex; align-items: center; justify-content: center; --mdc-icon-size: 16px; color: #fff; }\n.valve-check.on { background: var(--hl-brand); border-color: var(--hl-brand); }\n.valve-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14.5px; }\n.valve-pick-read { color: var(--secondary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }\n.valve-pick .warn { color: var(--warning-color, #ffa600); }\n.valve-find { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; color: var(--secondary-text-color); --mdc-icon-size: 16px; }\n.valve-find.on, .valve-find.on:disabled { opacity: 1; border-color: var(--hl-brand); color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.setup-intro { text-align: center; margin: -6px 8px 0; line-height: 1.45; }\n.setup-list { display: flex; flex-direction: column; gap: 8px; }\n.setup-room { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--divider-color); border-radius: 14px; padding-bottom: 0; }\n.setup-room.on { border-color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 6%, transparent); }\n.setup-room.on select { margin: 0 14px 12px 48px; }\n.setup-room-main { justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 0; background: transparent; text-align: left; }\n.setup-room-main:hover:not(:disabled) { background: transparent; }\n.setup-room-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 500; }\n.setup-room-text .muted { font-weight: 400; }\n.room-sheet.room-editor:not(.ed) h2 { text-align: center; font-size: 22px; }\n/* The room editor: a sticky header (Back, title, Close), a first page of rows that open sub-pages, and a sticky footer. */\n.sheet.ed { max-width: 520px; padding: 0; gap: 0; overflow: hidden; display: flex; max-height: min(860px, calc(100vh - 32px)); }\n.ed-form { display: flex; flex-direction: column; min-height: 0; flex: 1; }\n.ed-head { display: flex; flex-direction: column; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--divider-color); }\n.ed-head .sheet-handle { display: none; }\n.ed-title { display: flex; align-items: center; gap: 6px; min-height: 40px; }\n.ed-title h2 { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ed-title-pad { width: 36px; flex: none; }\n.ed-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 22px; padding: 18px 22px 22px; animation: hl-ed-in .18s ease-out; }\n.ed-body.back { animation-name: hl-ed-back; }\n@keyframes hl-ed-in { from { opacity: 0; transform: translateX(24px); } }\n@keyframes hl-ed-back { from { opacity: 0; transform: translateX(-24px); } }\n@media (prefers-reduced-motion: reduce) { .ed-body { animation: none; } }\n.ed-section { display: flex; flex-direction: column; gap: 8px; }\n.ed-section h3 { display: flex; align-items: center; margin: 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--secondary-text-color); }\n.ed-section h3 .valve-count { text-transform: none; letter-spacing: 0; }\n.ed-note { margin: 0 2px; }\n.ed-name { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); }\n.ed-name:focus { outline: 2px solid var(--hl-brand); outline-offset: -1px; border-color: transparent; }\n.ed-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; overflow: hidden; }\n.ed-inline .ed-group { background: var(--card-background-color); border-radius: var(--hl-radius); }\n.ed .ed-group > * + * { border-top: 1px solid var(--divider-color); }\n.ed-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; font: inherit; color: inherit; box-sizing: border-box; }\n.ed-row:hover:not(:disabled) { background: transparent; }\nbutton.ed-row { cursor: pointer; }\nbutton.ed-row:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }\n.ed-nav:hover:not(:disabled) { background: var(--hl-soft); }\n.ed-icon { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.ed-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 15px; }\n.ed-text .warn { color: var(--warning-color, #ffa600); }\n.ed-inline .ed-group { border-color: var(--ha-card-border-color, var(--divider-color)); }\n.ed-inline .ed-nav { gap: 16px; padding: 0 12px 0 16px; }\n.ed-inline .ed-nav .ed-icon { width: auto; height: auto; background: none; --mdc-icon-size: 22px; }\n.ed-inline .ed-nav .ed-value { font-size: 14px; }\n.ed-value { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; color: var(--secondary-text-color); }\n.ed-value.warn { color: var(--warning-color, #ffa600); }\n.ed-chev { color: var(--secondary-text-color); --mdc-icon-size: 20px; margin-right: -4px; }\n.ed .valve-list { border-radius: 14px; max-height: none; overflow: hidden; }\n.ed .valve-find { width: 34px; height: 34px; padding: 0; border-radius: 50%; }\n.ed-radio { width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--divider-color); }\n.ed-radio.on { border: 7px solid var(--hl-brand); }\n.ed-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--divider-color); background: var(--card-background-color); }\n.ed-foot .primary { min-width: 96px; }\n.ed-foot .spacer { flex: 1; }\n.ed-foot button.danger-text { color: var(--error-color, #db4437); }\n.ed-confirm { flex: 1; min-width: 0; }\nbutton.danger.solid { background: var(--error-color, #db4437); color: #fff; }\n/* The room page's Settings tab: the editor's rows and pages inline, saved as they change. */\n/* A device or room page (option 5, Elliot 2026-12-08): the reading big on the page, then grouped rows like HA's Settings. */\n.page-header { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 8px; }\n.page-reading { font-size: 64px; font-weight: 400; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }\n.page-reading span { font-size: 28px; vertical-align: top; line-height: 1.5; margin-left: 1px; }\n.page-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 5px 12px; border-radius: 999px; font-size: 13px; color: var(--secondary-text-color); background: var(--hl-soft); --mdc-icon-size: 15px; text-align: center; }\n.page-status.hot { color: var(--hl-brand); font-weight: 500; background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.page-status .warn { color: var(--warning-color, #ffa600); }\n.card.list { padding: 0; gap: 0; overflow: hidden; }\n.lrow { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; width: 100%; box-sizing: border-box; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; }\n.lrow + .lrow, .list > .holiday-row { border-top: 1px solid var(--divider-color); }\nbutton.lrow { cursor: pointer; }\nbutton.lrow:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); }\nbutton.lrow:active:not(:disabled) { transform: none; }\n.lrow-line { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 12px 0 16px; --mdc-icon-size: 22px; }\n.lrow-line > .icon-wrap:first-child { color: var(--secondary-text-color); flex: none; }\n.lrow-title { flex: 1; min-width: 0; font-size: 15px; }\n.lrow-value { font-size: 14px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }\n.lrow-value.on { color: var(--hl-brand); font-weight: 500; }\n.lrow-value.warn { color: var(--warning-color, #ffa600); font-weight: 500; }\n.lrow-value.ok { color: var(--success-color, #43a047); }\n.lrow-chev { color: var(--secondary-text-color); --mdc-icon-size: 20px; flex: none; }\n.lrow .sum-strip-wrap, .lrow .sum-note { padding: 0 16px 14px 54px; box-sizing: border-box; }\n.row-step { display: inline-flex; align-items: center; gap: 6px; }\n.row-step button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary-text-color); background: color-mix(in srgb, var(--primary-text-color) 6%, transparent); --mdc-icon-size: 20px; }\n.row-step button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-text-color) 11%, transparent); }\n.row-step button:disabled { opacity: .35; }\n.row-step b { min-width: 58px; text-align: center; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }\n.row-step b.pending { opacity: .6; }\n.row-step.off b { color: var(--secondary-text-color); }\n.list > .holiday-row { padding: 10px 12px 10px 16px; margin: 0; border-radius: 0; }\n.mode-list { display: flex; flex-direction: column; }\n.mode-opt { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: inherit; text-align: left; --mdc-icon-size: 22px; }\n.mode-opt > .icon-wrap:first-child { color: var(--secondary-text-color); }\n.mode-opt.on > .icon-wrap:first-child, .mode-check { color: var(--hl-brand); }\n.mode-opt:hover { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }\n.mode-opt-text { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }\n.room-mode-note { margin: 0 4px; }\n.toolbar-row .page-h1 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 12px; }\n.page-top { height: 0; scroll-margin-top: 80px; }\n.preheat-set { background: var(--card-background-color); }\n.preheat-set > * + * { border-top: 1px solid var(--divider-color); }\n.preheat-lead { flex-wrap: wrap; }\n.preheat-chips { display: flex; gap: 6px; }\n.preheat-chips button { height: 32px; padding: 0 10px; border-radius: 16px; font-size: 13px; }\n.preheat-chips button.on, .preheat-chips button.on:hover:not(:disabled) { background: var(--hl-accent); border-color: transparent; color: #fff; font-weight: 500; }\n.slot-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }\n.slot-pre { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--hl-accent); --mdc-icon-size: 14px; }\n.sum-pre { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 0 3px, color-mix(in srgb, var(--hl-brand) 15%, var(--card-background-color)) 3px 6px); }\n.sum-pre.on { background: repeating-linear-gradient(135deg, var(--hl-brand) 0 3px, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 3px 6px); }\n.sum-pre.done { background: repeating-linear-gradient(135deg, var(--hl-brand) 0 3px, color-mix(in srgb, var(--hl-brand) 55%, var(--card-background-color)) 3px 6px); }\n.sum-pre.late { background: repeating-linear-gradient(135deg, var(--warning-color, #ffa600) 0 3px, color-mix(in srgb, var(--warning-color, #ffa600) 35%, var(--card-background-color)) 3px 6px); }\n.ed-inline .ed-body { gap: 10px; }\n.page-stack { display: flex; flex-direction: column; gap: 10px; }\n.sum-strip-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; }\n.sum-strip { position: relative; display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--hl-off-fill); }\n.sum-strip.idle { opacity: .55; }\n.sum-strip i { display: block; flex-basis: 0; }\n.sum-strip em { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--primary-text-color); }\n.sum-ticks { display: flex; justify-content: space-between; font-size: 11px; }\n.sum-note { width: 100%; }\n.ed-inline { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 640px; margin: 0 auto; }\n.ed-inline .ed-body { flex: none; overflow: visible; padding: 4px 0 24px; }\n.ed-back { align-self: flex-start; display: flex; align-items: center; gap: 4px; padding: 6px 10px 6px 2px; border: 0; background: transparent; color: var(--primary-text-color); font-size: 17px; font-weight: 600; --mdc-icon-size: 22px; }\n.ed-back:hover:not(:disabled) { background: transparent; }\nbutton.ed-delete, button.ed-delete .ed-text { color: var(--error-color, #db4437); }\n.ed-delete .icon-wrap { --mdc-icon-size: 20px; }\n.ed-saved { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 20px; --mdc-icon-size: 16px; }\n.ed-saved.warn { color: var(--warning-color, #ffa600); }\n.hl-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--secondary-text-color) 35%, transparent); transition: background .15s; }\n.hl-switch > span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }\n.hl-switch.on { background: var(--hl-brand); }\n.hl-switch.on > span { transform: translateX(18px); }\n.danger-text { color: var(--error-color, #db4437); }\n\n/* Rooms */\n.dot-heating { width: 10px; height: 10px; border-radius: 50%; background: var(--hl-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hl-accent) 20%, transparent); flex: none; }\n.zone { display: flex; flex-direction: column; gap: 10px; }\n.zone h3 { margin: 4px 0 0; }\n/* Room for the + button under the last room / device. */\n.devices-page { padding-bottom: 72px; }\n.add-options { display: flex; flex-direction: column; gap: 8px; }\n.add-option { justify-content: flex-start; gap: 14px; padding: 14px; border-radius: 16px; text-align: left; }\n.add-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }\n.add-text b { font-size: 16px; font-weight: 500; }\n.room.heating { --hl-accent: var(--hl-heat); }\n.chip.heating { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.room-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }\n.room-temp { font-size: 44px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }\n.room-temp .unit { font-size: 18px; margin-left: 2px; color: var(--secondary-text-color); vertical-align: top; }\n.room-target { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }\n.valves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.valve { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider-color); font-size: 14px; }\n.valve.off { opacity: .6; }\n.valve-icon { color: var(--secondary-text-color); --mdc-icon-size: 18px; }\n.valve-icon.heating { color: var(--hl-heat); }\n.valve-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.valve-temps { font-variant-numeric: tabular-nums; white-space: nowrap; }\n.battery { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.battery .icon-wrap { --mdc-icon-size: 16px; }\n.battery.low { color: var(--warning-color, #ffa600); font-weight: 500; }\n.room-editor h2 { margin: 0; }\n.field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }\n.field > span, .field legend { font-size: 13px; font-weight: 500; color: var(--secondary-text-color); padding: 0; margin-bottom: 6px; }\n.field input[type=text], .field select { width: 100%; max-width: 420px; }\n.checklist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 0; }\n.checklist > .muted { width: 100%; }\n.pick { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }\n\n/* A device's own page (heating or hot water), opened from its Overview card */\n.device-page { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n.device-page .history { max-width: none; }\n.page-title { display: flex; flex-direction: column; }\n.page-title h2 { font-size: 24px; font-weight: 700; }\n.page-tabs { margin-top: -6px; }\n.card.device.page .device-head, .device-head.static { cursor: default; }\n.device-head.static:hover { background: transparent; }\n.room-device.off { opacity: .6; }\n/* Devices tab: about the hardware, not controlling it */\n.card.hw { gap: 12px; padding: 18px; }\n.card.hw.off .device-name, .card.hw.off .facts { opacity: .6; }\n.hw-head { display: flex; align-items: center; gap: 12px; }\n.online { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; }\n.online i { width: 8px; height: 8px; border-radius: 50%; background: var(--success-color, #43a047); }\n.online.no { color: var(--warning-color, #ffa600); }\n.online.no i { background: var(--warning-color, #ffa600); }\n.facts { display: flex; flex-wrap: wrap; gap: 6px; }\n.fact { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); }\n.fact .icon-wrap { --mdc-icon-size: 15px; }\n.fact.warn { color: var(--warning-color, #ffa600); background: color-mix(in srgb, var(--warning-color, #ffa600) 14%, transparent); font-weight: 500; }\n.hw-links { display: flex; gap: 8px; border-top: 1px solid var(--divider-color); margin: 0 -18px -18px; padding: 6px 8px; }\n.hw-link { flex: 1; justify-content: space-between; border: 0; background: transparent; padding: 10px; font-weight: 500; }\n.hw-link .icon-wrap { color: var(--secondary-text-color); }\n/* The page title already names it. */\n.card.device.page .device-icon, .card.device.page .device-name { display: none; }\n.history-title { font-size: 24px; font-weight: 700; margin: 4px 0 -4px; }\n.card.device.page .device-head:hover { background: transparent; }\n\n/* Stats: heating history, after the Hive app's */\n.history { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n/* Underlined tabs: receivers on Stats, Control · Schedule · History on a device page. */\n.history-tabs, .page-tabs { display: flex; border-bottom: 1px solid var(--divider-color); overflow-x: auto; scrollbar-width: none; }\n.history-tabs button, .page-tabs button { flex: 1 0 auto; border: 0; border-radius: 0; background: transparent; padding: 12px 16px; color: var(--secondary-text-color); border-bottom: 2px solid transparent; margin-bottom: -1px; }\n.history-tabs button.on, .page-tabs button.on { color: var(--hl-brand); border-bottom-color: var(--hl-brand); font-weight: 500; }\n.history-controls { display: flex; justify-content: space-between; gap: 12px; }\n.history-toggle { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.history-toggle button { min-width: 44px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; color: var(--primary-text-color); }\n.history-toggle button.wide { min-width: 60px; }\n.history-toggle button.on, .history-toggle button.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; }\n.history-toggle .icon-wrap { --mdc-icon-size: 22px; }\n.history-date { display: flex; align-items: center; justify-content: space-between; }\n.history-date .round { width: 40px; height: 40px; }\n.history-range { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--hl-brand) 10%, transparent); color: var(--hl-brand); font-weight: 500; }\n.history-range .icon-wrap { --mdc-icon-size: 18px; }\n.history-summary { display: flex; align-items: center; padding: 22px 12px; border-radius: 18px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.history-summary > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }\n.history-summary b { font-size: 30px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }\n.history-summary i { width: 1px; align-self: stretch; background: var(--divider-color); }\n.history-note { margin: -6px 0 0; text-align: center; }\n.history-empty { text-align: center; margin: 24px 0; }\n.history-rows { display: flex; flex-direction: column; gap: 6px; }\n.history-key { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; }\n.history-key .icon-wrap { --mdc-icon-size: 16px; }\n.history-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; min-height: 40px; }\n.history-day { font-size: 15px; color: var(--secondary-text-color); white-space: nowrap; }\n.history-day span { display: inline-block; min-width: 20px; margin-left: 4px; }\n.history-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.history-bar i { display: block; height: 14px; max-width: calc(100% - 64px); border-radius: 999px; background: var(--hl-brand); flex: none; }\n.history-value { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-temps { display: inline-flex; gap: 10px; padding: 4px 10px; border-radius: 10px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.history-temps span { color: var(--primary-text-color); }\n.history-row.with-outdoor { grid-template-columns: 64px 1fr auto auto; }\n.history-key.with-outdoor { display: flex; justify-content: flex-end; gap: 16px; align-self: stretch; }\n.history-key span { display: inline-flex; align-items: center; gap: 4px; }\n.history-outdoor { min-width: 52px; text-align: right; font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-hint { text-align: center; margin: 0; }\n\n/* Settings: grouped rows, like a phone's settings */\n.settings { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 640px; margin: 0 auto; }\n.settings-section { display: flex; flex-direction: column; gap: 8px; }\n.settings-section h3 { margin: 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary-text-color); }\n.settings-help { margin: -2px 4px 2px; }\n.settings-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: var(--hl-radius); background: var(--card-background-color); overflow: hidden; }\n.settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 64px; flex-wrap: wrap; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; transition: background .15s; }\n.settings-group > * + * { border-top: 1px solid var(--divider-color); }\n.settings-row.link:hover:not(:disabled) { background: var(--hl-soft); }\n.settings-row.add .settings-text > span:first-child { color: var(--hl-brand); font-weight: 500; }\n.settings-text { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; }\n.settings-row select { max-width: 220px; }\n.onboarding { max-width: 560px; gap: 14px; }\n.onboarding h2 { margin: 0; text-align: center; }\n.onboarding-body { display: flex; flex-direction: column; gap: 12px; }\n.onboarding-body p { margin: 0; line-height: 1.45; }\n.onboarding-dots { display: flex; justify-content: center; gap: 6px; }\n.onboarding-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--divider-color); }\n.onboarding-dots i.past { background: color-mix(in srgb, var(--hl-brand) 45%, transparent); }\n.onboarding-dots i.on { background: var(--hl-brand); width: 20px; border-radius: 4px; }\n.onboarding-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }\n.onboarding-actions .sheet-go { flex: 1; }\n.room-control { display: flex; flex-direction: column; gap: 14px; }\n.room-control .room-sensor-note { margin-top: 0; justify-content: flex-start; text-align: left; }\n.room-mode-note { margin: -4px 0 0; }\n.room-schedule-page { max-width: none; display: flex; flex-direction: column; gap: 12px; }\n.room-schedule-page .room-schedule-head { justify-content: flex-end; }\n.tidy-action { min-width: 0; height: 40px; padding: 0 18px; font-size: 15px; }\n.stepper .round { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }\n.settings-chevron { color: var(--secondary-text-color); }\n.settings-controls { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }\n.adjust { display: flex; flex-direction: column; align-items: center; gap: 4px; }\n.adjust .stepper-value { min-width: 72px; text-align: center; }\n@media (max-width: 600px) { .settings-controls { width: 100%; justify-content: flex-end; } .valve-find-label { display: none; } .valve-find { width: 36px; height: 36px; padding: 0; } }\ncode { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--hl-soft); }\n\n@media (max-width: 600px) {\n  /* Room at the bottom for the tab bar (and the phone's home indicator). */\n  main { padding: 12px 8px calc(88px + env(safe-area-inset-bottom)); gap: 12px; overflow-x: clip; }\n  .card { padding: 14px; }\n  .grid { grid-template-columns: 1fr; }\n  .device-grid { grid-template-columns: 1fr; }\n    .device-big { font-size: 46px; }\n  .sheet-backdrop { align-items: flex-end; padding: 0; }\n  .fab-wrap { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); }\n  /* Above the bottom tab bar. */\n  .sched-save { bottom: calc(84px + env(safe-area-inset-bottom)); }\n  /* A page has no tab bar: only the home indicator to clear. */\n  .on-page main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }\n  .on-page .sched-save { bottom: calc(12px + env(safe-area-inset-bottom)); }\n  .sched.embedded .sched-save { bottom: 0; right: auto; }\n  .sheet.ed { max-height: calc(100vh - 24px); }\n  .ed-head { padding-top: 8px; }\n  .ed-head .sheet-handle { display: block; align-self: center; }\n  .ed-body { padding: 16px 16px 20px; }\n  .ed-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }\n  .sheet { max-width: none; border-radius: 24px 24px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); animation: hl-rise .2s ease-out; }\n  /* Phones: the tabs become a bar along the bottom, in thumb reach. */\n  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; margin: 0; gap: 0; justify-content: space-around;\n    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); overflow: visible;\n    background: var(--card-background-color); color: var(--primary-text-color); border-top: 1px solid var(--divider-color); }\n  .tabs button { flex: 1 1 0; flex-direction: column; gap: 2px; height: 54px; padding: 0; border-radius: 14px; font-size: 11.5px; letter-spacing: 0; opacity: .7; }\n  .tabs button:hover:not(:disabled) { background: transparent; }\n  .tabs button.on, .tabs button.on:hover:not(:disabled) { background: transparent; color: var(--hl-heat); opacity: 1; }\n  .tabs .icon-wrap { --mdc-icon-size: 22px; padding: 3px 16px; border-radius: 999px; transition: background .15s; }\n  .tabs button.on .icon-wrap { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); }\n}\n", ln = class extends HTMLElement {
 	_hass;
 	_narrow = !1;
 	_root;
@@ -11225,7 +11232,7 @@ var sn = "\n:host {\n  /* One accent for everything that's on or active (heating
 	connectedCallback() {
 		if (_(!1), !this._root) {
 			let e = this.shadowRoot ?? this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = sn;
+			t.textContent = cn;
 			let n = document.createElement("div");
 			e.append(t, n), this._root = (0, s.createRoot)(n);
 		}
@@ -11235,7 +11242,7 @@ var sn = "\n:host {\n  /* One accent for everything that's on or active (heating
 		_(!0), this._root?.unmount(), this._root = void 0, this.shadowRoot?.replaceChildren();
 	}
 	_render() {
-		this._root && this._hass && this._root.render(/* @__PURE__ */ (0, b.jsx)(on, {
+		this._root && this._hass && this._root.render(/* @__PURE__ */ (0, b.jsx)(sn, {
 			getHass: () => this._hass,
 			narrow: this._narrow,
 			onToggleMenu: () => this.dispatchEvent(new Event("hass-toggle-menu", {
@@ -11245,4 +11252,4 @@ var sn = "\n:host {\n  /* One accent for everything that's on or active (heating
 		}));
 	}
 };
-customElements.get("hive-local-panel") || customElements.define("hive-local-panel", cn);
+customElements.get("hive-local-panel") || customElements.define("hive-local-panel", ln);

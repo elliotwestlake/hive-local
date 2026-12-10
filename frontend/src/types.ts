@@ -195,6 +195,8 @@ export interface Room {
   away?: boolean;
   /** What Off holds the valves at: the room's receiver's frost protection. */
   frost?: number;
+  /** A schedule is known to be on its valves (read or written here, or it's on Schedule). */
+  has_schedule?: boolean;
   /** Warming the room up early for its valves' schedule (opt-in). */
   preheat?: PreheatInfo | null;
 }

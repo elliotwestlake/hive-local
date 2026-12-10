@@ -1,0 +1,47 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: test(deps)
+    allow:
+      - dependency-name: pytest-homeassistant-custom-component
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: daily
+    # deps, not chore: the panel bundle ships to users, so a bump makes a patch release (release-please's Dependencies section).
+    commit-message:
+      prefix: deps
+    groups:
+      # Majors come as their own PRs, so a breaking upgrade is easy to spot and retitle deps!: before merging.
+      frontend:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      site:
+        patterns: ["*"]
+    ignore:
+      # astro check (via @astrojs/check) refuses TypeScript 7; stay on 6 until it supports it.
+      - dependency-name: typescript
+        versions: [">=7"]

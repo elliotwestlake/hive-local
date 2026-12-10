@@ -11,7 +11,7 @@ The panel follows your Home Assistant theme, light or dark.
 
 ## Overview
 
-- **Quick actions** boost each channel with its defaults (boosting the heating also boosts every room it heats, at the same temperature and length, as the heating Boost button and action do), or put everything back to schedule.
+- **Quick actions** boost each channel with its defaults (boosting the heating also boosts every room it heats, at the same temperature and length, as the heating Boost button and action do), or put everything back to schedule: the heating and hot water, and every room on Manual, Off or Boost, which goes back to its valves' schedule once one has been read or saved from the panel (a valve never given one would follow its factory schedule). Channels and rooms that are away are left to **I'm back**.
 - **Your devices** has a card for heating, hot water and each room, with filter pills along the top (rooms show under Heating).
 
 Each card shows the mode, what it's doing and the temperature. The **Boost** button opens the boost sheet: pick a temperature (heating) and how long (30 min, 1, 2 or 3 hours, or your default). While it's boosting the sheet shows the time left and **Stop boost**, and the card says how long is left.
@@ -26,6 +26,7 @@ Each channel has its own page, all on one screen, laid out like Home Assistant's
 - **Target:** − and + beside the target. Taps are gathered for a moment and sent together. Hot water has no target.
 - **Mode:** Schedule, Manual or Off. Tap it to choose.
 - **Boost:** what it's doing ("42 min left"); tap it for the boost settings. While it's pre-heating it reads Pre-heating; tap it to stop.
+- **Back to schedule:** while it isn't following its schedule (Manual, Off or a boost), a row under these ends the boost or the mode in one tap. A room shows it only once its valves have a schedule from Hive Local.
 - **Schedule:** today's schedule as a strip, with the next change. Tap it to open the [schedule editor](/docs/schedules/). The strip shows the schedule last read or saved, so opening the page doesn't wake the receiver or the valves.
 - **Pre-heat:** how today's [pre-heat](/docs/pre-heat/) went, or when the next one starts. Tap it to turn pre-heat on or off.
 - **History:** how long it heated this week. Tap it for the full [stats](/docs/stats/).

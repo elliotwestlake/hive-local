@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBack } from "./back";
 import { awayText, formatMinutes, formatUntil, roomsLabel, useSender } from "./api";
+import { BackToSchedule } from "./BackToSchedule";
 import { HolidaySheet } from "./Holiday";
 import { Icon } from "./Icon";
 import { ListRow, ModeSheet, PageHeader, RowStepper } from "./HaControls";
@@ -62,7 +63,7 @@ export function Overview({
       {devices.length > 0 && (
         <>
           <h3 className="home-section">Quick actions</h3>
-          <QuickActions getHass={getHass} devices={devices} status={status} limits={limits} />
+          <QuickActions getHass={getHass} devices={devices} status={status} rooms={rooms} />
 
           <h3 className="home-section">Your devices</h3>
           {filters.length > 2 && (
@@ -106,7 +107,7 @@ export function Overview({
 }
 
 /** One-tap actions: boost with the defaults, away until…, or put everything back on its schedule. */
-function QuickActions({ getHass, devices, status, limits }: { getHass: () => Hass; devices: Device[]; status: StatusMap; limits: Limits | null }) {
+function QuickActions({ getHass, devices, status, rooms }: { getHass: () => Hass; devices: Device[]; status: StatusMap; rooms: Room[] }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [holidaySheet, setHolidaySheet] = useState(false);
@@ -114,8 +115,9 @@ function QuickActions({ getHass, devices, status, limits }: { getHass: () => Has
   const run = async (id: string, msgs: Record<string, unknown>[], done: string) => {
     setBusy(id);
     try {
-      for (const m of msgs) await getHass().callWS(m);
-      setNote({ ok: true, text: done });
+      let failed = 0;
+      for (const m of msgs) failed += (await getHass().callWS<{ failed?: unknown[] }>(m))?.failed?.length ?? 0;
+      setNote(failed ? { ok: false, text: `${done}, but ${failed} valve${failed > 1 ? "s" : ""} didn't take it` } : { ok: true, text: done });
       return true;
     } catch (e) {
       setNote({ ok: false, text: errorText(e) });
@@ -160,20 +162,23 @@ function QuickActions({ getHass, devices, status, limits }: { getHass: () => Has
     }
   const offSchedule = devices.flatMap((d) =>
     // Channels on holiday are left to "End holiday".
-    // Rooms calling for heat is the schedule topped up, so it's left alone too.
-    d.channels.filter((c) => { const i = status[d.entry_id]?.[c]; const m = i?.status?.mode; return m && m !== "schedule" && !i?.holiday && !i?.demand?.active; }).map((c) => ({ d, c })),
+    // Rooms calling for heat and pre-heat are the schedule, so they're left alone too.
+    d.channels.filter((c) => { const i = status[d.entry_id]?.[c]; const m = i?.status?.mode; return m && m !== "schedule" && !i?.holiday && !i?.demand?.active && !i?.preheat?.active_for; }).map((c) => ({ d, c })),
   );
-  if (offSchedule.length)
+  // Rooms: a boost ends and Manual or Off goes back to the valves' schedule, but only where one
+  // is known to be on them (a valve never given one has the factory's). Away is left to "I'm back".
+  const roomsOff = rooms.filter((r) => r.valves.length && !r.away && r.has_schedule && (r.boost || r.mode !== "schedule"));
+  if (offSchedule.length || roomsOff.length)
     actions.push({
       id: "schedule",
       label: "Everything back to schedule",
       icon: "calendar-clock",
       kind: "neutral",
-      msgs: offSchedule.map(({ d, c }) =>
-        status[d.entry_id]?.[c]?.status?.mode === "boost"
-          ? { type: "hive_local/cancel_boost", entry_id: d.entry_id, channel: c }
-          : { type: "hive_local/mode", entry_id: d.entry_id, channel: c, mode: "schedule" },
-      ),
+      // The receivers first: cancelling a heating boost ends its rooms' boosts too.
+      msgs: [
+        ...offSchedule.map(({ d, c }) => ({ type: "hive_local/back_to_schedule", entry_id: d.entry_id, channel: c })),
+        ...roomsOff.map((r) => ({ type: "hive_local/rooms/back_to_schedule", room_id: r.id })),
+      ],
       done: "Back on the schedule",
     });
 
@@ -576,6 +581,13 @@ export function ChannelCard({
             disabled={busy || !s}
           />
           {holidayRow}
+          {s && !holiday && !preheating && !demandFor && s.mode !== "schedule" && (
+            <BackToSchedule
+              text={boosting ? "Boosting instead of your schedule" : "Your schedule isn't being used"}
+              busy={busy}
+              onClick={() => send({ type: "hive_local/back_to_schedule" }, "Following the schedule")}
+            />
+          )}
         </section>
         {result?.kind === "error" && <div className="status error">{result.text}</div>}
         {sheetEl}

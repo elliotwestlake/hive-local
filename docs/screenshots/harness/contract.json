@@ -1,0 +1,3373 @@
+{
+ "hive_local/devices": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "devices": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "channels": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ]
+       }
+      },
+      "entry_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "model": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "transport": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "channels",
+      "entry_id",
+      "model",
+      "name",
+      "transport"
+     ]
+    }
+   },
+   "limits": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "boost_max_minutes": {
+      "type": [
+       "number"
+      ]
+     },
+     "boost_min_temp": {
+      "type": [
+       "number"
+      ]
+     },
+     "heat_max": {
+      "type": [
+       "number"
+      ]
+     },
+     "heat_min": {
+      "type": [
+       "number"
+      ]
+     },
+     "max_transitions": {
+      "type": [
+       "number"
+      ]
+     },
+     "water_off": {
+      "type": [
+       "number"
+      ]
+     },
+     "water_on": {
+      "type": [
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "boost_max_minutes",
+     "boost_min_temp",
+     "heat_max",
+     "heat_min",
+     "max_transitions",
+     "water_off",
+     "water_on"
+    ]
+   }
+  },
+  "required": [
+   "devices",
+   "limits"
+  ]
+ },
+ "hive_local/get": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "complete": {
+    "type": [
+     "boolean"
+    ]
+   },
+   "rewrite": {
+    "type": [
+     "array"
+    ]
+   },
+   "schedule": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "friday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "monday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "saturday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "sunday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "thursday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "tuesday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "wednesday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     }
+    },
+    "required": [
+     "friday",
+     "monday",
+     "saturday",
+     "sunday",
+     "thursday",
+     "tuesday",
+     "wednesday"
+    ]
+   }
+  },
+  "required": [
+   "complete",
+   "rewrite",
+   "schedule"
+  ]
+ },
+ "hive_local/rooms/candidates": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "receivers": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "entry_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "entry_id",
+      "name"
+     ]
+    }
+   },
+   "sensors": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "area": {
+       "type": [
+        "null"
+       ]
+      },
+      "entity_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "state": {
+       "type": [
+        "string"
+       ]
+      },
+      "unit": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "area",
+      "entity_id",
+      "name",
+      "state",
+      "unit"
+     ]
+    }
+   },
+   "valves": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "area": {
+       "type": [
+        "string"
+       ]
+      },
+      "entity_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "area",
+      "entity_id",
+      "name"
+     ]
+    }
+   }
+  },
+  "required": [
+   "receivers",
+   "sensors",
+   "valves"
+  ]
+ },
+ "hive_local/rooms/schedule/get": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "complete": {
+    "type": [
+     "boolean"
+    ]
+   },
+   "differs": {
+    "type": [
+     "array"
+    ]
+   },
+   "limits": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "frost": {
+      "type": [
+       "number"
+      ]
+     },
+     "heat_max": {
+      "type": [
+       "number"
+      ]
+     },
+     "heat_min": {
+      "type": [
+       "number"
+      ]
+     },
+     "max_transitions": {
+      "type": [
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "frost",
+     "heat_max",
+     "heat_min",
+     "max_transitions"
+    ]
+   },
+   "schedule": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "friday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "monday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "saturday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "sunday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "thursday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "tuesday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     },
+     "wednesday": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "setpoint": {
+         "type": [
+          "number"
+         ]
+        },
+        "time": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "setpoint",
+        "time"
+       ]
+      }
+     }
+    },
+    "required": [
+     "friday",
+     "monday",
+     "saturday",
+     "sunday",
+     "thursday",
+     "tuesday",
+     "wednesday"
+    ]
+   },
+   "valves": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "clock": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "managed": {
+         "type": [
+          "string"
+         ]
+        },
+        "offset": {
+         "type": [
+          "null"
+         ]
+        },
+        "ok": {
+         "type": [
+          "boolean"
+         ]
+        },
+        "set": {
+         "type": [
+          "boolean"
+         ]
+        }
+       },
+       "required": [
+        "offset",
+        "ok",
+        "set"
+       ]
+      },
+      "complete": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "days": {
+       "type": [
+        "number"
+       ]
+      },
+      "entity_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "error": {
+       "type": [
+        "null"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "schedule_mode": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "transport": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "clock",
+      "complete",
+      "days",
+      "entity_id",
+      "error",
+      "name",
+      "schedule_mode",
+      "transport"
+     ]
+    }
+   }
+  },
+  "required": [
+   "complete",
+   "differs",
+   "limits",
+   "schedule",
+   "valves"
+  ]
+ },
+ "hive_local/rooms/stats": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "boosts": {
+    "type": [
+     "number"
+    ]
+   },
+   "cost": {
+    "type": [
+     "null"
+    ]
+   },
+   "cycles": {
+    "type": [
+     "number"
+    ]
+   },
+   "days": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "heating_minutes": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "known_minutes": {
+       "type": [
+        "number"
+       ]
+      },
+      "outdoor_avg": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "outdoor_max": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "outdoor_min": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "start": {
+       "type": [
+        "number"
+       ]
+      },
+      "temp_avg": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "temp_max": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "temp_min": {
+       "type": [
+        "null",
+        "number"
+       ]
+      }
+     },
+     "required": [
+      "heating_minutes",
+      "known_minutes",
+      "outdoor_avg",
+      "outdoor_max",
+      "outdoor_min",
+      "start",
+      "temp_avg",
+      "temp_max",
+      "temp_min"
+     ]
+    }
+   },
+   "end": {
+    "type": [
+     "number"
+    ]
+   },
+   "entity_id": {
+    "type": [
+     "string"
+    ]
+   },
+   "has_data": {
+    "type": [
+     "boolean"
+    ]
+   },
+   "heating_minutes": {
+    "type": [
+     "number"
+    ]
+   },
+   "known_minutes": {
+    "type": [
+     "number"
+    ]
+   },
+   "mode_minutes": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "boost": {
+      "type": [
+       "number"
+      ]
+     },
+     "manual": {
+      "type": [
+       "number"
+      ]
+     },
+     "off": {
+      "type": [
+       "number"
+      ]
+     },
+     "schedule": {
+      "type": [
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "boost",
+     "manual",
+     "off",
+     "schedule"
+    ]
+   },
+   "offset": {
+    "type": [
+     "number"
+    ]
+   },
+   "outdoor": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "avg": {
+      "type": [
+       "number"
+      ]
+     },
+     "max": {
+      "type": [
+       "number"
+      ]
+     },
+     "min": {
+      "type": [
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "avg",
+     "max",
+     "min"
+    ]
+   },
+   "outdoor_entity": {
+    "type": [
+     "string"
+    ]
+   },
+   "period": {
+    "type": [
+     "number"
+    ]
+   },
+   "period_end": {
+    "type": [
+     "number"
+    ]
+   },
+   "previous": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "cycles": {
+      "type": [
+       "number"
+      ]
+     },
+     "has_data": {
+      "type": [
+       "boolean"
+      ]
+     },
+     "heating_minutes": {
+      "type": [
+       "number"
+      ]
+     },
+     "known_minutes": {
+      "type": [
+       "number"
+      ]
+     },
+     "outdoor_avg": {
+      "type": [
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "cycles",
+     "has_data",
+     "heating_minutes",
+     "known_minutes",
+     "outdoor_avg"
+    ]
+   },
+   "series": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "current": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "heating": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "outdoor": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "t": {
+       "type": [
+        "number"
+       ]
+      },
+      "target": {
+       "type": [
+        "null",
+        "number"
+       ]
+      }
+     },
+     "required": [
+      "current",
+      "heating",
+      "outdoor",
+      "t",
+      "target"
+     ]
+    }
+   },
+   "start": {
+    "type": [
+     "number"
+    ]
+   },
+   "target_avg": {
+    "type": [
+     "number"
+    ]
+   },
+   "temperature": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "avg": {
+      "type": [
+       "number"
+      ]
+     },
+     "max": {
+      "type": [
+       "number"
+      ]
+     },
+     "min": {
+      "type": [
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "avg",
+     "max",
+     "min"
+    ]
+   },
+   "unknown_minutes": {
+    "type": [
+     "number"
+    ]
+   }
+  },
+  "required": [
+   "boosts",
+   "cost",
+   "cycles",
+   "days",
+   "end",
+   "entity_id",
+   "has_data",
+   "heating_minutes",
+   "known_minutes",
+   "mode_minutes",
+   "offset",
+   "outdoor",
+   "outdoor_entity",
+   "period",
+   "period_end",
+   "previous",
+   "series",
+   "start",
+   "target_avg",
+   "temperature",
+   "unknown_minutes"
+  ]
+ },
+ "hive_local/rooms/subscribe": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "receivers": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "entry_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "entry_id",
+      "name"
+     ]
+    }
+   },
+   "rooms": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "away": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "away_restore": {
+       "type": [
+        "string"
+       ]
+      },
+      "battery_low": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "boost": {
+       "type": [
+        "null",
+        "object"
+       ],
+       "keys": {
+        "remaining": {
+         "type": [
+          "number"
+         ]
+        },
+        "temperature": {
+         "type": [
+          "number"
+         ]
+        },
+        "until": {
+         "type": [
+          "string"
+         ]
+        }
+       },
+       "required": [
+        "remaining",
+        "temperature",
+        "until"
+       ]
+      },
+      "current_temperature": {
+       "type": [
+        "number"
+       ]
+      },
+      "external_sensor": {
+       "type": [
+        "string"
+       ]
+      },
+      "frost": {
+       "type": [
+        "number"
+       ]
+      },
+      "has_schedule": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "heating": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "heating_valves": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ]
+       }
+      },
+      "id": {
+       "type": [
+        "string"
+       ]
+      },
+      "lowest_battery": {
+       "type": [
+        "number"
+       ]
+      },
+      "mode": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "off_targets": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "climate.bedroom_valve": {
+         "type": [
+          "number"
+         ]
+        },
+        "climate.lounge_bay": {
+         "type": [
+          "number"
+         ]
+        },
+        "climate.lounge_door": {
+         "type": [
+          "number"
+         ]
+        }
+       },
+       "required": []
+      },
+      "preheat": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "active_for": {
+         "type": [
+          "null"
+         ]
+        },
+        "enabled": {
+         "type": [
+          "boolean"
+         ]
+        },
+        "max_lead": {
+         "type": [
+          "number"
+         ]
+        },
+        "next": {
+         "type": [
+          "null"
+         ]
+        },
+        "rate": {
+         "type": [
+          "null"
+         ]
+        },
+        "rate_known": {
+         "type": [
+          "boolean"
+         ]
+        },
+        "runs": {
+         "type": [
+          "array"
+         ]
+        },
+        "schedule_known": {
+         "type": [
+          "boolean"
+         ]
+        },
+        "setpoint": {
+         "type": [
+          "null"
+         ]
+        },
+        "warmups": {
+         "type": [
+          "number"
+         ]
+        },
+        "warmups_needed": {
+         "type": [
+          "number"
+         ]
+        }
+       },
+       "required": [
+        "active_for",
+        "enabled",
+        "max_lead",
+        "next",
+        "rate",
+        "rate_known",
+        "runs",
+        "schedule_known",
+        "setpoint",
+        "warmups",
+        "warmups_needed"
+       ]
+      },
+      "receiver": {
+       "type": [
+        "string"
+       ]
+      },
+      "receiver_name": {
+       "type": [
+        "string"
+       ]
+      },
+      "sensor": {
+       "type": [
+        "null",
+        "string"
+       ]
+      },
+      "sensor_name": {
+       "type": [
+        "null",
+        "string"
+       ]
+      },
+      "sensor_on_valves": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "target": {
+       "type": [
+        "number"
+       ]
+      },
+      "target_range": {
+       "type": [
+        "null"
+       ]
+      },
+      "temperature_source": {
+       "type": [
+        "string"
+       ]
+      },
+      "unavailable": {
+       "type": [
+        "array"
+       ]
+      },
+      "valve_states": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "keys": {
+         "available": {
+          "type": [
+           "boolean"
+          ]
+         },
+         "battery": {
+          "type": [
+           "string"
+          ]
+         },
+         "battery_entity": {
+          "type": [
+           "string"
+          ]
+         },
+         "current_temperature": {
+          "type": [
+           "number"
+          ]
+         },
+         "entity_id": {
+          "type": [
+           "string"
+          ]
+         },
+         "external_sensor": {
+          "type": [
+           "string"
+          ]
+         },
+         "external_sensor_reported": {
+          "type": [
+           "null"
+          ]
+         },
+         "external_sensor_sent": {
+          "type": [
+           "null"
+          ]
+         },
+         "hvac_action": {
+          "type": [
+           "string"
+          ]
+         },
+         "identify": {
+          "type": [
+           "boolean"
+          ]
+         },
+         "name": {
+          "type": [
+           "string"
+          ]
+         },
+         "radiator_covered": {
+          "type": [
+           "null"
+          ]
+         },
+         "target": {
+          "type": [
+           "number"
+          ]
+         }
+        },
+        "required": [
+         "available",
+         "battery",
+         "battery_entity",
+         "current_temperature",
+         "entity_id",
+         "external_sensor",
+         "external_sensor_reported",
+         "external_sensor_sent",
+         "hvac_action",
+         "identify",
+         "name",
+         "radiator_covered",
+         "target"
+        ]
+       }
+      },
+      "valves": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ]
+       }
+      }
+     },
+     "required": [
+      "away",
+      "battery_low",
+      "boost",
+      "current_temperature",
+      "external_sensor",
+      "frost",
+      "has_schedule",
+      "heating",
+      "heating_valves",
+      "id",
+      "lowest_battery",
+      "name",
+      "preheat",
+      "receiver",
+      "receiver_name",
+      "sensor",
+      "sensor_name",
+      "sensor_on_valves",
+      "target",
+      "target_range",
+      "temperature_source",
+      "unavailable",
+      "valve_states",
+      "valves"
+     ]
+    }
+   }
+  },
+  "required": [
+   "receivers",
+   "rooms"
+  ]
+ },
+ "hive_local/rooms/suggest": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "receivers": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "entry_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "entry_id",
+      "name"
+     ]
+    }
+   },
+   "rooms": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "sensor": {
+       "type": [
+        "null"
+       ]
+      },
+      "valves": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ]
+       }
+      }
+     },
+     "required": [
+      "name",
+      "sensor",
+      "valves"
+     ]
+    }
+   }
+  },
+  "required": [
+   "receivers",
+   "rooms"
+  ]
+ },
+ "hive_local/rooms/valves": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "valves": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "area": {
+       "type": [
+        "string"
+       ]
+      },
+      "available": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "battery": {
+       "type": [
+        "string"
+       ]
+      },
+      "battery_entity": {
+       "type": [
+        "string"
+       ]
+      },
+      "current_temperature": {
+       "type": [
+        "number"
+       ]
+      },
+      "entity_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "external_sensor": {
+       "type": [
+        "string"
+       ]
+      },
+      "external_sensor_reported": {
+       "type": [
+        "null"
+       ]
+      },
+      "external_sensor_sent": {
+       "type": [
+        "null"
+       ]
+      },
+      "hvac_action": {
+       "type": [
+        "string"
+       ]
+      },
+      "identify": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "radiator_covered": {
+       "type": [
+        "null"
+       ]
+      },
+      "room": {
+       "type": [
+        "null",
+        "string"
+       ]
+      },
+      "target": {
+       "type": [
+        "number"
+       ]
+      }
+     },
+     "required": [
+      "area",
+      "available",
+      "battery",
+      "battery_entity",
+      "current_temperature",
+      "entity_id",
+      "external_sensor",
+      "external_sensor_reported",
+      "external_sensor_sent",
+      "hvac_action",
+      "identify",
+      "name",
+      "radiator_covered",
+      "room",
+      "target"
+     ]
+    }
+   }
+  },
+  "required": [
+   "valves"
+  ]
+ },
+ "hive_local/schedules": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "profiles": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "at": {
+       "type": [
+        "number"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "schedule": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "friday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "monday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "saturday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "sunday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "thursday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "tuesday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "wednesday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        }
+       },
+       "required": [
+        "friday",
+        "monday",
+        "saturday",
+        "sunday",
+        "thursday",
+        "tuesday",
+        "wednesday"
+       ]
+      }
+     },
+     "required": [
+      "at",
+      "name",
+      "schedule"
+     ]
+    }
+   },
+   "versions": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "at": {
+       "type": [
+        "number"
+       ]
+      },
+      "complete": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "id": {
+       "type": [
+        "string"
+       ]
+      },
+      "schedule": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "friday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "monday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "saturday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "sunday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "thursday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "tuesday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "wednesday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        }
+       },
+       "required": [
+        "friday",
+        "monday",
+        "saturday",
+        "sunday",
+        "thursday",
+        "tuesday",
+        "wednesday"
+       ]
+      },
+      "source": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "at",
+      "complete",
+      "id",
+      "schedule",
+      "source"
+     ]
+    }
+   }
+  },
+  "required": [
+   "profiles",
+   "versions"
+  ]
+ },
+ "hive_local/settings": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "boiler_kw": {
+    "type": [
+     "number"
+    ]
+   },
+   "currency": {
+    "type": [
+     "string"
+    ]
+   },
+   "energy_price": {
+    "type": [
+     "null"
+    ]
+   },
+   "fit": {
+    "type": [
+     "null"
+    ]
+   },
+   "fixed_price": {
+    "type": [
+     "number"
+    ]
+   },
+   "gas_meter": {
+    "type": [
+     "null"
+    ]
+   },
+   "gas_meter_candidates": {
+    "type": [
+     "array"
+    ]
+   },
+   "learned_at": {
+    "type": [
+     "null"
+    ]
+   },
+   "modulation": {
+    "type": [
+     "number"
+    ]
+   },
+   "onboarded": {
+    "type": [
+     "boolean"
+    ]
+   },
+   "outdoor_candidates": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "area": {
+       "type": [
+        "null"
+       ]
+      },
+      "entity_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "kind": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "area",
+      "entity_id",
+      "kind",
+      "name"
+     ]
+    }
+   },
+   "outdoor_entity": {
+    "type": [
+     "string"
+    ]
+   },
+   "output_basis": {
+    "type": [
+     "string"
+    ]
+   },
+   "output_kw": {
+    "type": [
+     "number"
+    ]
+   },
+   "price": {
+    "type": [
+     "number"
+    ]
+   },
+   "price_candidates": {
+    "type": [
+     "array"
+    ]
+   },
+   "price_source": {
+    "type": [
+     "string"
+    ]
+   }
+  },
+  "required": [
+   "boiler_kw",
+   "currency",
+   "energy_price",
+   "fit",
+   "fixed_price",
+   "gas_meter",
+   "gas_meter_candidates",
+   "learned_at",
+   "modulation",
+   "onboarded",
+   "outdoor_candidates",
+   "outdoor_entity",
+   "output_basis",
+   "output_kw",
+   "price",
+   "price_candidates",
+   "price_source"
+  ]
+ },
+ "hive_local/settings/set": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "boiler_kw": {
+    "type": [
+     "number"
+    ]
+   },
+   "currency": {
+    "type": [
+     "string"
+    ]
+   },
+   "energy_price": {
+    "type": [
+     "null"
+    ]
+   },
+   "fit": {
+    "type": [
+     "null"
+    ]
+   },
+   "fixed_price": {
+    "type": [
+     "number"
+    ]
+   },
+   "gas_meter": {
+    "type": [
+     "null"
+    ]
+   },
+   "gas_meter_candidates": {
+    "type": [
+     "array"
+    ]
+   },
+   "learned_at": {
+    "type": [
+     "null"
+    ]
+   },
+   "modulation": {
+    "type": [
+     "number"
+    ]
+   },
+   "onboarded": {
+    "type": [
+     "boolean"
+    ]
+   },
+   "outdoor_candidates": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "area": {
+       "type": [
+        "null"
+       ]
+      },
+      "entity_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "kind": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "area",
+      "entity_id",
+      "kind",
+      "name"
+     ]
+    }
+   },
+   "outdoor_entity": {
+    "type": [
+     "string"
+    ]
+   },
+   "output_basis": {
+    "type": [
+     "string"
+    ]
+   },
+   "output_kw": {
+    "type": [
+     "number"
+    ]
+   },
+   "price": {
+    "type": [
+     "number"
+    ]
+   },
+   "price_candidates": {
+    "type": [
+     "array"
+    ]
+   },
+   "price_source": {
+    "type": [
+     "string"
+    ]
+   }
+  },
+  "required": [
+   "boiler_kw",
+   "currency",
+   "energy_price",
+   "fit",
+   "fixed_price",
+   "gas_meter",
+   "gas_meter_candidates",
+   "learned_at",
+   "modulation",
+   "onboarded",
+   "outdoor_candidates",
+   "outdoor_entity",
+   "output_basis",
+   "output_kw",
+   "price",
+   "price_candidates",
+   "price_source"
+  ]
+ },
+ "hive_local/stats": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "boosts": {
+    "type": [
+     "number"
+    ]
+   },
+   "cost": {
+    "type": [
+     "null",
+     "object"
+    ],
+    "keys": {
+     "basis": {
+      "type": [
+       "string"
+      ]
+     },
+     "boiler_kw": {
+      "type": [
+       "number"
+      ]
+     },
+     "currency": {
+      "type": [
+       "string"
+      ]
+     },
+     "kw": {
+      "type": [
+       "number"
+      ]
+     },
+     "per_hour": {
+      "type": [
+       "number"
+      ]
+     },
+     "price": {
+      "type": [
+       "number"
+      ]
+     },
+     "source": {
+      "type": [
+       "string"
+      ]
+     }
+    },
+    "required": [
+     "basis",
+     "boiler_kw",
+     "currency",
+     "kw",
+     "per_hour",
+     "price",
+     "source"
+    ]
+   },
+   "cycles": {
+    "type": [
+     "number"
+    ]
+   },
+   "days": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "heating_minutes": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "known_minutes": {
+       "type": [
+        "number"
+       ]
+      },
+      "outdoor_avg": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "outdoor_max": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "outdoor_min": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "start": {
+       "type": [
+        "number"
+       ]
+      },
+      "temp_avg": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "temp_max": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "temp_min": {
+       "type": [
+        "null",
+        "number"
+       ]
+      }
+     },
+     "required": [
+      "heating_minutes",
+      "known_minutes",
+      "outdoor_avg",
+      "outdoor_max",
+      "outdoor_min",
+      "start",
+      "temp_avg",
+      "temp_max",
+      "temp_min"
+     ]
+    }
+   },
+   "end": {
+    "type": [
+     "number"
+    ]
+   },
+   "entity_id": {
+    "type": [
+     "string"
+    ]
+   },
+   "has_data": {
+    "type": [
+     "boolean"
+    ]
+   },
+   "heating_minutes": {
+    "type": [
+     "number"
+    ]
+   },
+   "known_minutes": {
+    "type": [
+     "number"
+    ]
+   },
+   "mode_minutes": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "boost": {
+      "type": [
+       "number"
+      ]
+     },
+     "manual": {
+      "type": [
+       "number"
+      ]
+     },
+     "off": {
+      "type": [
+       "number"
+      ]
+     },
+     "schedule": {
+      "type": [
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "boost",
+     "manual",
+     "off",
+     "schedule"
+    ]
+   },
+   "offset": {
+    "type": [
+     "number"
+    ]
+   },
+   "outdoor": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "avg": {
+      "type": [
+       "number"
+      ]
+     },
+     "max": {
+      "type": [
+       "number"
+      ]
+     },
+     "min": {
+      "type": [
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "avg",
+     "max",
+     "min"
+    ]
+   },
+   "outdoor_entity": {
+    "type": [
+     "string"
+    ]
+   },
+   "period": {
+    "type": [
+     "number"
+    ]
+   },
+   "period_end": {
+    "type": [
+     "number"
+    ]
+   },
+   "previous": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "cycles": {
+      "type": [
+       "number"
+      ]
+     },
+     "has_data": {
+      "type": [
+       "boolean"
+      ]
+     },
+     "heating_minutes": {
+      "type": [
+       "number"
+      ]
+     },
+     "known_minutes": {
+      "type": [
+       "number"
+      ]
+     },
+     "outdoor_avg": {
+      "type": [
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "cycles",
+     "has_data",
+     "heating_minutes",
+     "known_minutes",
+     "outdoor_avg"
+    ]
+   },
+   "series": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "current": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "heating": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "outdoor": {
+       "type": [
+        "null",
+        "number"
+       ]
+      },
+      "t": {
+       "type": [
+        "number"
+       ]
+      },
+      "target": {
+       "type": [
+        "null",
+        "number"
+       ]
+      }
+     },
+     "required": [
+      "current",
+      "heating",
+      "outdoor",
+      "t",
+      "target"
+     ]
+    }
+   },
+   "start": {
+    "type": [
+     "number"
+    ]
+   },
+   "target_avg": {
+    "type": [
+     "null",
+     "number"
+    ]
+   },
+   "temperature": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "avg": {
+      "type": [
+       "null",
+       "number"
+      ]
+     },
+     "max": {
+      "type": [
+       "null",
+       "number"
+      ]
+     },
+     "min": {
+      "type": [
+       "null",
+       "number"
+      ]
+     }
+    },
+    "required": [
+     "avg",
+     "max",
+     "min"
+    ]
+   },
+   "unknown_minutes": {
+    "type": [
+     "number"
+    ]
+   }
+  },
+  "required": [
+   "boosts",
+   "cost",
+   "cycles",
+   "days",
+   "end",
+   "entity_id",
+   "has_data",
+   "heating_minutes",
+   "known_minutes",
+   "mode_minutes",
+   "offset",
+   "outdoor",
+   "outdoor_entity",
+   "period",
+   "period_end",
+   "previous",
+   "series",
+   "start",
+   "target_avg",
+   "temperature",
+   "unknown_minutes"
+  ]
+ },
+ "hive_local/subscribe": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "status": {
+    "type": [
+     "object"
+    ],
+    "keys": {
+     "<entry_id>": {
+      "type": [
+       "object"
+      ],
+      "keys": {
+       "heat": {
+        "type": [
+         "object"
+        ],
+        "keys": {
+         "boost_minutes": {
+          "type": [
+           "number"
+          ]
+         },
+         "boost_temperature": {
+          "type": [
+           "number"
+          ]
+         },
+         "demand": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "active": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "calling": {
+            "type": [
+             "array"
+            ],
+            "items": {
+             "type": [
+              "string"
+             ]
+            }
+           },
+           "enabled": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "min_off": {
+            "type": [
+             "number"
+            ]
+           },
+           "min_on": {
+            "type": [
+             "number"
+            ]
+           },
+           "outside_schedule": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "reason": {
+            "type": [
+             "string"
+            ]
+           },
+           "rooms": {
+            "type": [
+             "array"
+            ]
+           },
+           "setpoint": {
+            "type": [
+             "null"
+            ]
+           },
+           "start_below": {
+            "type": [
+             "number"
+            ]
+           },
+           "stop_within": {
+            "type": [
+             "number"
+            ]
+           }
+          },
+          "required": [
+           "active",
+           "calling",
+           "enabled",
+           "min_off",
+           "min_on",
+           "outside_schedule",
+           "reason",
+           "rooms",
+           "setpoint",
+           "start_below",
+           "stop_within"
+          ]
+         },
+         "frost_temperature": {
+          "type": [
+           "number"
+          ]
+         },
+         "holiday": {
+          "type": [
+           "null",
+           "object"
+          ],
+          "keys": {
+           "holding": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "restore_mode": {
+            "type": [
+             "string"
+            ]
+           },
+           "temperature": {
+            "type": [
+             "number"
+            ]
+           },
+           "until": {
+            "type": [
+             "null",
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "holding",
+           "restore_mode",
+           "temperature",
+           "until"
+          ]
+         },
+         "preheat": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "active_for": {
+            "type": [
+             "null"
+            ]
+           },
+           "enabled": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "max_lead": {
+            "type": [
+             "number"
+            ]
+           },
+           "next": {
+            "type": [
+             "null"
+            ]
+           },
+           "rate": {
+            "type": [
+             "null"
+            ]
+           },
+           "rate_known": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "runs": {
+            "type": [
+             "array"
+            ]
+           },
+           "schedule_known": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "warmups": {
+            "type": [
+             "number"
+            ]
+           },
+           "warmups_needed": {
+            "type": [
+             "number"
+            ]
+           }
+          },
+          "required": [
+           "active_for",
+           "enabled",
+           "max_lead",
+           "next",
+           "rate",
+           "rate_known",
+           "runs",
+           "schedule_known",
+           "warmups",
+           "warmups_needed"
+          ]
+         },
+         "status": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "boost_remaining": {
+            "type": [
+             "number"
+            ]
+           },
+           "current_temperature": {
+            "type": [
+             "number"
+            ]
+           },
+           "heating": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "mode": {
+            "type": [
+             "string"
+            ]
+           },
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           }
+          },
+          "required": [
+           "boost_remaining",
+           "current_temperature",
+           "heating",
+           "mode",
+           "setpoint"
+          ]
+         }
+        },
+        "required": [
+         "boost_minutes",
+         "boost_temperature",
+         "demand",
+         "frost_temperature",
+         "holiday",
+         "preheat",
+         "status"
+        ]
+       },
+       "water": {
+        "type": [
+         "object"
+        ],
+        "keys": {
+         "boost_minutes": {
+          "type": [
+           "number"
+          ]
+         },
+         "boost_temperature": {
+          "type": [
+           "number"
+          ]
+         },
+         "frost_temperature": {
+          "type": [
+           "number"
+          ]
+         },
+         "holiday": {
+          "type": [
+           "null",
+           "object"
+          ],
+          "keys": {
+           "holding": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "restore_mode": {
+            "type": [
+             "string"
+            ]
+           },
+           "temperature": {
+            "type": [
+             "null"
+            ]
+           },
+           "until": {
+            "type": [
+             "null",
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "holding",
+           "restore_mode",
+           "temperature",
+           "until"
+          ]
+         },
+         "status": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "boost_remaining": {
+            "type": [
+             "number"
+            ]
+           },
+           "current_temperature": {
+            "type": [
+             "number"
+            ]
+           },
+           "heating": {
+            "type": [
+             "boolean"
+            ]
+           },
+           "mode": {
+            "type": [
+             "string"
+            ]
+           },
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           }
+          },
+          "required": [
+           "boost_remaining",
+           "current_temperature",
+           "heating",
+           "mode",
+           "setpoint"
+          ]
+         }
+        },
+        "required": [
+         "boost_minutes",
+         "boost_temperature",
+         "frost_temperature",
+         "holiday",
+         "status"
+        ]
+       }
+      },
+      "required": [
+       "heat"
+      ]
+     }
+    },
+    "required": [
+     "<entry_id>"
+    ]
+   }
+  },
+  "required": [
+   "status"
+  ]
+ },
+ "hive_local/tidy": {
+  "type": [
+   "object"
+  ],
+  "keys": {
+   "pending": {
+    "type": [
+     "number"
+    ]
+   },
+   "receiver": {
+    "type": [
+     "array"
+    ]
+   },
+   "undoable": {
+    "type": [
+     "number"
+    ]
+   },
+   "valves": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "done": {
+       "type": [
+        "boolean"
+       ]
+      },
+      "entity_id": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "ours": {
+       "type": [
+        "boolean"
+       ]
+      }
+     },
+     "required": [
+      "done",
+      "entity_id",
+      "name",
+      "ours"
+     ]
+    }
+   }
+  },
+  "required": [
+   "pending",
+   "receiver",
+   "undoable",
+   "valves"
+  ]
+ }
+}

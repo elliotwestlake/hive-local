@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBack } from "./back";
 import { formatMinutes } from "./api";
+import { BackToSchedule } from "./BackToSchedule";
 import { Icon } from "./Icon";
 import { ListRow, ModeSheet, RowStepper } from "./HaControls";
 import { MODE_ICONS } from "./Overview";
@@ -629,11 +630,13 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
       }
     }, 1200);
   };
-  const setMode = async (next: RoomMode) => {
+  const setMode = async (next: RoomMode | "back") => {
     setBusy(true);
     setMessage("");
     try {
-      const r = await getHass().callWS<{ failed: string[] }>({ type: "hive_local/rooms/mode", room_id: room.id, mode: next });
+      const r = await getHass().callWS<{ failed: string[] }>(
+        next === "back" ? { type: "hive_local/rooms/back_to_schedule", room_id: room.id } : { type: "hive_local/rooms/mode", room_id: room.id, mode: next },
+      );
       if (r.failed.length) setMessage(failedText(r.failed));
     } catch (e) {
       setMessage(errorText(e));
@@ -683,6 +686,14 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
           />
           <ListRow icon={MODE_ICONS[mode](false)} title="Mode" value={room.away ? "Away" : ROOM_MODES.find((m) => m.id === mode)?.label} onClick={() => setModeSheet(true)} disabled={busy} />
           {boost}
+          {/* Only with a schedule known to be on the valves: a valve never given one has the factory's. */}
+          {!room.away && room.has_schedule && (room.boost || mode !== "schedule") && (
+            <BackToSchedule
+              text={room.boost ? "Boosting instead of the valves' schedule" : "The valves' schedule isn't being used"}
+              busy={busy}
+              onClick={() => setMode("back")}
+            />
+          )}
         </section>
         {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°, until you're back.</p>}
         {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold frost protection, {room.frost ?? 12}°.</p>}
@@ -716,6 +727,14 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
           </button>
         </div>
       </div>
+      {/* Only with a schedule known to be on the valves: a valve never given one has the factory's. */}
+      {!room.away && room.has_schedule && (room.boost || mode !== "schedule") && (
+        <BackToSchedule
+          text={room.boost ? "Boosting instead of the valves' schedule" : "The valves' schedule isn't being used"}
+          busy={busy}
+          onClick={() => setMode("back")}
+        />
+      )}
       <div className="segmented full" role="radiogroup" aria-label="Mode">
         {ROOM_MODES.map((m) => (
           <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? "on" : ""} disabled={busy} onClick={() => mode !== m.id && setMode(m.id)}>

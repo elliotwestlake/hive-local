@@ -360,3 +360,111 @@ async def test_a_quiet_room_sensor_still_counts(hass, mqtt_mock, freezer):
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+async def test_turning_the_heating_down_ends_the_request(hass, mqtt_mock, freezer, hass_ws_client):
+    """The heating's target turned (panel − / +, or the climate entity) while the rooms are
+    calling for heat: our boost is cancelled and the schedule overridden, not re-boosted at
+    the new temperature for the rest of the lease, and the rooms wait until they're warm."""
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry = await setup(hass, freezer, t0)
+    demand = entry.runtime_data.demand
+    await hass.services.async_call("switch", "turn_on", {"entity_id": SWITCH}, blocking=True)
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock) == [boost(30, 20.0)]
+    await report(hass, boosting())
+    assert demand.is_active
+
+    # From the panel.
+    mqtt_mock.async_publish.reset_mock()
+    await tick(hass, freezer, t0 + timedelta(minutes=2))
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "hive_local/target", "entry_id": entry.entry_id,
+                            "channel": "heat", "temperature": 15})
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock) == [BACK_TO_SCHEDULE, {"occupied_heating_setpoint": 15}]
+    assert demand.run is None and demand.suppressed
+    await report(hass, {**SCHEDULE, "occupied_heating_setpoint": 15})
+    await tick(hass, freezer, t0 + timedelta(minutes=20))
+    assert len(sets(mqtt_mock)) == 2  # the room's still cold, but it was turned down
+    await client.close()
+
+    # Warm, then cold again: it calls again; this time turned from the climate entity.
+    valve(hass, 20.0)
+    await tick(hass, freezer, t0 + timedelta(minutes=21))
+    assert not demand.suppressed
+    valve(hass, 18.0)
+    await tick(hass, freezer, t0 + timedelta(minutes=32))
+    assert sets(mqtt_mock)[-1] == boost(30, 20.0)
+    await report(hass, boosting())
+    mqtt_mock.async_publish.reset_mock()
+    await tick(hass, freezer, t0 + timedelta(minutes=33))
+    await hass.services.async_call("climate", "set_temperature",
+                                   {"entity_id": "climate.receiver_heating", "temperature": 15}, blocking=True)
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock) == [BACK_TO_SCHEDULE, {"occupied_heating_setpoint": 15}]
+    assert demand.run is None and demand.suppressed
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+async def test_turning_a_room_down_is_acted_on_at_once(hass, mqtt_mock, freezer):
+    """A room turned down from the panel lets the boiler go straight away (once the minimum
+    on time has run), not at the next minute's check."""
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry = await setup(hass, freezer, t0)
+    demand = entry.runtime_data.demand
+    rooms = hass.data["hive_local_rooms"]
+    room_id = rooms.rooms[0]["id"]
+
+    async def set_temperature(call):
+        valve(hass, 18.0, target=call.data["temperature"])
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    await hass.services.async_call("switch", "turn_on", {"entity_id": SWITCH}, blocking=True)
+    await hass.async_block_till_done()
+    await report(hass, boosting())
+    assert demand.is_active
+
+    mqtt_mock.async_publish.reset_mock()
+    await tick(hass, freezer, t0 + timedelta(minutes=10, seconds=5))  # just after a check
+    await rooms.async_set_target(room_id, 16.0)
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock) == [BACK_TO_SCHEDULE]
+    assert demand.run is None and not demand.suppressed
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+@pytest.mark.parametrize("down_after", [2, 12])
+async def test_dial_up_then_app_down(hass, mqtt_mock, freezer, down_after):
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry = await setup(hass, freezer, t0)
+    demand = entry.runtime_data.demand
+    rooms = hass.data["hive_local_rooms"]
+    room_id = rooms.rooms[0]["id"]
+
+    async def set_temperature(call):
+        valve(hass, 19.0, target=call.data["temperature"], action="heating")
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    valve(hass, 19.0, target=19.0)
+    await hass.services.async_call("switch", "turn_on", {"entity_id": SWITCH}, blocking=True)
+    await hass.async_block_till_done()
+    assert sets(mqtt_mock) == []
+
+    valve(hass, 19.0, target=22.0, action="heating")  # the dial
+    await tick(hass, freezer, t0 + timedelta(minutes=1))
+    assert sets(mqtt_mock) == [boost(30, 22.0)]
+    await report(hass, boosting(22))
+    assert demand.is_active
+
+    mqtt_mock.async_publish.reset_mock()
+    await tick(hass, freezer, t0 + timedelta(minutes=1 + down_after, seconds=5))
+    await rooms.async_set_target(room_id, 18.0)  # the app
+    await hass.async_block_till_done()
+    if down_after < 10:
+        assert sets(mqtt_mock) == []  # the minimum on time
+        await tick(hass, freezer, t0 + timedelta(minutes=11, seconds=5))
+    assert sets(mqtt_mock) == [BACK_TO_SCHEDULE]
+    assert demand.run is None

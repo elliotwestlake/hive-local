@@ -1,0 +1,38 @@
+name: Home Assistant test pins
+on:
+  pull_request:
+    paths: [requirements_test.txt]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  pins:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/pip/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - id: pins
+        run: |
+          python3 .github/scripts/ha_test_pins.py | tee "$RUNNER_TEMP/pins.txt"
+          echo "ha=$(tail -1 "$RUNNER_TEMP/pins.txt")" >> "$GITHUB_OUTPUT"
+      - name: Commit and start the checks
+        if: steps.pins.outputs.ha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HA: ${{ steps.pins.outputs.ha }}
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet; then
+            echo "Already pinned to Home Assistant $HA"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "test(deps): pin the rest of the test requirements to home assistant $HA"
+          git push
+          gh workflow run validate.yml --ref "$BRANCH"
+          gh workflow run commits.yml --ref "$BRANCH" -f title="$TITLE" -f base="$BASE"

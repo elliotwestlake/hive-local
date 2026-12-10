@@ -26,6 +26,7 @@ Hive Local is an independent community project. It isn't affiliated with, endors
 - **Stats:** how long the boiler ran, the temperature outside, and an estimated cost from your gas meter.
 - **Pre-heat:** starts early so the house is warm by the time the schedule says.
 - **Away until…:** holiday mode that fails safe if Home Assistant goes down.
+- **Voice:** "boost the heating for an hour", "how long is left on the boost?" and more, with Assist.
 - **Entities and actions** for automations, designed to match the Hive Local Thermostat integration.
 
 ![Three phone screens: the heating schedule, a room's target and valves, and the boost sheet.](https://raw.githubusercontent.com/elliotwestlake/hive-local/main/docs/screenshots/phones.png)
@@ -61,6 +62,10 @@ The docs at [hivelocal.dev](https://hivelocal.dev/docs/) cover everything in det
 - [Rooms and radiator valves](https://hivelocal.dev/docs/rooms/) · [Stats and heating cost](https://hivelocal.dev/docs/stats/)
 - [Pre-heat](https://hivelocal.dev/docs/pre-heat/) · [Holiday](https://hivelocal.dev/docs/holiday/) · [Entities and actions](https://hivelocal.dev/docs/entities-and-actions/)
 - [Troubleshooting](https://hivelocal.dev/docs/troubleshooting/) (including ZHA's "receiver goes red" fix) · [Development](https://hivelocal.dev/docs/development/)
+
+## Support
+
+Hive Local is free and always will be. If it's useful to you, you can support it on [GitHub Sponsors](https://github.com/sponsors/elliotwestlake) or [Ko-fi](https://ko-fi.com/elliotwestlake). Bug reports and ideas in [Issues](https://github.com/elliotwestlake/hive-local/issues) help just as much.
 
 ## Acknowledgements
 

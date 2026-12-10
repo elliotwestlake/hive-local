@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.15.0](https://github.com/elliotwestlake/hive-local/compare/v0.14.0...v0.15.0) (2026-12-09)
+
+
+### New
+
+* **voice:** assist commands to boost, cancel, go back to the schedule and ask what's left ([#16](https://github.com/elliotwestlake/hive-local/issues/16)) ([#59](https://github.com/elliotwestlake/hive-local/issues/59)) ([7d92eca](https://github.com/elliotwestlake/hive-local/commit/7d92eca63cf3d6453f30f4c6cf660eb02dc2d256))
+
+## [0.14.0](https://github.com/elliotwestlake/hive-local/compare/v0.13.0...v0.14.0) (2026-12-09)
+
+
+### New
+
+* **panel:** back to schedule on the heating, hot water and room pages ([#77](https://github.com/elliotwestlake/hive-local/issues/77)) ([883688e](https://github.com/elliotwestlake/hive-local/commit/883688e08fa069414e177be4194f9ba126061c73))
+
+
+### Fixed
+
+* **rooms:** turning the heating down ends rooms calling for heat ([#76](https://github.com/elliotwestlake/hive-local/issues/76)) ([926fe1c](https://github.com/elliotwestlake/hive-local/commit/926fe1cc70613cf1a5e4fe6bcbd61bceece47db1))
+
 ## [0.13.0](https://github.com/elliotwestlake/hive-local/compare/v0.12.0...v0.13.0) (2026-12-06)
 
 

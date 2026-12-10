@@ -18,15 +18,15 @@ jobs:
   hassfest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: home-assistant/actions/hassfest@master
   tests:
     # The pure tests and tests/e2e (Home Assistant core with the integration loaded),
     # against the Home Assistant version requirements_test.txt pins.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -37,8 +37,8 @@ jobs:
     # The panel bundle is committed; fail if it isn't what the source builds.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -53,3 +53,16 @@ jobs:
             echo "::error title=Panel bundle out of date::Run 'npm run build' in frontend/ and commit hive-local-panel.js."
             exit 1
           fi
+      # tsc and the build can't tell whether the panel still runs (a React upgrade, #67):
+      # load the bundle in the screenshot harness, once per scene in shoot.sh.
+      - run: npx playwright install --with-deps chromium-headless-shell
+        working-directory: frontend
+      - name: Panel smoke test
+        run: npm test
+        working-directory: frontend
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-traces
+          path: frontend/test-results/
+          retention-days: 7
