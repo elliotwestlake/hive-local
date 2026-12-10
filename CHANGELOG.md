@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.15.1](https://github.com/elliotwestlake/hive-local/compare/v0.15.0...v0.15.1) (2026-12-10)
+
+
+### Dependencies
+
+* bump react and @types/react in /frontend ([#84](https://github.com/elliotwestlake/hive-local/issues/84)) ([5134fc9](https://github.com/elliotwestlake/hive-local/commit/5134fc96078618605db1f700ff7210eef2cb9776))
+* bump the frontend group across 1 directory with 2 updates ([#75](https://github.com/elliotwestlake/hive-local/issues/75)) ([83fc382](https://github.com/elliotwestlake/hive-local/commit/83fc382b724970995df43cf734ef4a67c1e10976))
+* bump typescript from 5.9.3 to 7.0.2 in /frontend ([#83](https://github.com/elliotwestlake/hive-local/issues/83)) ([64dc8ef](https://github.com/elliotwestlake/hive-local/commit/64dc8ef94fea23e3ab84d4a2ed81d17729e05d4f))
+
 ## [0.15.0](https://github.com/elliotwestlake/hive-local/compare/v0.14.0...v0.15.0) (2026-12-09)
 
 
