@@ -26,10 +26,26 @@ interface ValveWrite {
 const LIMITS: Limits = { max_transitions: 6, heat_min: 5, heat_max: 32, boost_min_temp: 5, boost_max_minutes: 360, water_on: 22, water_off: 1 };
 const short = (d: string) => d[0].toUpperCase() + d.slice(1, 3);
 
+/** How far out a valve's clock is, in words: "3 min", "2 h 5 min", "4 days", "10 years". */
+function clockGap(seconds: number) {
+  const minutes = Math.round(Math.abs(seconds) / 60);
+  if (minutes < 60) return `${Math.max(minutes, 1)} min`;
+  if (minutes < 24 * 60) {
+    const h = Math.floor(minutes / 60), m = minutes % 60;
+    return m ? `${h} h ${m} min` : `${h} h`;
+  }
+  const days = Math.round(minutes / (24 * 60));
+  if (days < 60) return `${days} day${days === 1 ? "" : "s"}`;
+  if (days < 730) return `${Math.round(days / 30.44)} months`;
+  return `${Math.round(days / 365.25)} years`;
+}
+
 function clockText(offset: number | null) {
   if (offset == null) return "its clock isn't set";
-  const minutes = Math.round(Math.abs(offset) / 60);
-  return `its clock is ${minutes} min ${offset < 0 ? "behind" : "ahead"}`;
+  const way = offset < 0 ? "behind" : "ahead";
+  // More than a day out isn't drift: the valve has never been given the time (it starts years out).
+  if (Math.abs(offset) > 24 * 3600) return `its clock isn't set (it's ${clockGap(offset)} ${way})`;
+  return `its clock is ${clockGap(offset)} ${way}`;
 }
 
 /**
