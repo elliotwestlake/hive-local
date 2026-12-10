@@ -91,7 +91,7 @@ shot room-sensor-lost 900,760 "tab=Overview&room=Lounge&valvesensor=lost"
 shot room-editor-sensor 900,900 "tab=Overview&room=Lounge&click=Temperature"
 # The room page's Settings tab: its first page, the valves page, and a phone with two receivers (Heated by).
 shot room-editor 900,1700 "tab=Overview&room=Lounge"
-shot room-editor-valves 900,1100 "tab=Overview&room=Lounge&click=Radiator%20valves"
+shot room-editor-valves 900,1100 "tab=Overview&room=Lounge&click=Change%20radiator%20valves"
 shot phone-room-editor 390,1600 "tab=Overview&receivers=2&room=Lounge"
 # Adding a room still uses the dialog.
 shot room-new 900,900 "tab=Settings&click=Add%20a%20room"

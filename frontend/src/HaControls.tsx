@@ -1,22 +1,22 @@
-import { useEffect, type ReactNode } from "react";
-import { useBack } from "./back";
+import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 
 /**
- * The pieces of a device or room page (Elliot, 2026-12-08, option 5 of six: "settings-style
- * rows"): the big reading on the page, then plain grouped rows like Home Assistant's Settings
- * (Target, Mode, Boost, then Schedule, Pre-heat, History). In HA's theme variables.
+ * The pieces of a device or room page (Elliot, 2026-12-10, "coloured top", option 4 of six): a
+ * coloured band with the reading big in it (orange while it heats, grey otherwise), a card of
+ * controls overlapping it (Target − / +, Schedule / Manual / Off, Boost), then sections with a
+ * small heading each (Schedule, History, and a room's valves and set-up). In HA's theme variables.
  */
 
-/** The big reading at the top of the page and what it's doing. */
+/** The coloured band at the top of the page: the reading and what it's doing. */
 export function PageHeader({ value, unit = "°", status, icon, hot = false }: { value: string; unit?: string | null; status: ReactNode; icon?: string; hot?: boolean }) {
   return (
-    <div className="page-header">
+    <div className={`page-hero ${hot ? "hot" : ""}`}>
       <span className="page-reading">
         {value}
         {unit && <span>{unit}</span>}
       </span>
-      <span className={`page-status ${hot ? "hot" : ""}`}>
+      <span className="page-status">
         {icon && <Icon name={icon} />}
         {status}
       </span>
@@ -24,112 +24,64 @@ export function PageHeader({ value, unit = "°", status, icon, hot = false }: { 
   );
 }
 
-/** A row: an icon, the title, what it's set to, and a chevron when it opens something. */
-export function ListRow({
-  icon,
-  title,
-  value,
-  valueClass = "",
-  onClick,
-  disabled,
-  tooltip,
-  children,
-  right,
-}: {
-  icon: string;
-  title: ReactNode;
-  value?: ReactNode;
-  valueClass?: string;
-  onClick?: () => void;
-  disabled?: boolean;
-  tooltip?: string;
-  /** Under the row, inside it (a strip). */
-  children?: ReactNode;
-  /** In place of the value and chevron (a − / + control). */
-  right?: ReactNode;
-}) {
-  const body = (
-    <>
-      <span className="lrow-line">
-        <Icon name={icon} />
-        <span className="lrow-title">{title}</span>
-        {right ?? (
-          <>
-            {value != null && <span className={`lrow-value ${valueClass}`}>{value}</span>}
-            {onClick && <Icon name="chevron-right" className="lrow-chev" />}
-          </>
-        )}
+/** The controls' card, pulled up over the coloured band. */
+export function ControlCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <section className={`card hero-over ${className}`}>{children}</section>;
+}
+
+/** Target − value + as a line of the controls' card. */
+export function TargetLine({ label, value, disabled, pending, onStep, step = 0.5 }: { label: ReactNode; value: string; disabled: boolean; pending: boolean; onStep: (delta: number) => void; step?: number }) {
+  return (
+    <div className={`hero-target ${disabled ? "off" : ""}`}>
+      <span className="hero-target-label">{label}</span>
+      <span className="hero-tg">
+        <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(-step)} aria-label="Lower the target">
+          <Icon name="minus" />
+        </button>
+        <b className={pending ? "pending" : ""}>{value}</b>
+        <button type="button" className="hero-pm" disabled={disabled} onClick={() => onStep(step)} aria-label="Raise the target">
+          <Icon name="plus" />
+        </button>
       </span>
-      {children}
-    </>
+    </div>
   );
-  return onClick ? (
-    <button type="button" className="lrow" onClick={onClick} disabled={disabled} title={tooltip}>
-      {body}
+}
+
+/** Schedule / Manual / Off as one segmented switch; none is chosen while boosting. */
+export function ModeSegment<T extends string>({ label, options, value, onPick, disabled }: { label: string; options: { id: T; label: string }[]; value: T | null; onPick: (id: T) => void; disabled?: boolean }) {
+  return (
+    <div className="segmented full hero-seg" role="radiogroup" aria-label={label}>
+      {options.map((m) => (
+        <button key={m.id} type="button" role="radio" aria-checked={value === m.id} className={value === m.id ? "on" : ""} disabled={disabled} onClick={() => value !== m.id && onPick(m.id)}>
+          {m.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The wide Boost button: orange-tinted, solid while it runs, with what's left. */
+export function BoostButton({ icon, label, on, disabled, onClick }: { icon: string; label: ReactNode; on: boolean; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className={`hero-boost ${on ? "on" : ""}`} disabled={disabled} onClick={onClick}>
+      <Icon name={icon} /> {label}
     </button>
-  ) : (
-    <div className="lrow" title={tooltip}>
-      {body}
-    </div>
   );
 }
 
-/** − value + inside a row. */
-export function RowStepper({ value, disabled, pending, onStep, step = 0.5 }: { value: string; disabled: boolean; pending: boolean; onStep: (delta: number) => void; step?: number }) {
+/** A section of the page: a small heading, something on its right (Edit ›), then its card. */
+export function PageSection({ title, action, onAction, children, className = "" }: { title: string; action?: string; onAction?: () => void; children: ReactNode; className?: string }) {
   return (
-    <span className={`row-step ${disabled ? "off" : ""}`}>
-      <button type="button" disabled={disabled} onClick={() => onStep(-step)} aria-label="Lower the target">
-        <Icon name="minus" />
-      </button>
-      <b className={pending ? "pending" : ""}>{value}</b>
-      <button type="button" disabled={disabled} onClick={() => onStep(step)} aria-label="Raise the target">
-        <Icon name="plus" />
-      </button>
-    </span>
-  );
-}
-
-export type ModeOption<T extends string> = { id: T; label: string; icon: string; sub?: string };
-
-/** Pick a mode: a sheet of rows, the chosen one ticked. Tapping one picks it and closes. */
-export function ModeSheet<T extends string>({ title, options, value, onPick, onClose }: { title: string; options: ModeOption<T>[]; value: T | null; onPick: (id: T) => void; onClose: () => void }) {
-  useBack(true, onClose);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet heat" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet-handle" />
-        <div className="sheet-title">
-          <h2>{title}</h2>
-        </div>
-        <div className="mode-list" role="radiogroup" aria-label={title}>
-          {options.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="radio"
-              aria-checked={value === m.id}
-              className={`mode-opt ${value === m.id ? "on" : ""}`}
-              onClick={() => {
-                if (value !== m.id) onPick(m.id);
-                onClose();
-              }}
-            >
-              <Icon name={m.icon} />
-              <span className="mode-opt-text">
-                <span>{m.label}</span>
-                {m.sub && <span className="muted small">{m.sub}</span>}
-              </span>
-              {value === m.id && <Icon name="check" className="mode-check" />}
-            </button>
-          ))}
-        </div>
-        <button className="ghost sheet-cancel" onClick={onClose}>Cancel</button>
-      </div>
-    </div>
+    <section className={`page-sec ${className}`}>
+      <h3>
+        <span>{title}</span>
+        {action && onAction && (
+          <button type="button" className="page-sec-act" aria-label={`${action} ${title.toLowerCase()}`} onClick={onAction}>
+            {action} <Icon name="chevron-right" />
+          </button>
+        )}
+      </h3>
+      {children}
+    </section>
   );
 }

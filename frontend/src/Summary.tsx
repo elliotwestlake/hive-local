@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ListRow } from "./HaControls";
+import { Icon } from "./Icon";
+import { PageSection } from "./HaControls";
 import { clock, leadMinutes } from "./Preheat";
 import { DAYS, type Hass, type Limits, type PreheatInfo, type PreheatRun, type Schedule, type Stats, type Transition } from "./types";
 
@@ -145,13 +146,13 @@ export function ScheduleSummary({
   // the next one, then how the last went; its tooltip has the whole story.
   const rank = (l: (typeof lines)[number]) => (l.kind === "on" ? 0 : l.kind === "warn" ? 1 : l.icon === "sun-clock" ? 2 : 3);
   const top = [...lines].sort((x, y) => rank(x) - rank(y))[0];
-  const preValue = !preheat ? null : !preheat.enabled && !top ? "Off" : top?.text ?? "On";
 
+  const chipLines = [...lines].sort((x, y) => rank(x) - rank(y)).slice(0, 2);
   return (
-    <>
-      <ListRow icon="calendar-clock" title="Schedule" value={value} onClick={onOpen}>
+    <PageSection title="Schedule" action="Edit" onAction={onOpen}>
+      <div className="card sum-card">
         {today.length > 0 && (
-          <span className="sum-strip-wrap">
+          <button type="button" className="sum-strip-wrap" onClick={onOpen} aria-label="Open the schedule">
             <span className={`sum-strip ${inUse ? "" : "idle"}`}>
               {marks.map((m, i) => {
                 const end = marks[i + 1]?.from ?? 1440;
@@ -169,14 +170,24 @@ export function ScheduleSummary({
               <span>18</span>
               <span>24</span>
             </span>
-          </span>
+          </button>
         )}
-        {schedule === null && <span className="muted small sum-note">Open it to read it from the {"room_id" in which ? "valves" : "receiver"}.</span>}
-      </ListRow>
-      {preheat && !water && onPreheat && (
-        <ListRow icon="sun-clock" title="Pre-heat" value={preValue} valueClass={top?.kind ?? ""} tooltip={lines.map((l) => l.title).join("\n") || undefined} onClick={onPreheat} />
-      )}
-    </>
+        {schedule === null && <span className="muted small">Not read yet: open it to read it from the {"room_id" in which ? "valves" : "receiver"}.</span>}
+        <div className="sum-chips">
+          {value && <span className="sum-chip">{value.replace(/^Next: /, "Next ")}</span>}
+          {preheat && !water && onPreheat && (
+            <button type="button" className={`sum-chip ${top?.kind ?? ""}`} title={lines.map((l) => l.title).join("\n") || undefined} onClick={onPreheat}>
+              <Icon name={chipLines[0]?.icon ?? "sun-clock"} /> {!preheat.enabled && !chipLines.length ? "Pre-heat off" : chipLines[0]?.text ?? "Pre-heat on"}
+            </button>
+          )}
+          {preheat && !water && chipLines.slice(1).map((l, i) => (
+            <span key={i} className={`sum-chip ${l.kind}`} title={l.title}>
+              <Icon name={l.icon} /> {l.text}
+            </span>
+          ))}
+        </div>
+      </div>
+    </PageSection>
   );
 }
 
@@ -196,6 +207,30 @@ export function HistorySummary({ getHass, query, onOpen }: { getHass: () => Hass
     };
   }, [getHass, queryKey]);
 
-  const value = error ? "Not available" : !stats ? "" : !stats.has_data ? "Nothing yet" : `${stats.heating_minutes < 60 ? `${Math.round(stats.heating_minutes)} min` : `${Math.round(stats.heating_minutes / 60)} h`} this week`;
-  return <ListRow icon="chart-bar" title="History" value={value} onClick={onOpen} />;
+  const total = !stats?.has_data ? null : stats.heating_minutes < 60 ? `${Math.round(stats.heating_minutes)} min` : `${Math.round(stats.heating_minutes / 60)} h`;
+  const days = stats?.days ?? [];
+  const most = Math.max(60, ...days.map((d) => d.heating_minutes ?? 0));
+  const letters = ["S", "M", "T", "W", "T", "F", "S"];
+  return (
+    <PageSection title="History" action={total ? `${total} this week` : "Open"} onAction={onOpen}>
+      <button type="button" className="card sum-card hist-card" onClick={onOpen} aria-label="Open the history">
+        {error ? (
+          <span className="muted small">Not available</span>
+        ) : !stats ? (
+          <span className="hist-bars" />
+        ) : !stats.has_data ? (
+          <span className="muted small">Nothing recorded yet</span>
+        ) : (
+          <span className="hist-bars">
+            {days.map((d, i) => (
+              <span key={d.start} className="hist-day" title={d.heating_minutes != null ? `${Math.round(d.heating_minutes)} min` : "No data"}>
+                <i className={i === days.length - 1 ? "today" : ""} style={{ height: `${Math.max(3, ((d.heating_minutes ?? 0) / most) * 100)}%` }} />
+                <span className="muted">{letters[new Date(d.start * 1000).getDay()]}</span>
+              </span>
+            ))}
+          </span>
+        )}
+      </button>
+    </PageSection>
+  );
 }

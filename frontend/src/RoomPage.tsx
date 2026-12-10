@@ -11,9 +11,9 @@ import type { Device, Hass, Limits, Room, StatusMap } from "./types";
 
 /**
  * A room on its own page, the same as heating's (Elliot: "an identical idea"), all on one page
- * (Elliot, 2026-12-06, option A over tabs): the temperature and Boost, the target, Schedule /
- * Manual / Off and the valves, then today's schedule and the week's heating as cards that open
- * in full, then the room's set-up rows (saved as they change). The back arrow and title follow
+ * (Elliot, 2026-12-10, "coloured top"): the reading in a coloured band with the controls' card
+ * over it (target, Schedule / Manual / Off, Boost), then today's schedule and the week's heating
+ * as sections that open in full, the valves, and the room's set-up rows (saved as they change). The back arrow and title follow
  * whatever's open.
  */
 export function RoomPage({
@@ -111,10 +111,8 @@ export function RoomPage({
                   page
                   control={(boost) => <RoomControl getHass={getHass} room={room} page boost={boost} />}
                 />
-                <section className="card list page-rows">
-                  <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} preheat={room.preheat ?? undefined} current={room.current_temperature} onOpen={() => onTab("schedule")} onPreheat={() => setPreSheet(true)} />
-                  <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />
-                </section>
+                <ScheduleSummary getHass={getHass} which={{ room_id: room.id }} limits={VALVE_LIMITS} frost={room.frost} inUse={room.mode === "schedule"} preheat={room.preheat ?? undefined} current={room.current_temperature} onOpen={() => onTab("schedule")} onPreheat={() => setPreSheet(true)} />
+                <HistorySummary getHass={getHass} query={{ type: "hive_local/rooms/stats", room_id: room.id }} onOpen={() => onTab("history")} />
                 {preSheet && room.preheat && <PreheatSheet control={{ info: room.preheat, current: room.current_temperature, room: true, ...preSender }} onClose={() => setPreSheet(false)} />}
               </div>
             )

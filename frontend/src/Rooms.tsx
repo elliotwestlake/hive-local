@@ -3,8 +3,7 @@ import { useBack } from "./back";
 import { formatMinutes } from "./api";
 import { BackToSchedule } from "./BackToSchedule";
 import { Icon } from "./Icon";
-import { ListRow, ModeSheet, RowStepper } from "./HaControls";
-import { MODE_ICONS } from "./Overview";
+import { ControlCard, ModeSegment, PageSection, TargetLine } from "./HaControls";
 import { errorText, type Candidate, type Hass, type Receiver, type Room, type RoomMode, type ValveInfo, type ValveState } from "./types";
 
 const LOW_BATTERY = 20;
@@ -415,7 +414,7 @@ export function RoomEditor({ getHass, room, onDone, dialog, inline, page: shownP
       : `${valves.size} valve${valves.size === 1 ? "" : "s"}`;
   const rows = (
     <div className="ed-group">
-      <NavRow icon="radiator" title="Radiator valves" value={valvesValue} warn={!valves.size} onOpen={() => open("valves")} />
+      {!inline && <NavRow icon="radiator" title="Radiator valves" value={valvesValue} warn={!valves.size} onOpen={() => open("valves")} />}
       <NavRow icon="thermometer" title="Temperature" value={sensorName ?? "The valves"} onOpen={() => open("temperature")} />
       {manyReceivers && <NavRow icon="fire" title="Heated by" value={receiverName ?? "Choose one"} warn={!receiver} onOpen={() => open("heating")} />}
       {inline && <NavRow icon="pencil-outline" title="Name" value={name || "Choose one"} warn={!name.trim()} onOpen={() => open("name")} />}
@@ -476,7 +475,41 @@ export function RoomEditor({ getHass, room, onDone, dialog, inline, page: shownP
         )}
         <div className={`ed-body ${back ? "back" : ""}`} key={page ?? "main"}>
           {!page && before}
-          {page ? pages[page]() : rows}
+          {page ? (
+            pages[page]()
+          ) : (
+            <>
+              <PageSection title="Radiator valves" action="Change" onAction={() => open("valves")}>
+                <div className="card list page-valves">
+                  {room.valve_states.map((v) => {
+                    const battery = v.battery != null && v.battery !== "" && !Number.isNaN(Number(v.battery)) ? Number(v.battery) : null;
+                    return (
+                      <button key={v.entity_id} type="button" className="page-valve" onClick={() => open("valves")}>
+                        <span className="title-icon icon-wrap"><Icon name="radiator" /></span>
+                        <span className="page-valve-text">
+                          <span>{v.name}</span>
+                          <span className="muted small">
+                            {!v.available ? (
+                              <span className="warn">Not responding</span>
+                            ) : (
+                              <>
+                                {v.current_temperature != null ? `${v.current_temperature.toFixed(1)}°` : "–"}
+                                {v.hvac_action === "heating" && <span className="on"> · heating</span>}
+                                {battery != null && <> · battery <span className={battery <= LOW_BATTERY ? "warn" : ""}>{battery}%</span></>}
+                              </>
+                            )}
+                          </span>
+                        </span>
+                        <Icon name="chevron-right" className="lrow-chev" />
+                      </button>
+                    );
+                  })}
+                  {!room.valve_states.length && <span className="muted small page-valve-none">No valves yet</span>}
+                </div>
+              </PageSection>
+              <PageSection title="Room">{rows}</PageSection>
+            </>
+          )}
           {error && <div className="status error">{error}</div>}
           {(page || hint) && (
             <div className={`ed-saved small ${hint ? "warn" : "muted"}`} aria-live="polite">
@@ -599,8 +632,6 @@ export function roomModeText(room: Room): string {
  */
 export function RoomControl({ getHass, room, page = false, boost }: { getHass: () => Hass; room: Room; page?: boolean; boost?: ReactNode }) {
   const [editing, setEditing] = useState(false);
-  // On the page: the Mode row's sheet.
-  const [modeSheet, setModeSheet] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -659,32 +690,22 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
   // Boost as a preset, plus a line only when something needs saying.
   if (page) {
     const range = room.target_range && pending == null && !room.boost;
-    const subs: Record<RoomMode, string> = {
-      schedule: "The valves follow their own schedule",
-      manual: "The valves hold the target",
-      off: `Frost protection, ${room.frost ?? 12}°`,
-    };
     return (
       <>
-        {note?.warn && (
-          <div className="room-sensor-note small warn">
-            <Icon name="thermometer-alert" /> {note.text}
-          </div>
-        )}
-        <section className="card list page-rows">
-          <ListRow
-            icon="thermometer"
-            title={range ? "Valves" : room.boost ? "Boost to" : mode === "off" ? "Off" : "Target"}
-            right={
-              <RowStepper
-                value={!canAdjust ? "–" : range ? `${room.target_range![0]}–${room.target_range![1]}°` : `${shown.toFixed(1)}°`}
-                disabled={!canAdjust}
-                pending={pending != null}
-                onStep={(d) => change(shown + d)}
-              />
-            }
+        <ControlCard>
+          {note?.warn && (
+            <div className="room-sensor-note small warn">
+              <Icon name="thermometer-alert" /> {note.text}
+            </div>
+          )}
+          <TargetLine
+            label={range ? "Valves" : room.boost ? "Boost to" : mode === "off" ? "Off" : "Target"}
+            value={!canAdjust ? "–" : range ? `${room.target_range![0]}–${room.target_range![1]}°` : `${shown.toFixed(1)}°`}
+            disabled={!canAdjust}
+            pending={pending != null}
+            onStep={(d) => change(shown + d)}
           />
-          <ListRow icon={MODE_ICONS[mode](false)} title="Mode" value={room.away ? "Away" : ROOM_MODES.find((m) => m.id === mode)?.label} onClick={() => setModeSheet(true)} disabled={busy} />
+          <ModeSegment label={room.name} options={ROOM_MODES} value={room.away ? null : mode} disabled={busy} onPick={setMode} />
           {boost}
           {/* Only with a schedule known to be on the valves: a valve never given one has the factory's. */}
           {!room.away && room.has_schedule && (room.boost || mode !== "schedule") && (
@@ -694,13 +715,10 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
               onClick={() => setMode("back")}
             />
           )}
-        </section>
-        {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°, until you're back.</p>}
-        {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold frost protection, {room.frost ?? 12}°.</p>}
+          {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°, until you're back.</p>}
+          {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold frost protection, {room.frost ?? 12}°.</p>}
+        </ControlCard>
         {message && <div className="status error">{message}</div>}
-        {modeSheet && (
-          <ModeSheet title={room.name} options={ROOM_MODES.map((m) => ({ ...m, icon: MODE_ICONS[m.id](false), sub: subs[m.id] }))} value={mode} onPick={setMode} onClose={() => setModeSheet(false)} />
-        )}
       </>
     );
   }

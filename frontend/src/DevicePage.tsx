@@ -24,8 +24,8 @@ export function usePageHead(onHead: (h: PageHead | null) => void, title: string,
 
 /**
  * Heating or hot water on its own page, opened from its Overview card, all on one page (Elliot,
- * 2026-12-06, over tabs): the card's controls, then today's schedule and the week's history as
- * cards that open in full. The back arrow and title follow whatever's open.
+ * 2026-12-10, "coloured top"): the reading in a coloured band with the controls' card over it,
+ * then today's schedule and the week's history as sections that open in full. The back arrow and title follow whatever's open.
  */
 export function DevicePage({
   getHass,
@@ -78,10 +78,8 @@ export function DevicePage({
       {tab === "control" && (
         <div className="page-stack">
           <ChannelCard getHass={getHass} device={device} channel={channel} info={info} showDevice={false} limits={limits} page />
-          <section className="card list page-rows">
-            <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} preheat={preheat?.info} current={s?.current_temperature} onOpen={() => onTab("schedule")} onPreheat={() => setPreSheet(true)} />
-            <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
-          </section>
+          <ScheduleSummary getHass={getHass} which={{ entry_id: device.entry_id, channel }} water={channel === "water"} limits={limits} inUse={inUse} preheat={preheat?.info} current={s?.current_temperature} onOpen={() => onTab("schedule")} onPreheat={() => setPreSheet(true)} />
+          <HistorySummary getHass={getHass} query={{ type: "hive_local/stats", entry_id: device.entry_id, channel }} water={channel === "water"} onOpen={() => onTab("history")} />
           {preSheet && preheat && <PreheatSheet control={preheat} onClose={() => setPreSheet(false)} />}
         </div>
       )}

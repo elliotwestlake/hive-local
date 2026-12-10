@@ -4,7 +4,7 @@ import { awayText, formatMinutes, formatUntil, roomsLabel, useSender } from "./a
 import { BackToSchedule } from "./BackToSchedule";
 import { HolidaySheet } from "./Holiday";
 import { Icon } from "./Icon";
-import { ListRow, ModeSheet, PageHeader, RowStepper } from "./HaControls";
+import { BoostButton, ControlCard, ModeSegment, PageHeader, TargetLine } from "./HaControls";
 import { errorText, type Room } from "./types";
 import {
   CHANNEL_LABEL,
@@ -219,18 +219,6 @@ export function timeToWarm(current: number | null | undefined, target: number | 
 }
 
 /** What each mode does, under it in the Mode sheet. */
-export const MODE_SUBS: Record<"schedule" | "manual" | "off", (water: boolean) => string> = {
-  schedule: (water) => (water ? "On and off at the scheduled times" : "Follows the schedule's temperatures"),
-  manual: (water) => (water ? "On until you change it" : "Holds the target until you change it"),
-  off: (water) => (water ? "Stays off" : "Only frost protection"),
-};
-
-/** Mode icons, as on HA's own mode buttons. */
-export const MODE_ICONS: Record<"schedule" | "manual" | "off", (water: boolean) => string> = {
-  schedule: () => "calendar-sync",
-  manual: (water) => (water ? "water-boiler" : "hand-back-right-outline"),
-  off: () => "power",
-};
 
 /** Room boosts: 15 min to 6 h, at what the valves take. */
 const ROOM_BOOST_MINUTES = [30, 60, 120, 180];
@@ -319,13 +307,12 @@ export function RoomCard({
             ? ["fire", [`Heating to ${target}`, timeToWarm(room.current_temperature, room.target, room.preheat?.rate)].filter(Boolean).join(" · "), true]
             : [undefined, target ? `Target ${target}` : "No target", false];
     const boostRow = (
-      <ListRow
+      <BoostButton
         icon={preheatFor ? "sun-clock" : "rocket-launch-outline"}
-        title="Boost"
-        value={preheatFor ? "Pre-heating" : boost ? `${formatMinutes(boost.remaining)} left` : "Off"}
-        valueClass={boost || preheatFor ? "on" : ""}
-        onClick={() => setSheet(true)}
+        label={preheatFor ? "Pre-heating" : boost ? `Boosting · ${formatMinutes(boost.remaining)} left` : "Boost"}
+        on={!!boost || !!preheatFor}
         disabled={busy}
+        onClick={() => setSheet(true)}
       />
     );
     return (
@@ -416,8 +403,6 @@ export function ChannelCard({
 
   // The boost sheet (length and temperature), opened from the card's Boost button.
   const [sheet, setSheet] = useState(false);
-  // On the page: the Mode row's sheet.
-  const [modeSheet, setModeSheet] = useState(false);
 
   const minTemp = limits?.boost_min_temp ?? 5;
   const maxTemp = limits?.heat_max ?? 32;
@@ -558,27 +543,32 @@ export function ChannelCard({
                       : [undefined, target != null ? `Target ${target}°` : "Idle", false];
     const bigValue = water ? (!s ? "–" : s.mode === "off" ? "Off" : active ? "On" : "Idle") : s?.current_temperature != null ? s.current_temperature.toFixed(1) : "–";
     const shownMode: Exclude<Mode, "boost"> | null = !s ? null : preheating || demandFor ? "schedule" : s.mode === "boost" ? null : s.mode;
-    const modeValue = !s ? "–" : holidayHold ? "Away" : shownMode ? modes.find((m) => m.id === shownMode)!.label : "Boost";
-    const boostValue = preheating ? "Pre-heating" : demandFor ? "For rooms" : boosting ? (s?.boost_remaining != null ? `${formatMinutes(s.boost_remaining)} left` : "On") : "Off";
     return (
       <>
         <PageHeader value={bigValue} unit={water ? null : "°"} status={text} icon={icon} hot={hot} />
-        <section className={`card list page-rows ${channel} ${state}`}>
+        <ControlCard className={`${channel} ${state}`}>
           {!water && (
-            <ListRow
-              icon="thermometer"
-              title={targetLabel || "Target"}
-              right={<RowStepper value={shownTarget != null && s?.mode !== "off" ? `${shownTarget.toFixed(1)}°` : "–"} disabled={!canAdjust} pending={pending != null} onStep={step} />}
+            <TargetLine
+              label={targetLabel || "Target"}
+              value={shownTarget != null && s?.mode !== "off" ? `${shownTarget.toFixed(1)}°` : "–"}
+              disabled={!canAdjust}
+              pending={pending != null}
+              onStep={step}
             />
           )}
-          <ListRow icon={MODE_ICONS[shownMode ?? "schedule"](water)} title="Mode" value={modeValue} onClick={() => setModeSheet(true)} disabled={busy || !s} />
-          <ListRow
-            icon={preheating ? "sun-clock" : demandFor ? "home-thermometer-outline" : "rocket-launch-outline"}
-            title="Boost"
-            value={boostValue}
-            valueClass={boosting ? "on" : ""}
-            onClick={() => setSheet(true)}
+          <ModeSegment
+            label={water ? "Hot water" : "Heating"}
+            options={modes}
+            value={holidayHold ? null : shownMode}
             disabled={busy || !s}
+            onPick={(id) => send({ type: "hive_local/mode", mode: id }, id === "schedule" ? "Following the schedule" : modes.find((m) => m.id === id)!.label)}
+          />
+          <BoostButton
+            icon={preheating ? "sun-clock" : demandFor ? "home-thermometer-outline" : "rocket-launch-outline"}
+            label={preheating ? "Pre-heating" : demandFor ? "Heating for rooms" : boosting ? `Boosting${s?.boost_remaining != null ? ` · ${formatMinutes(s.boost_remaining)} left` : ""}` : "Boost"}
+            on={boosting}
+            disabled={busy || !s}
+            onClick={() => setSheet(true)}
           />
           {holidayRow}
           {s && !holiday && !preheating && !demandFor && s.mode !== "schedule" && (
@@ -588,18 +578,9 @@ export function ChannelCard({
               onClick={() => send({ type: "hive_local/back_to_schedule" }, "Following the schedule")}
             />
           )}
-        </section>
+        </ControlCard>
         {result?.kind === "error" && <div className="status error">{result.text}</div>}
         {sheetEl}
-        {modeSheet && (
-          <ModeSheet
-            title={water ? "Hot water" : "Heating"}
-            options={modes.map((m) => ({ ...m, icon: MODE_ICONS[m.id](water), sub: MODE_SUBS[m.id](water) }))}
-            value={shownMode}
-            onPick={(id) => send({ type: "hive_local/mode", mode: id }, id === "schedule" ? "Following the schedule" : modes.find((m) => m.id === id)!.label)}
-            onClose={() => setModeSheet(false)}
-          />
-        )}
       </>
     );
   }

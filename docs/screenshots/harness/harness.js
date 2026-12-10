@@ -444,10 +444,10 @@ if (room) {
   press([...panel.shadowRoot.querySelectorAll(".room-device .device-head")].find((e) => e.textContent.includes(room)), `room=${room}`);
   await wait(400);
 }
-// ?view=Schedule|History opens that card on a device or room page.
+// ?view=Schedule|History opens that section (its Edit › / … this week ›) on a device or room page.
 const view = params.get("view");
 if (view) {
-  [...panel.shadowRoot.querySelectorAll("button.lrow")].find((b) => b.querySelector(".lrow-title")?.textContent.trim() === view)?.click();
+  press([...panel.shadowRoot.querySelectorAll(".page-sec")].find((e) => e.querySelector("h3 > span")?.textContent.trim() === view)?.querySelector(".page-sec-act"), `view=${view}`);
   await wait(500);
 }
 // ?roomclick=Lounge presses that room card's Boost button.
