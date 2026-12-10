@@ -76,7 +76,7 @@ const SEARCH_FROM = 8;
 function ValvePicker({ getHass, valves, info, roomName, thisRoom, chosen, onToggle }: { getHass: () => Hass; valves: Candidate[]; info: Map<string, ValveInfo>; roomName: string; thisRoom: string | null; chosen: Set<string>; onToggle: (id: string) => void }) {
   const [flashing, setFlashing] = useState<string | null>(null);
   const [note, setNote] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // With a lot of valves, a search box filters by valve name or area.
   const [query, setQuery] = useState("");
@@ -438,7 +438,7 @@ export function RoomEditor({ getHass, room, onDone, dialog, inline, page: shownP
   const savedKey = useRef(key);
   const latest = useRef({ payload, key, valid });
   latest.current = { payload, key, valid };
-  const saveTimer = useRef<number>();
+  const saveTimer = useRef<number>(undefined);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const saveNow = async () => {
     window.clearTimeout(saveTimer.current);
@@ -635,7 +635,7 @@ export function RoomControl({ getHass, room, page = false, boost }: { getHass: (
   const [pending, setPending] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const mode: RoomMode = room.mode ?? "manual";
   const failedText = (failed: string[]) => {
