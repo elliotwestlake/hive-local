@@ -200,7 +200,7 @@ function CostSettings({ data, save }: { data: SettingsData; save: (change: Parti
   // The fixed unit rate while it's being stepped (saved 0.8 s after the last step).
   const [rate, setRate] = useState<number | null>(null);
   const rateRef = useRef<number | null>(null);
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   const kw = data.boiler_kw;
   const stepKw = (dir: 1 | -1) => {
     if (kw == null) return save({ boiler_kw: 24 });
@@ -417,7 +417,7 @@ const BOOST_STEPS = [15, 30, 45, 60, 90, 120, 180, 240, 360];
 
 function BoostRows({ getHass, device, channel, info }: { getHass: () => Hass; device: Device; channel: Channel; info?: { boost_minutes: number; boost_temperature: number; frost_temperature: number } }) {
   const [values, setValues] = useState<{ boost_minutes: number; boost_temperature: number; frost_temperature: number } | null>(null);
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   const shown = values ?? info;
   if (!shown) return null;
 
@@ -557,7 +557,7 @@ function Adjust({ label, value, onLower, onRaise, hold }: { label?: string; valu
 function useHold(step: (held: number) => void, hold?: boolean) {
   const stepRef = useRef(step);
   stepRef.current = step;
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   const stop = () => window.clearTimeout(timer.current);
   useEffect(() => stop, []);
   if (!hold) return { onClick: () => step(0) };
