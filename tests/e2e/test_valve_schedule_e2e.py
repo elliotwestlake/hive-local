@@ -209,7 +209,8 @@ def add_valve(hass: HomeAssistant, entry: MockConfigEntry, object_id: str, ident
     return climate.entity_id
 
 
-async def _setup(hass: HomeAssistant, hass_storage, valve: FakeValve | None, *, z2m: bool = False) -> list[str]:
+async def _setup(hass: HomeAssistant, hass_storage, valve: FakeValve | None, *, z2m: bool = False,
+                 room: bool = True) -> list[str]:
     await hass.config.async_set_time_zone("Europe/London")
     # Not the zha/mqtt domains: hive_local would wait for them (after_dependencies).
     other = MockConfigEntry(domain="zigbee_a", title="Zigbee")
@@ -221,7 +222,8 @@ async def _setup(hass: HomeAssistant, hass_storage, valve: FakeValve | None, *, 
     if z2m:
         valves.append(add_valve(hass, other, "lounge_window_valve", {("mqtt", "zigbee2mqtt_0x00158d00aabbccdd")}, "UK7004240"))
     hass_storage["hive_local.rooms"] = {"version": 1, "key": "hive_local.rooms", "data": {"rooms": [
-        {"id": "lounge", "name": "Lounge", "valves": valves, "sensor": None, "receiver": "receiver"}]}}
+        {"id": "lounge", "name": "Lounge", "valves": valves, "sensor": None, "receiver": "receiver"}]
+        if room else []}}
     assert await async_setup_component(hass, "hive_local", {})
     await hass.async_block_till_done()
     return valves
@@ -248,9 +250,13 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
     assert result["limits"] == {"max_transitions": 6, "heat_min": 5.0, "heat_max": 32.0, "frost": 12.0}
     [info] = result["valves"]
     assert info["entity_id"] == VALVE and info["transport"] == "zha" and info["days"] == 7
-    # Its clock is an hour behind (no DST), and reading doesn't change it.
-    assert info["clock"] == {"offset": -3600, "ok": False, "set": False}
-    assert valve.time_writes == []
+    # Its clock was an hour behind (no DST): Hive Local set it at startup, before any
+    # schedule was read or saved, so the read finds it right.
+    expected_time = time_attributes(dt_util.utcnow(), dt_util.get_default_time_zone())
+    assert valve.time_writes == [expected_time]
+    assert expected_time["time_zone"] == 0 and expected_time["dst_shift"] == 3600
+    assert expected_time["dst_start"] == zcl_time(datetime(2026, 3, 29, 1, tzinfo=UTC))
+    assert info["clock"] == {"offset": 0, "ok": True, "set": False}
     assert info["schedule_mode"] is False
 
     # A schedule the valve can't hold is refused before anything is sent.
@@ -258,20 +264,17 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
                             "schedule": {"monday": [{"time": "07:00", "setpoint": 3}]}})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "invalid"
-    assert valve.schedule_writes == [] and valve.time_writes == []
+    assert valve.schedule_writes == [] and len(valve.time_writes) == 1
 
-    # Write two days: the clock first, then one command per day, padded to 6, each
-    # waiting for the valve's default response.
+    # Write two days: one command per day, each waiting for the valve's default
+    # response. The clock is already right, so saving leaves it alone.
     new = [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5}]
     with patch("asyncio.sleep"):
         await client.send_json({"id": 3, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
                                 "schedule": {"saturday": new, "monday": new}})
         msg = await client.receive_json()
     assert msg["success"], msg
-    expected_time = time_attributes(dt_util.utcnow(), dt_util.get_default_time_zone())
-    assert valve.time_writes == [expected_time]
-    assert expected_time["time_zone"] == 0 and expected_time["dst_shift"] == 3600
-    assert expected_time["dst_start"] == zcl_time(datetime(2026, 3, 29, 1, tzinfo=UTC))
+    assert len(valve.time_writes) == 1
     # Only the day's own transitions, as Zigbee2MQTT sends them to the Ally (no padding to 6:
     # repeated times may be refused).
     values = [420, 2050, 1350, 500]
@@ -283,9 +286,9 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
     assert result["commands"] == 2 and result["failed"] == []
     assert result["schedule"] == {"monday": [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5.0}],
                                   "saturday": [{"time": "07:00", "setpoint": 20.5}, {"time": "22:30", "setpoint": 5.0}]}
-    assert result["valves"][0]["clock"] == {"offset": 0, "ok": True, "set": True, "was": -3600}
+    assert result["valves"][0]["clock"] == {"offset": 0, "ok": True, "set": False}
 
-    # The clock's right now: a second write leaves it alone.
+    # A second write leaves the clock alone too.
     with patch("asyncio.sleep"):
         await client.send_json({"id": 4, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
                                 "schedule": {"sunday": new}})
@@ -293,14 +296,24 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
     assert msg["success"] and len(valve.time_writes) == 1 and len(valve.schedule_writes) == 3
     assert msg["result"]["valves"][0]["clock"] == {"offset": 0, "ok": True, "set": False}
 
+    # Saving still sets a wrong clock first (a battery change since the last check).
+    valve.time_attrs = {"time": zcl_time(dt_util.utcnow()), "time_status": 0x02, "time_zone": 0,
+                        "dst_start": 0xFFFFFFFF, "dst_end": 0xFFFFFFFF, "dst_shift": 0}
+    with patch("asyncio.sleep"):
+        await client.send_json({"id": 5, "type": "hive_local/rooms/schedule/set", "room_id": "lounge",
+                                "schedule": {"friday": new}})
+        msg = await client.receive_json()
+    assert msg["success"] and len(valve.time_writes) == 2
+    assert msg["result"]["valves"][0]["clock"] == {"offset": 0, "ok": True, "set": True, "was": -3600}
+
     # The room on Schedule: the valves follow their schedule.
-    await client.send_json({"id": 5, "type": "hive_local/rooms/mode", "room_id": "lounge", "mode": "schedule"})
+    await client.send_json({"id": 6, "type": "hive_local/rooms/mode", "room_id": "lounge", "mode": "schedule"})
     msg = await client.receive_json()
     assert msg["success"] and msg["result"] == {"failed": []}
     assert valve.thermostat_writes == [{"programing_oper_mode": 1}]
 
     # An unknown room.
-    await client.send_json({"id": 6, "type": "hive_local/rooms/schedule/get", "room_id": "nope"})
+    await client.send_json({"id": 7, "type": "hive_local/rooms/schedule/get", "room_id": "nope"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "invalid"
 
@@ -309,6 +322,9 @@ async def test_zha_valve_read_and_write(hass: HomeAssistant, hass_storage, hass_
 async def test_zha_valve_clock_refused(hass: HomeAssistant, hass_storage, hass_ws_client, valve) -> None:
     """A valve whose clock can't be set isn't written: it would run at the wrong times."""
     await _setup(hass, hass_storage, valve)
+    # Wrong again (a battery change), and now it refuses the time.
+    valve.time_attrs = {"time": zcl_time(dt_util.utcnow()), "time_status": 0x02, "time_zone": 0,
+                        "dst_start": 0xFFFFFFFF, "dst_end": 0xFFFFFFFF, "dst_shift": 0}
     valve.refuse_time = True
     client = await hass_ws_client(hass)
     with patch("asyncio.sleep"):
@@ -317,13 +333,19 @@ async def test_zha_valve_clock_refused(hass: HomeAssistant, hass_storage, hass_w
         msg = await client.receive_json()
     assert not msg["success"]
     assert "clock" in msg["error"]["message"]
-    assert len(valve.time_writes) == 1 and valve.schedule_writes == []
+    # The startup set, then the refused one; no schedule was written.
+    assert len(valve.time_writes) == 2 and valve.schedule_writes == []
 
 
 # Not frozen: mocked MQTT subscribes after a cooldown timer. Valve clock right (UTC = winter London).
 @pytest.mark.freeze_time("2026-11-25 12:00:00+00:00", tick=True)
 async def test_room_with_zha_and_z2m_valves(hass: HomeAssistant, hass_storage, hass_ws_client, valve, mqtt_mock, let_mqtt_settle) -> None:
     await _setup(hass, hass_storage, valve, z2m=True)
+    # Zigbee2MQTT manages its valves' clocks: the startup check didn't ask the
+    # bridge anything about the Z2M valve.
+    assert mqtt_mock.async_publish.call_args_list == []
+    clocks = hass.data["hive_local_valve_clocks"].diagnostics()
+    assert clocks[Z2M_VALVE] == {"transport": "z2m", "available": True, "managed": "z2m"}
     client = await hass_ws_client(hass)
     bridge = [{"friendly_name": "Coordinator", "ieee_address": "0x00124b0000000000"},
               {"friendly_name": "Lounge window valve", "ieee_address": "0x00158d00aabbccdd"}]
@@ -366,6 +388,69 @@ async def test_room_with_zha_and_z2m_valves(hass: HomeAssistant, hass_storage, h
     assert sets == [{"schedule_tuesday": "07:00/20.5 22:30/5"}]
     assert [w["day_of_week_for_sequence"] for w in valve.schedule_writes] == [0x04]
     assert msg["result"]["commands"] == 2 and msg["result"]["failed"] == []
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_valve_clock_set_at_startup_without_a_room(hass: HomeAssistant, hass_storage, valve) -> None:
+    """A ZHA valve that's never been set (the Ally's 2017 boot default) is put right
+    at startup, in a room or not, with no schedule read or save."""
+    valve.time_attrs = {"time": 0x2000E3B0, "time_status": 0, "time_zone": 0,
+                        "dst_start": 0xFFFFFFFF, "dst_end": 0xFFFFFFFF, "dst_shift": 0}
+    await _setup(hass, hass_storage, valve, room=False)
+    expected_time = time_attributes(dt_util.utcnow(), dt_util.get_default_time_zone())
+    assert valve.time_writes == [expected_time]
+    assert valve.schedule_writes == [] and valve.schedule_requests == []
+    clocks = hass.data["hive_local_valve_clocks"].diagnostics()
+    assert clocks[VALVE]["transport"] == "zha" and clocks[VALVE]["offset"] == 0
+    assert clocks[VALVE]["error"] is None and clocks[VALVE]["set"] is not None
+    # Not due again for a week: another check does no radio work.
+    await hass.data["hive_local_valve_clocks"].async_check()
+    assert len(valve.time_writes) == 1
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_valve_clock_set_again_when_it_returns(hass: HomeAssistant, hass_storage, valve, freezer) -> None:
+    """A battery change loses the clock: when the valve comes back from unavailable
+    it's set again, without waiting for the weekly check."""
+    await _setup(hass, hass_storage, valve)
+    assert len(valve.time_writes) == 1
+    # Batteries out and back in: the clock is at the boot default again.
+    valve.time_attrs = {"time": 0x2000E3B0, "time_status": 0, "time_zone": 0,
+                        "dst_start": 0xFFFFFFFF, "dst_end": 0xFFFFFFFF, "dst_shift": 0}
+    hass.states.async_set(VALVE, "unavailable")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    # Well past the just-tried guard, still well inside the week.
+    for _ in range(60):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(valve.time_writes) == 1  # unavailable: left alone, no retry burnt
+    hass.states.async_set(VALVE, "heat", {"friendly_name": "Lounge valve",
+                                          "current_temperature": 19, "temperature": 20})
+    freezer.tick(timedelta(seconds=3))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(valve.time_writes) == 2
+    assert hass.data["hive_local_valve_clocks"].diagnostics()[VALVE]["offset"] == 0
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_valve_clock_failure_backs_off(hass: HomeAssistant, hass_storage, valve, freezer) -> None:
+    """A valve that refuses the time isn't retried at every check: an hour first."""
+    valve.refuse_time = True
+    await _setup(hass, hass_storage, valve)
+    assert len(valve.time_writes) == 1
+    clocks = hass.data["hive_local_valve_clocks"]
+    assert clocks.diagnostics()[VALVE]["failures"] == 1
+    assert "refused" in clocks.diagnostics()[VALVE]["error"]
+    await clocks.async_check()
+    assert len(valve.time_writes) == 1  # backing off
+    for _ in range(61):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(valve.time_writes) == 2  # retried after the hour
+    assert clocks.diagnostics()[VALVE]["failures"] == 2
 
 
 async def test_requests_to_a_sleeping_valve_are_tried_again():

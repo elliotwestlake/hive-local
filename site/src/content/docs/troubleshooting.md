@@ -34,6 +34,10 @@ Credit to mikestir, who tracked it down in [zha-device-handlers#2776](https://gi
 - Read the schedule back and compare it with the thermostat's screen.
 - Hive Local writes only the days you changed, each padded to the receiver's six slots. If a day still comes back wrong, please [report it](#reporting-a-bug) with diagnostics.
 
+## A valve's clock is years out
+
+A Hive radiator valve doesn't know the time until something sets it, and it forgets when its batteries are changed, falling back to a date in January 2017. On Zigbee2MQTT, Zigbee2MQTT sets the clocks itself. On ZHA, Hive Local sets them: when Home Assistant starts, when a valve comes back after being unavailable, once a week, and before saving a room's schedule. So a warning that a valve's clock is years behind should clear itself; saving the room's schedule sets it straight away. If it keeps coming back, check the valve is responding in ZHA and [report it](#reporting-a-bug) with diagnostics, which include each valve's clock state.
+
 ## A boost won't end
 
 Zigbee2MQTT can lose a boost's duration, and the receiver then boosts until something changes it. Hive Local keeps its own deadline for every boost and ends it if the receiver is still boosting a couple of minutes after it should have stopped, even across a restart.
