@@ -10109,7 +10109,7 @@ function xe({ getHass: e, which: t, noun: n, current: r, onRestore: i, onClose: 
 	});
 }
 function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
-	let { library: a, setLibrary: o, error: s, setError: c } = M(e, t), [l, u] = (0, d.useState)(""), [f, h] = (0, d.useState)(!1), [g, v] = (0, d.useState)(null), [y, b] = (0, d.useState)(null), S = a?.profiles ?? [], C = !_.some((e) => n[e]?.length), w = async (n) => {
+	let { library: a, setLibrary: o, error: s, setError: c } = M(e, t), [l, u] = (0, d.useState)(""), [f, h] = (0, d.useState)(!1), [g, v] = (0, d.useState)(null), [y, b] = (0, d.useState)(null), S = a?.profiles ?? [], C = a?.presets ?? [], w = !_.some((e) => n[e]?.length), T = async (n) => {
 		h(!0), c(null);
 		try {
 			let r = await e().callWS({
@@ -10122,8 +10122,8 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 		} finally {
 			h(!1);
 		}
-	}, T = async () => {
-		let e = await w({
+	}, E = async () => {
+		let e = await T({
 			type: "hive_local/schedules/profile/save",
 			name: l,
 			schedule: n
@@ -10132,13 +10132,13 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 	};
 	return /* @__PURE__ */ (0, p.jsxs)(be, {
 		title: "Profiles",
-		intro: "Weeks you switch between, like Winter or Working from home. Applying one shows it as unsaved changes; saving writes only the days that differ.",
+		intro: "Weeks you switch between, like Winter or Working from home, plus a recommended week to start from. Applying one shows it as unsaved changes; saving writes only the days that differ.",
 		onClose: i,
 		children: [
 			/* @__PURE__ */ (0, p.jsxs)("form", {
 				className: "lib-save",
 				onSubmit: (e) => {
-					e.preventDefault(), T();
+					e.preventDefault(), E();
 				},
 				children: [
 					/* @__PURE__ */ (0, p.jsx)("span", {
@@ -10159,7 +10159,7 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 						}), /* @__PURE__ */ (0, p.jsx)("button", {
 							type: "submit",
 							className: "primary",
-							disabled: f || C || !l.trim(),
+							disabled: f || w || !l.trim(),
 							children: "Save"
 						})]
 					}),
@@ -10177,13 +10177,46 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 				className: "status ok",
 				children: g
 			}),
-			a && !S.length && /* @__PURE__ */ (0, p.jsx)("p", {
+			a && !S.length && !C.length && /* @__PURE__ */ (0, p.jsx)("p", {
 				className: "muted lib-empty",
 				children: "No profiles yet."
 			}),
-			S.length > 0 && /* @__PURE__ */ (0, p.jsx)("ul", {
+			(C.length > 0 || S.length > 0) && /* @__PURE__ */ (0, p.jsxs)("ul", {
 				className: "lib-list",
-				children: S.map((e) => {
+				children: [C.map((e) => {
+					let t = ye(n, e.schedule);
+					return /* @__PURE__ */ (0, p.jsxs)("li", {
+						className: "lib-row",
+						children: [
+							/* @__PURE__ */ (0, p.jsx)("span", {
+								className: "lib-icon",
+								children: /* @__PURE__ */ (0, p.jsx)(m, { name: "bookmark-outline" })
+							}),
+							/* @__PURE__ */ (0, p.jsxs)("span", {
+								className: "lib-text",
+								children: [/* @__PURE__ */ (0, p.jsxs)("span", {
+									className: "lib-name",
+									children: [e.name, /* @__PURE__ */ (0, p.jsx)("span", {
+										className: "lib-chip",
+										children: "Recommended"
+									})]
+								}), /* @__PURE__ */ (0, p.jsxs)("span", {
+									className: "muted small",
+									children: [
+										e.description,
+										" · ",
+										j(t)
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, p.jsx)("button", {
+								onClick: () => r(e),
+								disabled: !t.length,
+								children: "Apply"
+							})
+						]
+					}, `preset:${e.name}`);
+				}), S.map((e) => {
 					let t = ye(n, e.schedule);
 					return /* @__PURE__ */ (0, p.jsxs)("li", {
 						className: "lib-row",
@@ -10205,7 +10238,7 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 							y === e.name ? /* @__PURE__ */ (0, p.jsx)("button", {
 								className: "danger",
 								onClick: () => {
-									b(null), w({
+									b(null), T({
 										type: "hive_local/schedules/profile/delete",
 										name: e.name
 									});
@@ -10225,7 +10258,7 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 							})] })
 						]
 					}, e.name);
-				})
+				})]
 			})
 		]
 	});

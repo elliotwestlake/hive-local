@@ -38,7 +38,11 @@ class ScheduleLibrary:
 
     def get(self, key: str) -> dict[str, list[dict[str, Any]]]:
         item = self._data.get(key) or {}
-        return {"versions": list(item.get("versions", [])), "profiles": list(item.get("profiles", []))}
+        return {
+            "versions": list(item.get("versions", [])),
+            "profiles": list(item.get("profiles", [])),
+            "presets": lib.presets(key),
+        }
 
     @callback
     def seen(self, key: str, schedule: lib.Schedule, source: str) -> None:

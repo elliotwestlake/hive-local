@@ -55,6 +55,8 @@ Profiles are weeks you switch between, like *Winter*, *Summer* or *Working from 
 - **Apply** puts a profile in the editor as unsaved changes. Press **Save** to write it; only the days that differ are written.
 - The bin icon deletes a profile (tap **Delete** to confirm).
 
+At the top of the list is a **Recommended** week to start from: heating at 20 °C (rooms 19 °C) mornings and evenings on weekdays and all day at weekends, 16 °C the rest of the time; hot water on 06:00–07:30 and 17:30–19:00 every day. It applies like a profile and can't be deleted or saved over — apply it, tweak it, then save it as your own profile if you like.
+
 Profiles belong to one schedule: the heating's can't be applied to hot water or to a room. They're kept in Home Assistant (`.storage/hive_local.schedules`), not on the receiver, and are removed with the receiver or room.
 
 ## Schedule, Manual and Off

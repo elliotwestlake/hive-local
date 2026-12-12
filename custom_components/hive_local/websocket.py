@@ -37,7 +37,7 @@ Schedules on the room's valves (#5; valve_schedule.py):
 hive_local/rooms/schedule/get {room_id}            -> {"schedule", "complete", "differs": [days the valves disagree on], "valves": [per valve: days, error, clock, schedule_mode], "limits"}
 hive_local/rooms/schedule/set {room_id, schedule}  -> {"schedule", "commands", "valves": [per valve: commands, clock, error], "failed"}  (every valve, one command per day)
 Schedule versions and profiles (#7; schedule_library.py), for a receiver channel {entry_id, channel} or a room {room_id}:
-hive_local/schedules                    -> {"versions": [{id, at, source: read|write, schedule, complete}], "profiles": [{name, at, schedule}]}
+hive_local/schedules                    -> {"versions": [{id, at, source: read|write, schedule, complete}], "profiles": [{name, at, schedule}], "presets": [{name, description, schedule}] (built-in recommended weeks, never stored)}
 hive_local/schedules/profile/save {name, schedule} -> the same, plus "replaced"
 hive_local/schedules/profile/delete {name}         -> the same
 """

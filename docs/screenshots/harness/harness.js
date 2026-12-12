@@ -354,6 +354,13 @@ const hass = {
             { name: "Working from home", at: t - 12 * 24 * hour, schedule: home },
             { name: "Everyday", at: t - 40 * 24 * hour, schedule: now },
           ],
+          presets: [{
+            name: "Recommended",
+            description: msg.channel === "water"
+              ? "On 06:00–07:30 and 17:30–19:00, every day"
+              : `${msg.room_id ? 19 : 20} °C mornings and evenings, 16 °C the rest of the time`,
+            schedule: warmer,
+          }],
         };
       }
       case "hive_local/rooms/schedule/get":
