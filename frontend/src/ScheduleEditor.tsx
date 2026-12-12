@@ -458,7 +458,7 @@ function SlotSheet({
         {!isWater && off && (
           <p className="muted small sheet-note">
             {limits.frost != null
-              ? `Off holds the room at frost protection, ${limits.frost}° (a Hive valve can't switch off). Change it in Settings → Frost protection.`
+              ? `Off holds the room at frost protection, ${limits.frost}° (a Hive valve can't switch off). Change it in Settings → Receiver.`
               : "Off means the thermostat only keeps the house above its frost protection temperature."}
           </p>
         )}

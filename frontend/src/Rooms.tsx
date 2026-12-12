@@ -609,7 +609,7 @@ export function RoomControl({ getHass, room }: { getHass: () => Hass; room: Room
       </div>
       {mode === "schedule" && <p className="muted small room-mode-note">The valves follow the schedule kept on them (the Schedule tab).</p>}
       {room.away && <p className="muted small room-mode-note">Away: the valves hold frost protection, {room.frost ?? 12}°. The room goes back to how it was when you're back (choosing a mode here keeps that instead).</p>}
-      {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold the room at frost protection, {room.frost ?? 12}° (Settings → Frost protection). Their targets come back when you turn the room on.</p>}
+      {mode === "off" && !room.away && <p className="muted small room-mode-note">A Hive valve can't switch off, so they hold the room at frost protection, {room.frost ?? 12}° (frost protection in Settings → Receiver). Their targets come back when you turn the room on.</p>}
       {message && <div className="status error">{message}</div>}
       <div className="sheet-field">
         <span className="sheet-label">Valves</span>
