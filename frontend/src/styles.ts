@@ -438,17 +438,46 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .history-hint { text-align: center; margin: 0; }
 
 /* Settings: grouped rows, like a phone's settings */
-.settings { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 640px; margin: 0 auto; }
-.settings-section { display: flex; flex-direction: column; gap: 8px; }
-.settings-section h3 { margin: 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary-text-color); }
-.settings-help { margin: -2px 4px 2px; }
-.settings-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: var(--hl-radius); background: var(--card-background-color); overflow: hidden; }
-.settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 64px; flex-wrap: wrap; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; transition: background .15s; }
-.settings-group > * + * { border-top: 1px solid var(--divider-color); }
+.settings { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 640px; margin: 0 auto; }
+.settings-head { display: flex; flex-direction: column; gap: 4px; margin: 0 4px; }
+.settings-head p { margin: 0; line-height: 1.45; }
+.settings-section { display: flex; flex-direction: column; gap: 10px; }
+.settings-section-head { display: flex; flex-direction: column; gap: 3px; margin: 0 4px; }
+.settings-section h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary-text-color); }
+.settings-help { margin: 0; line-height: 1.45; }
+.settings-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: var(--hl-radius); background: var(--card-background-color); overflow: hidden; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-text-color) 4%, transparent); }
+.settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 68px; flex-wrap: wrap; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; transition: background .15s; }
+/* Dividers start after the icon tile, like a phone's settings. */
+.settings-group > * + * { position: relative; }
+.settings-group > * + *::before { content: ""; position: absolute; top: 0; left: 70px; right: 0; border-top: 1px solid var(--divider-color); }
 .settings-row.link:hover:not(:disabled) { background: var(--hl-soft); }
+.settings-row.link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary-color); }
+.settings-row.add .device-icon { color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }
 .settings-row.add .settings-text > span:first-child { color: var(--hl-brand); font-weight: 500; }
-.settings-text { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; }
-.settings-row select { max-width: 220px; }
+.settings-text { flex: 1 1 180px; display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 15px; }
+.settings-text > span:first-child { font-weight: 500; }
+.settings-text .muted { line-height: 1.4; }
+.settings-row select { max-width: 240px; min-height: 40px; }
+.settings-row select:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+.settings-chevron { color: var(--secondary-text-color); flex: none; }
+.settings-controls { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; align-items: flex-end; }
+.adjust { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.adjust .stepper-value { min-width: 72px; text-align: center; }
+/* Heating cost at a glance: output, price, and what an hour of heating costs. */
+.settings-summary { display: flex; padding: 16px; gap: 12px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); }
+.settings-summary > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0; }
+.settings-summary > div + div { border-left: 1px solid var(--divider-color); }
+.settings-summary b { font-size: 19px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 600px) {
+  .settings { gap: 24px; }
+  .settings-row { padding: 12px 14px; gap: 12px; }
+  .settings-group > * + *::before { left: 66px; }
+  .settings-controls { width: 100%; justify-content: flex-end; }
+  .settings-row select { flex: 1 1 100%; max-width: none; margin-left: 52px; }
+  .settings-summary { padding: 14px 8px; }
+  .settings-summary b { font-size: 16px; }
+  .valve-find-label { display: none; } .valve-find { width: 36px; height: 36px; padding: 0; }
+}
 .onboarding { max-width: 560px; gap: 14px; }
 .onboarding h2 { margin: 0; text-align: center; }
 .onboarding-body { display: flex; flex-direction: column; gap: 12px; }
@@ -466,11 +495,6 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .room-schedule-page .room-schedule-head { justify-content: flex-end; }
 .tidy-action { min-width: 0; height: 40px; padding: 0 18px; font-size: 15px; }
 .stepper .round { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.settings-chevron { color: var(--secondary-text-color); }
-.settings-controls { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }
-.adjust { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.adjust .stepper-value { min-width: 72px; text-align: center; }
-@media (max-width: 600px) { .settings-controls { width: 100%; justify-content: flex-end; } .valve-find-label { display: none; } .valve-find { width: 36px; height: 36px; padding: 0; } }
 code { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--hl-soft); }
 
 @media (max-width: 600px) {

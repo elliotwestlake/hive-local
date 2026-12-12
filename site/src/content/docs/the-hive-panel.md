@@ -47,7 +47,8 @@ Heating history, with a tab per receiver. See [Stats and heating cost](/docs/sta
 
 ## Settings
 
-- **Outside temperature:** a weather entity or temperature sensor, used by Stats.
-- **Heating cost:** your boiler, gas meter and gas price.
 - **Rooms:** set up and edit [rooms](/docs/rooms/).
-- **Per receiver:** the heating boost's default time and temperature, frost protection, and the hot water boost's default time.
+- **Per receiver:** the heating boost's default time and temperature, frost protection, the hot water boost's default time, and whether rooms call for heat.
+- **Outside temperature:** a weather entity or temperature sensor, used by Stats.
+- **Heating cost:** your boiler, gas meter and gas price, with the estimated cost of an hour's heating at the top.
+- **Entities:** tidy up the duplicate entities ZHA and Zigbee2MQTT make.

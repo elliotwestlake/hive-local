@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Icon } from "./Icon";
 import { RoomEditorDialog, RoomSetupDialog } from "./Rooms";
-import { unitPrice } from "./Stats";
+import { money, unitPrice } from "./Stats";
 import { roomsLabel, useSender } from "./api";
 import { errorText, type Candidate, type Channel, type DemandInfo, type Device, type Hass, type Receiver, type Room, type StatusMap } from "./types";
 
@@ -59,17 +59,32 @@ export function Settings({ getHass, devices, status, onSetup }: { getHass: () =>
 
   return (
     <div className="settings">
-      <h2 className="history-title">Settings</h2>
+      <div className="settings-head">
+        <h2 className="history-title">Settings</h2>
+        <p className="muted">Rooms, boost defaults, and the figures behind the heating history. Changes save as you make them.</p>
+      </div>
       {error && <div className="status error">{error}</div>}
 
-      <section className="settings-section">
-        <h3>Outside temperature</h3>
+      <RoomSettings getHass={getHass} />
+
+      {devices.map((d) => (
+        <Section key={d.entry_id} title={devices.length > 1 ? d.name : "Receiver"} help="What Boost does by default, and whether rooms can call this receiver for heat.">
+          <div className="settings-group">
+            {d.channels.map((ch) => (
+              <BoostRows key={ch} getHass={getHass} device={d} channel={ch} info={status[d.entry_id]?.[ch]} />
+            ))}
+            {status[d.entry_id]?.heat?.demand && <DemandRows getHass={getHass} device={d} info={status[d.entry_id]!.heat!.demand!} />}
+          </div>
+        </Section>
+      ))}
+
+      <Section title="Outside temperature" help="Shown in the heating history, next to the boiler's time on.">
         <div className="settings-group">
           <div className="settings-row">
             <span className="device-icon"><Icon name="weather-partly-cloudy" /></span>
             <div className="settings-text">
               <span>Weather or outdoor sensor</span>
-              <span className="muted small">Shown in the heating history, next to the boiler's time on.</span>
+              <span className="muted small">{data?.outdoor_entity ? "Used for the Outside column in Stats." : "None chosen: Stats won't show the outside temperature."}</span>
             </div>
             <select aria-label="Outside temperature" value={data?.outdoor_entity ?? ""} onChange={(e) => setOutdoor(e.target.value)} disabled={!data}>
               <option value="">None</option>
@@ -82,29 +97,14 @@ export function Settings({ getHass, devices, status, onSetup }: { getHass: () =>
             </select>
           </div>
         </div>
-      </section>
+      </Section>
 
       {data && <CostSettings data={data} save={save} />}
-
-      <RoomSettings getHass={getHass} />
-
-      {devices.map((d) => (
-        <section key={d.entry_id} className="settings-section">
-          <h3>{devices.length > 1 ? d.name : "Receiver"}</h3>
-          <div className="settings-group">
-            {d.channels.map((ch) => (
-              <BoostRows key={ch} getHass={getHass} device={d} channel={ch} info={status[d.entry_id]?.[ch]} />
-            ))}
-            {status[d.entry_id]?.heat?.demand && <DemandRows getHass={getHass} device={d} info={status[d.entry_id]!.heat!.demand!} />}
-          </div>
-        </section>
-      ))}
 
       <TidySettings getHass={getHass} />
 
       {onSetup && (
-        <section className="settings-section">
-          <h3>Setup</h3>
+        <Section title="Setup">
           <div className="settings-group">
             <button className="settings-row link" onClick={onSetup}>
               <span className="device-icon"><Icon name="map-marker-path" /></span>
@@ -112,12 +112,25 @@ export function Settings({ getHass, devices, status, onSetup }: { getHass: () =>
                 <span>Run setup again</span>
                 <span className="muted small">Rooms, rooms calling for heat, duplicate entities and the outside temperature, one step at a time.</span>
               </div>
-              <Icon name="chevron-right" className="slot-chev" />
+              <Icon name="chevron-right" className="settings-chevron" />
             </button>
           </div>
-        </section>
+        </Section>
       )}
     </div>
+  );
+}
+
+/** A settings section: a heading, an optional line saying what it's for, and its grouped rows. */
+function Section({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
+  return (
+    <section className="settings-section">
+      <div className="settings-section-head">
+        <h3>{title}</h3>
+        {help && <p className="muted small settings-help">{help}</p>}
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -185,11 +198,10 @@ export function TidySettings({ getHass, bare, empty }: { getHass: () => Hass; ba
   );
   if (bare) return <>{error && <div className="status error">{error}</div>}{row}</>;
   return (
-    <section className="settings-section">
-      <h3>Entities</h3>
+    <Section title="Entities" help="Hive Local's own entities replace the duplicates ZHA and Zigbee2MQTT make.">
       {error && <div className="status error">{error}</div>}
       {row}
-    </section>
+    </Section>
   );
 }
 
@@ -244,13 +256,28 @@ function CostSettings({ data, save }: { data: SettingsData; save: (change: Parti
         ? "That entity has no price right now."
         : perKwh(data.price) ?? "Pick where the price comes from.";
   return (
-    <section className="settings-section">
-      <h3>Heating cost</h3>
-      <p className="muted small settings-help">
-        An estimated cost in the heating history: the boiler's time on × its average output while on × the gas price. A modern boiler turns its
-        flame down, so it averages well below its rating: a gas meter gives the real figure.
-      </p>
+    <Section
+      title="Heating cost"
+      help="An estimated cost in the heating history: the boiler's time on × its average output while on × the gas price. A modern boiler turns its flame down, so it averages well below its rating: a gas meter gives the real figure."
+    >
       <div className="settings-group">
+        <div className="settings-summary">
+          <div>
+            <span className="muted small">Average output</span>
+            <b>{data.output_kw != null ? `${data.output_kw.toFixed(1)} kW` : "Not set"}</b>
+            <span className="muted small">{data.output_basis === "meter" ? "learned from the gas meter" : data.output_basis === "rated" ? "from the boiler rating" : "add a meter or a rating"}</span>
+          </div>
+          <div>
+            <span className="muted small">Gas price</span>
+            <b>{data.price != null ? unitPrice(data.price, data.currency) : "Not set"}</b>
+            <span className="muted small">{data.price != null ? "per kWh" : "pick a source below"}</span>
+          </div>
+          <div>
+            <span className="muted small">While heating</span>
+            <b>{data.output_kw != null && data.price != null ? `${money(data.output_kw * data.price, data.currency)} / h` : "–"}</b>
+            <span className="muted small">estimated, at today's price</span>
+          </div>
+        </div>
         <div className="settings-row">
           <span className="device-icon"><Icon name="meter-gas-outline" /></span>
           <div className="settings-text">
@@ -323,7 +350,7 @@ function CostSettings({ data, save }: { data: SettingsData; save: (change: Parti
           </div>
         )}
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -360,9 +387,7 @@ function RoomSettings({ getHass }: { getHass: () => Hass }) {
 
   const several = receivers.length > 1;
   return (
-    <section className="settings-section">
-      <h3>Rooms</h3>
-      <p className="muted small settings-help">Group your Hive radiator valves into rooms. Each room then has a card on the Overview.</p>
+    <Section title="Rooms" help="Group your Hive radiator valves into rooms. Each room then has a card on the Overview.">
       <div className="settings-group">
         {(rooms ?? []).map((r) => (
             <button key={r.id} className="settings-row link" onClick={() => setEditing(r.id)}>
@@ -397,6 +422,7 @@ function RoomSettings({ getHass }: { getHass: () => Hass }) {
           <span className="device-icon"><Icon name="plus" /></span>
           <div className="settings-text">
             <span>Add a room</span>
+            <span className="muted small">Pick its valves, and a room sensor if you have one.</span>
           </div>
         </button>
       </div>
@@ -408,7 +434,7 @@ function RoomSettings({ getHass }: { getHass: () => Hass }) {
           onDone={() => setEditing(null)}
         />
       )}
-    </section>
+    </Section>
   );
 }
 
