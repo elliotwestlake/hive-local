@@ -103,6 +103,7 @@ const valve = (id, name, temp, target, action, battery, available = true) => ({
 // What the backend sends for a room that isn't doing anything special.
 const sampleRoom = (fields) => ({
   mode: "manual", boost: null, away: false, frost: 12, has_schedule: false, sensor_on_valves: true, external_sensor: "off",
+  windows: [], window_detection: true, window: null, window_method: "drop", window_target: null,
   preheat: { enabled: false, max_lead: 120, rate: null, warmups: 0, warmups_needed: 3, rate_known: false, schedule_known: false, active_for: null, setpoint: null, next: null },
   ...fields,
 });

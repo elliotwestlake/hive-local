@@ -45,7 +45,6 @@ shot window-page 900,900 "tab=Overview&window=sensor&room=Lounge"
 shot window-drop 900,900 "tab=Overview&window=drop&room=Lounge"
 shot window-editor 900,1300 "tab=Overview&window=sensor&room=Lounge&click=Edit%20room"
 shot window-editor-drop 900,1300 "tab=Overview&window=drop&room=Lounge&click=Edit%20room"
-shot room-schedule 900,900 "tab=Overview&room=Lounge&click=Schedule%20on%20the%20valves"
 # Rooms call for heat (#4): the card, its sheet, the device page and the Settings rows.
 shot demand 900,760 "tab=Overview&demand=1"
 shot demand-sheet 900,760 "tab=Overview&demand=1&click=For%20rooms"
