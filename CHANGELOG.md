@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/elliotwestlake/hive-local/compare/v0.16.0...v0.17.0) (2026-12-12)
+
+
+### New
+
+* **panel:** settings sub-menus ([#91](https://github.com/elliotwestlake/hive-local/issues/91)) ([9d07a88](https://github.com/elliotwestlake/hive-local/commit/9d07a88d6eb77f87bede03cf572723326be57ebb))
+
 ## [0.16.0](https://github.com/elliotwestlake/hive-local/compare/v0.15.1...v0.16.0) (2026-12-12)
 
 
