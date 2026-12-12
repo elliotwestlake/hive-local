@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.16.0](https://github.com/elliotwestlake/hive-local/compare/v0.15.1...v0.16.0) (2026-12-12)
+
+
+### New
+
+* **panel:** recommended schedule presets ([#88](https://github.com/elliotwestlake/hive-local/issues/88)) ([18681d2](https://github.com/elliotwestlake/hive-local/commit/18681d23ea712fd3d7f03915d76b3234abce7a13))
+
+
+### Fixed
+
+* **rooms:** keep valve clocks in sync on zha ([#87](https://github.com/elliotwestlake/hive-local/issues/87)) ([c6c72df](https://github.com/elliotwestlake/hive-local/commit/c6c72dfd2d7caa06089146f4a61a5c46fa4e1d14))
+
+
+### Dependencies
+
+* bump vite from 8.4.1 to 8.4.2 in /frontend in the frontend group ([#86](https://github.com/elliotwestlake/hive-local/issues/86)) ([8526fce](https://github.com/elliotwestlake/hive-local/commit/8526fce9ca61e13c0984f097f5f31ac1d5e65588))
+
 ## [0.15.1](https://github.com/elliotwestlake/hive-local/compare/v0.15.0...v0.15.1) (2026-12-10)
 
 
