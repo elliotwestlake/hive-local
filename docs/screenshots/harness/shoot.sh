@@ -43,11 +43,12 @@ shot back-to-schedule-room 900,860 "tab=Overview&roomschedule=1&roomboost=1&room
 shot demand 900,760 "tab=Overview&demand=1"
 shot demand-sheet 900,760 "tab=Overview&demand=1&click=For%20rooms"
 shot demand-page 900,660 "tab=Overview&demand=1&open=1"
-shot demand-settings 900,1350 "tab=Settings&demand=on"
+shot demand-settings 900,760 "tab=Settings&demand=on&click=Receiver"
 shot stats 900,780 "tab=Stats"
 shot stats-cost 900,780 "tab=Stats&click=Estimated%20cost"
 shot settings 900,640 "tab=Settings"
-shot settings-fixed-price 900,760 "tab=Settings&price=fixed"
+shot settings-rooms 900,640 "tab=Settings&click=Rooms"
+shot settings-fixed-price 900,900 "tab=Settings&price=fixed&click=Heating%20cost"
 shot holiday 900,640 "tab=Overview&holiday=1"
 shot holiday-sheet 900,700 "tab=Overview&click=Away"
 shot away-open 900,900 "tab=Overview&holiday=open"
@@ -77,8 +78,8 @@ shot phone-room-page 390,770 "tab=Overview&narrow=1&room=Lounge"
 shot room-preheat 900,980 "tab=Overview&room=Lounge&roommode=schedule&roompreheat=1"
 shot room-preheat-next 900,980 "tab=Overview&room=Lounge&roommode=schedule&roompreheat=next"
 # Tidy up duplicate entities (Settings → Entities), before and after.
-shot tidy 900,1400 "tab=Settings"
-shot tidy-done 900,1400 "tab=Settings&tidy=done"
+shot tidy 900,640 "tab=Settings&click=Entities"
+shot tidy-done 900,640 "tab=Settings&tidy=done&click=Entities"
 # Room boost: a boosted room card, and the boost sheet opened from a room card.
 shot room-boost 900,640 "tab=Overview&roomboost=1"
 shot room-boost-sheet 900,800 "tab=Overview&roomclick=Lounge"
@@ -133,7 +134,7 @@ for src, dst in (("hero", "hero"), ("frame-schedule", "schedule"), ("frame-contr
                  ("phones", "phones")):
     dithered(src, f"{docs}/screenshots/{dst}.png")
 # Only for a PR, unquantized: 256 colours lose the light grey boxes.
-for pr in ("settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
+for pr in ("settings-rooms", "settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor",
            "demand", "demand-sheet", "demand-page", "demand-settings",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",

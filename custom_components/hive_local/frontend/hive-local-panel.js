@@ -10757,7 +10757,7 @@ function ke({ slot: e, dayName: t, isWater: n, limits: r, canDelete: i, onChange
 				}),
 				!n && c && /* @__PURE__ */ (0, p.jsx)("p", {
 					className: "muted small sheet-note",
-					children: r.frost == null ? "Off means the thermostat only keeps the house above its frost protection temperature." : `Off holds the room at frost protection, ${r.frost}° (a Hive valve can't switch off). Change it in Settings → Frost protection.`
+					children: r.frost == null ? "Off means the thermostat only keeps the house above its frost protection temperature." : `Off holds the room at frost protection, ${r.frost}° (a Hive valve can't switch off). Change it in Settings → Receiver.`
 				}),
 				/* @__PURE__ */ (0, p.jsx)("button", {
 					className: "sheet-go",
@@ -12009,7 +12009,7 @@ function ht({ getHass: e, room: t }) {
 				children: [
 					"A Hive valve can't switch off, so they hold the room at frost protection, ",
 					t.frost ?? 12,
-					"° (Settings → Frost protection). Their targets come back when you turn the room on."
+					"° (frost protection in Settings → Receiver). Their targets come back when you turn the room on."
 				]
 			}),
 			c && /* @__PURE__ */ (0, p.jsx)("div", {
@@ -12180,11 +12180,24 @@ function _t({ getHass: e, onDone: t }) {
 }
 // src/Settings.tsx
 function vt({ getHass: e, devices: t, status: n, onSetup: r }) {
-	let [i, a] = (0, d.useState)(null), [o, s] = (0, d.useState)("");
+	let [i, a] = (0, d.useState)(null), [o, s] = (0, d.useState)(""), [c, l] = (0, d.useState)(null), u = (0, d.useRef)(null), f = (0, d.useRef)(!0);
+	(0, d.useEffect)(() => {
+		f.current ? f.current = !1 : u.current?.scrollIntoView({ block: "start" });
+	}, [c]);
+	let [h, g] = (0, d.useState)(null), [_, v] = (0, d.useState)([]), [y, b] = (0, d.useState)(0), S = St(e);
 	(0, d.useEffect)(() => {
 		e().callWS({ type: "hive_local/settings" }).then(a).catch((e) => s(x(e)));
+	}, [e]), (0, d.useEffect)(() => {
+		e().callWS({ type: "hive_local/rooms/suggest" }).then((e) => b(e.rooms.length)).catch(() => {});
+	}, [e, h]), (0, d.useEffect)(() => {
+		let t = e().connection.subscribeMessage((e) => {
+			g(e.rooms), v(e.receivers);
+		}, { type: "hive_local/rooms/subscribe" });
+		return () => {
+			t.then((e) => e()).catch(() => {});
+		};
 	}, [e]);
-	let c = (t) => {
+	let C = (t) => {
 		a((e) => e && {
 			...e,
 			...t
@@ -12194,11 +12207,23 @@ function vt({ getHass: e, devices: t, status: n, onSetup: r }) {
 		}).then((e) => {
 			a(e), s("");
 		}).catch((e) => s(x(e)));
-	}, l = (e) => c({ outdoor_entity: e || null });
+	}, w = (e) => C({ outdoor_entity: e || null }), T = () => l(null), E = c?.startsWith("receiver:") ? t.find((e) => e.entry_id === c.slice(9)) : void 0, D = h == null ? "Group your Hive radiator valves into rooms" : [h.length ? xt(h.length, "room") : "No rooms yet", y > 0 ? `${xt(y, "area")} to add` : null].filter(Boolean).join(" · "), O = (e) => {
+		let t = n[e.entry_id]?.heat, r = n[e.entry_id]?.water, i = [
+			t ? `Heating boost ${kt(t.boost_minutes)} at ${t.boost_temperature.toFixed(1)}°` : null,
+			!t && r ? `Hot water boost ${kt(r.boost_minutes)}` : null,
+			t?.demand ? `rooms call for heat ${t.demand.enabled ? "on" : "off"}` : null
+		].filter(Boolean);
+		return i.length ? i.join(" · ") : "Boost defaults and frost protection";
+	}, k = i?.outdoor_candidates.find((e) => e.entity_id === i.outdoor_entity), ee = i ? i.outdoor_entity ? k ? `${k.name}${k.area ? ` · ${k.area}` : ""}` : i.outdoor_entity : "None chosen" : "Shown in the heating history", A = i?.output_kw != null && i.price != null ? `${Pe(i.output_kw * i.price, i.currency)} / h while heating, estimated` : "Boiler output and gas price, not set up yet", te = S.data?.pending ? `${xt(S.data.pending, "duplicate entity", "duplicate entities")} to tidy up` : S.data && (S.data.receiver.length || S.data.valves.length) ? "Duplicate entities tidied up" : "The duplicates ZHA and Zigbee2MQTT make";
 	return /* @__PURE__ */ (0, p.jsxs)("div", {
 		className: "settings",
+		ref: u,
 		children: [
-			/* @__PURE__ */ (0, p.jsxs)("div", {
+			o && /* @__PURE__ */ (0, p.jsx)("div", {
+				className: "status error",
+				children: o
+			}),
+			c == null && /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [/* @__PURE__ */ (0, p.jsxs)("div", {
 				className: "settings-head",
 				children: [/* @__PURE__ */ (0, p.jsx)("h2", {
 					className: "history-title",
@@ -12207,32 +12232,80 @@ function vt({ getHass: e, devices: t, status: n, onSetup: r }) {
 					className: "muted",
 					children: "Rooms, boost defaults, and the figures behind the heating history. Changes save as you make them."
 				})]
+			}), /* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "settings-group",
+				children: [
+					/* @__PURE__ */ (0, p.jsx)(yt, {
+						icon: "home-thermometer-outline",
+						title: "Rooms",
+						summary: D,
+						onClick: () => l("rooms")
+					}),
+					t.map((e) => /* @__PURE__ */ (0, p.jsx)(yt, {
+						icon: "thermostat",
+						title: t.length > 1 ? e.name : "Receiver",
+						summary: O(e),
+						onClick: () => l(`receiver:${e.entry_id}`)
+					}, e.entry_id)),
+					/* @__PURE__ */ (0, p.jsx)(yt, {
+						icon: "weather-partly-cloudy",
+						title: "Outside temperature",
+						summary: ee,
+						onClick: () => l("outside")
+					}),
+					/* @__PURE__ */ (0, p.jsx)(yt, {
+						icon: "cash",
+						title: "Heating cost",
+						summary: A,
+						onClick: () => l("cost")
+					}),
+					/* @__PURE__ */ (0, p.jsx)(yt, {
+						icon: "broom",
+						title: "Entities",
+						summary: te,
+						onClick: () => l("entities")
+					}),
+					r && /* @__PURE__ */ (0, p.jsx)(yt, {
+						icon: "map-marker-path",
+						title: "Setup",
+						summary: "Run the setup walkthrough again",
+						onClick: () => l("setup")
+					})
+				]
+			})] }),
+			c === "rooms" && /* @__PURE__ */ (0, p.jsx)(bt, {
+				title: "Rooms",
+				help: "Group your Hive radiator valves into rooms. Each room then has a card on the Overview.",
+				onBack: T,
+				children: /* @__PURE__ */ (0, p.jsx)(Ot, {
+					getHass: e,
+					rooms: h,
+					receivers: _,
+					suggested: y
+				})
 			}),
-			o && /* @__PURE__ */ (0, p.jsx)("div", {
-				className: "status error",
-				children: o
-			}),
-			/* @__PURE__ */ (0, p.jsx)(Tt, { getHass: e }),
-			t.map((r) => /* @__PURE__ */ (0, p.jsx)(yt, {
-				title: t.length > 1 ? r.name : "Receiver",
+			E && /* @__PURE__ */ (0, p.jsx)(bt, {
+				title: t.length > 1 ? E.name : "Receiver",
 				help: "What Boost does by default, and whether rooms can call this receiver for heat.",
+				onBack: T,
 				children: /* @__PURE__ */ (0, p.jsxs)("div", {
 					className: "settings-group",
-					children: [r.channels.map((t) => /* @__PURE__ */ (0, p.jsx)(Ot, {
+					children: [E.channels.map((t) => /* @__PURE__ */ (0, p.jsx)(jt, {
 						getHass: e,
-						device: r,
+						device: E,
 						channel: t,
-						info: n[r.entry_id]?.[t]
-					}, t)), n[r.entry_id]?.heat?.demand && /* @__PURE__ */ (0, p.jsx)(At, {
+						info: n[E.entry_id]?.[t]
+					}, t)), n[E.entry_id]?.heat?.demand && /* @__PURE__ */ (0, p.jsx)(Nt, {
 						getHass: e,
-						device: r,
-						info: n[r.entry_id].heat.demand
+						device: E,
+						info: n[E.entry_id].heat.demand
 					})]
 				})
-			}, r.entry_id)),
-			/* @__PURE__ */ (0, p.jsx)(yt, {
+			}),
+			c === "outside" && /* @__PURE__ */ (0, p.jsx)(bt, {
 				title: "Outside temperature",
 				help: "Shown in the heating history, next to the boiler's time on.",
+				onBack: T,
 				children: /* @__PURE__ */ (0, p.jsx)("div", {
 					className: "settings-group",
 					children: /* @__PURE__ */ (0, p.jsxs)("div", {
@@ -12252,7 +12325,7 @@ function vt({ getHass: e, devices: t, status: n, onSetup: r }) {
 							/* @__PURE__ */ (0, p.jsxs)("select", {
 								"aria-label": "Outside temperature",
 								value: i?.outdoor_entity ?? "",
-								onChange: (e) => l(e.target.value),
+								onChange: (e) => w(e.target.value),
 								disabled: !i,
 								children: [/* @__PURE__ */ (0, p.jsx)("option", {
 									value: "",
@@ -12266,13 +12339,31 @@ function vt({ getHass: e, devices: t, status: n, onSetup: r }) {
 					})
 				})
 			}),
-			i && /* @__PURE__ */ (0, p.jsx)(Ct, {
-				data: i,
-				save: c
+			c === "cost" && /* @__PURE__ */ (0, p.jsx)(bt, {
+				title: "Heating cost",
+				help: "An estimated cost in the heating history: the boiler's time on × its average output while on × the gas price. A modern boiler turns its flame down, so it averages well below its rating: a gas meter gives the real figure.",
+				onBack: T,
+				children: i ? /* @__PURE__ */ (0, p.jsx)(Et, {
+					data: i,
+					save: C
+				}) : /* @__PURE__ */ (0, p.jsx)("p", {
+					className: "muted",
+					children: "Loading…"
+				})
 			}),
-			/* @__PURE__ */ (0, p.jsx)(xt, { getHass: e }),
-			r && /* @__PURE__ */ (0, p.jsx)(yt, {
+			c === "entities" && /* @__PURE__ */ (0, p.jsx)(bt, {
+				title: "Entities",
+				help: "Hive Local's own entities replace the duplicates ZHA and Zigbee2MQTT make.",
+				onBack: T,
+				children: /* @__PURE__ */ (0, p.jsx)(Ct, {
+					tidy: S,
+					empty: "Nothing to tidy up: no duplicates found."
+				})
+			}),
+			c === "setup" && r && /* @__PURE__ */ (0, p.jsx)(bt, {
 				title: "Setup",
+				help: "The first-run walkthrough, again.",
+				onBack: T,
 				children: /* @__PURE__ */ (0, p.jsx)("div", {
 					className: "settings-group",
 					children: /* @__PURE__ */ (0, p.jsxs)("button", {
@@ -12301,30 +12392,73 @@ function vt({ getHass: e, devices: t, status: n, onSetup: r }) {
 		]
 	});
 }
-function yt({ title: e, help: t, children: n }) {
-	return /* @__PURE__ */ (0, p.jsxs)("section", {
-		className: "settings-section",
-		children: [/* @__PURE__ */ (0, p.jsxs)("div", {
-			className: "settings-section-head",
-			children: [/* @__PURE__ */ (0, p.jsx)("h3", { children: e }), t && /* @__PURE__ */ (0, p.jsx)("p", {
-				className: "muted small settings-help",
-				children: t
-			})]
-		}), n]
+function yt({ icon: e, title: t, summary: n, onClick: r }) {
+	return /* @__PURE__ */ (0, p.jsxs)("button", {
+		className: "settings-row link",
+		onClick: r,
+		children: [
+			/* @__PURE__ */ (0, p.jsx)("span", {
+				className: "device-icon",
+				children: /* @__PURE__ */ (0, p.jsx)(m, { name: e })
+			}),
+			/* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "settings-text",
+				children: [/* @__PURE__ */ (0, p.jsx)("span", { children: t }), /* @__PURE__ */ (0, p.jsx)("span", {
+					className: "muted small",
+					children: n
+				})]
+			}),
+			/* @__PURE__ */ (0, p.jsx)(m, {
+				name: "chevron-right",
+				className: "settings-chevron"
+			})
+		]
 	});
 }
-var bt = (e, t, n = `${t}s`) => `${e} ${e === 1 ? t : n}`;
-function xt({ getHass: e, bare: t, empty: n }) {
-	let [r, i] = (0, d.useState)(null), [a, o] = (0, d.useState)(!1), [s, c] = (0, d.useState)(""), l = (t) => {
-		o(!0), e().callWS({ type: t }).then((e) => {
-			i(e), c("");
-		}).catch((e) => c(x(e))).finally(() => o(!1));
+function bt({ title: e, help: t, onBack: n, children: r }) {
+	return /* @__PURE__ */ (0, p.jsxs)("div", {
+		className: "settings-subpage",
+		children: [/* @__PURE__ */ (0, p.jsxs)("div", {
+			className: "page-head",
+			children: [/* @__PURE__ */ (0, p.jsx)("button", {
+				className: "round ghost",
+				onClick: n,
+				"aria-label": "Back to Settings",
+				children: /* @__PURE__ */ (0, p.jsx)(m, { name: "chevron-left" })
+			}), /* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "page-title",
+				children: [/* @__PURE__ */ (0, p.jsx)("h2", { children: e }), t && /* @__PURE__ */ (0, p.jsx)("span", {
+					className: "muted small settings-help",
+					children: t
+				})]
+			})]
+		}), r]
+	});
+}
+var xt = (e, t, n = `${t}s`) => `${e} ${e === 1 ? t : n}`;
+function St(e) {
+	let [t, n] = (0, d.useState)(null), [r, i] = (0, d.useState)(!1), [a, o] = (0, d.useState)(""), s = (t) => {
+		i(!0), e().callWS({ type: t }).then((e) => {
+			n(e), o("");
+		}).catch((e) => o(x(e))).finally(() => i(!1));
 	};
-	if ((0, d.useEffect)(() => l("hive_local/tidy"), [e]), !r || !r.receiver.length && !r.valves.length) return n && r ? /* @__PURE__ */ (0, p.jsx)("p", {
+	return (0, d.useEffect)(() => s("hive_local/tidy"), [e]), {
+		data: t,
+		busy: r,
+		error: a,
+		run: s
+	};
+}
+function Ct({ tidy: { data: e, busy: t, error: n, run: r }, empty: i }) {
+	if (!e || !e.receiver.length && !e.valves.length) return i && e ? /* @__PURE__ */ (0, p.jsx)("p", {
 		className: "muted",
-		children: n
+		children: i
 	}) : null;
-	let u = [r.receiver.length ? `${bt(r.receiver.length, "receiver thermostat")} from ZHA or Zigbee2MQTT ${r.receiver.length === 1 ? "is" : "are"} disabled` : null, r.valves.length ? `${bt(r.valves.length, "room valve")} ${r.valves.length === 1 ? "is" : "are"} hidden` : null].filter(Boolean), f = r.pending ? "Hive Local's heating and room entities replace them. Valves are only hidden: rooms still use them." : `Done: ${u.join(", and ")}. Switch any back in their entity settings, or Undo.`, h = /* @__PURE__ */ (0, p.jsx)("div", {
+	let a = [e.receiver.length ? `${xt(e.receiver.length, "receiver thermostat")} from ZHA or Zigbee2MQTT ${e.receiver.length === 1 ? "is" : "are"} disabled` : null, e.valves.length ? `${xt(e.valves.length, "room valve")} ${e.valves.length === 1 ? "is" : "are"} hidden` : null].filter(Boolean), o = e.pending ? "Hive Local's heating and room entities replace them. Valves are only hidden: rooms still use them." : `Done: ${a.join(", and ")}. Switch any back in their entity settings, or Undo.`;
+	return /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [n && /* @__PURE__ */ (0, p.jsx)("div", {
+		className: "status error",
+		children: n
+	}), /* @__PURE__ */ (0, p.jsx)("div", {
 		className: "settings-group",
 		children: /* @__PURE__ */ (0, p.jsxs)("div", {
 			className: "settings-row",
@@ -12335,41 +12469,37 @@ function xt({ getHass: e, bare: t, empty: n }) {
 				}),
 				/* @__PURE__ */ (0, p.jsxs)("div", {
 					className: "settings-text",
-					children: [/* @__PURE__ */ (0, p.jsx)("span", { children: r.pending ? "Tidy up duplicate entities" : "Duplicate entities tidied up" }), /* @__PURE__ */ (0, p.jsx)("span", {
+					children: [/* @__PURE__ */ (0, p.jsx)("span", { children: e.pending ? "Tidy up duplicate entities" : "Duplicate entities tidied up" }), /* @__PURE__ */ (0, p.jsx)("span", {
 						className: "muted small",
-						children: f
+						children: o
 					})]
 				}),
 				/* @__PURE__ */ (0, p.jsxs)("div", {
 					className: "settings-controls",
-					children: [r.undoable > 0 && /* @__PURE__ */ (0, p.jsx)("button", {
+					children: [e.undoable > 0 && /* @__PURE__ */ (0, p.jsx)("button", {
 						className: "ghost",
-						disabled: a,
-						onClick: () => l("hive_local/tidy/undo"),
+						disabled: t,
+						onClick: () => r("hive_local/tidy/undo"),
 						children: "Undo"
-					}), r.pending > 0 && /* @__PURE__ */ (0, p.jsxs)("button", {
+					}), e.pending > 0 && /* @__PURE__ */ (0, p.jsxs)("button", {
 						className: "device-action tidy-action",
-						disabled: a,
-						onClick: () => l("hive_local/tidy/apply"),
-						children: ["Tidy up ", r.pending]
+						disabled: t,
+						onClick: () => r("hive_local/tidy/apply"),
+						children: ["Tidy up ", e.pending]
 					})]
 				})
 			]
 		})
-	});
-	return t ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [s && /* @__PURE__ */ (0, p.jsx)("div", {
-		className: "status error",
-		children: s
-	}), h] }) : /* @__PURE__ */ (0, p.jsxs)(yt, {
-		title: "Entities",
-		help: "Hive Local's own entities replace the duplicates ZHA and Zigbee2MQTT make.",
-		children: [s && /* @__PURE__ */ (0, p.jsx)("div", {
-			className: "status error",
-			children: s
-		}), h]
+	})] });
+}
+function wt({ getHass: e, empty: t }) {
+	let n = St(e);
+	return /* @__PURE__ */ (0, p.jsx)(Ct, {
+		tidy: n,
+		empty: t
 	});
 }
-var St = [
+var Tt = [
 	6,
 	9,
 	12,
@@ -12386,11 +12516,11 @@ var St = [
 	45,
 	50
 ];
-function Ct({ data: e, save: t }) {
+function Et({ data: e, save: t }) {
 	let [n, r] = (0, d.useState)(null), i = (0, d.useRef)(null), a = (0, d.useRef)(void 0), o = e.boiler_kw, s = (e) => {
 		if (o == null) return t({ boiler_kw: 24 });
-		t({ boiler_kw: (e > 0 ? St.find((e) => e > o) : [...St].reverse().find((e) => e < o)) ?? o });
-	}, c = wt[e.currency], l = n ?? e.fixed_price, u = (n, o = 0) => {
+		t({ boiler_kw: (e > 0 ? Tt.find((e) => e > o) : [...Tt].reverse().find((e) => e < o)) ?? o });
+	}, c = Dt[e.currency], l = n ?? e.fixed_price, u = (n, o = 0) => {
 		let s = i.current ?? e.fixed_price ?? .06, c = o > 15 ? .001 : 1e-4, l = Math.max(0, Math.round((n > 0 ? Math.floor(s / c + 1e-6) + 1 : Math.ceil(s / c - 1e-6) - 1) * c * 1e4) / 1e4);
 		i.current = l, r(l), window.clearTimeout(a.current), a.current = window.setTimeout(() => {
 			t({
@@ -12402,183 +12532,179 @@ function Ct({ data: e, save: t }) {
 		price_source: n,
 		fixed_price: e.price ?? .06
 	} : { price_source: n || null }), h = e.fit, g = e.gas_meter ? h ? `Learned ${h.kw.toFixed(1)} kW while heating from ${h.days} days${h.baseline >= .5 ? ` (plus ${h.baseline.toFixed(0)} kWh a day for hot water and cooking)` : ""}.` : e.learned_at ? "Not enough yet: it needs at least 4 days of readings with the heating on. Checked every 6 hours." : "Learning from the last 14 days…" : "Learns the boiler's real average output from your gas use. Hot water and cooking on the same meter are allowed for.", _ = e.price_source === "fixed" ? "Your unit rate, below." : e.price_source === "energy" && e.energy_price == null ? "The Energy dashboard has no gas price (or it can't be read)." : e.price_source && e.price_source !== "fixed" && e.price == null ? "That entity has no price right now." : ((t) => t == null ? null : `${Fe(t, e.currency)} per kWh`)(e.price) ?? "Pick where the price comes from.";
-	return /* @__PURE__ */ (0, p.jsx)(yt, {
-		title: "Heating cost",
-		help: "An estimated cost in the heating history: the boiler's time on × its average output while on × the gas price. A modern boiler turns its flame down, so it averages well below its rating: a gas meter gives the real figure.",
-		children: /* @__PURE__ */ (0, p.jsxs)("div", {
-			className: "settings-group",
-			children: [
-				/* @__PURE__ */ (0, p.jsxs)("div", {
-					className: "settings-summary",
-					children: [
-						/* @__PURE__ */ (0, p.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: "Average output"
-							}),
-							/* @__PURE__ */ (0, p.jsx)("b", { children: e.output_kw == null ? "Not set" : `${e.output_kw.toFixed(1)} kW` }),
-							/* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: e.output_basis === "meter" ? "learned from the gas meter" : e.output_basis === "rated" ? "from the boiler rating" : "add a meter or a rating"
-							})
-						] }),
-						/* @__PURE__ */ (0, p.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: "Gas price"
-							}),
-							/* @__PURE__ */ (0, p.jsx)("b", { children: e.price == null ? "Not set" : Fe(e.price, e.currency) }),
-							/* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: e.price == null ? "pick a source below" : "per kWh"
-							})
-						] }),
-						/* @__PURE__ */ (0, p.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: "While heating"
-							}),
-							/* @__PURE__ */ (0, p.jsx)("b", { children: e.output_kw != null && e.price != null ? `${Pe(e.output_kw * e.price, e.currency)} / h` : "–" }),
-							/* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: "estimated, at today's price"
-							})
-						] })
-					]
-				}),
-				/* @__PURE__ */ (0, p.jsxs)("div", {
-					className: "settings-row",
-					children: [
+	return /* @__PURE__ */ (0, p.jsxs)("div", {
+		className: "settings-group",
+		children: [
+			/* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "settings-summary",
+				children: [
+					/* @__PURE__ */ (0, p.jsxs)("div", { children: [
 						/* @__PURE__ */ (0, p.jsx)("span", {
-							className: "device-icon",
-							children: /* @__PURE__ */ (0, p.jsx)(m, { name: "meter-gas-outline" })
+							className: "muted small",
+							children: "Average output"
 						}),
-						/* @__PURE__ */ (0, p.jsxs)("div", {
-							className: "settings-text",
-							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Gas meter" }), /* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: g
-							})]
-						}),
-						/* @__PURE__ */ (0, p.jsxs)("select", {
-							"aria-label": "Gas meter",
-							value: e.gas_meter ?? "",
-							onChange: (e) => t({ gas_meter: e.target.value || null }),
-							children: [/* @__PURE__ */ (0, p.jsx)("option", {
-								value: "",
-								children: "None"
-							}), e.gas_meter_candidates.map((e) => /* @__PURE__ */ (0, p.jsxs)("option", {
-								value: e.entity_id,
-								children: [e.name, e.area ? ` · ${e.area}` : ""]
-							}, e.entity_id))]
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, p.jsxs)("div", {
-					className: "settings-row",
-					children: [
+						/* @__PURE__ */ (0, p.jsx)("b", { children: e.output_kw == null ? "Not set" : `${e.output_kw.toFixed(1)} kW` }),
 						/* @__PURE__ */ (0, p.jsx)("span", {
-							className: "device-icon",
-							children: /* @__PURE__ */ (0, p.jsx)(m, { name: "fire" })
-						}),
-						/* @__PURE__ */ (0, p.jsxs)("div", {
-							className: "settings-text",
-							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Boiler rating" }), /* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: e.output_basis === "meter" ? "Not needed while the gas meter gives the output." : `Its heating output in kW, from the manual or label (often 24–35 kW for a combi). Counted at ${Math.round(e.modulation * 100)}% without a gas meter.`
-							})]
-						}),
-						/* @__PURE__ */ (0, p.jsxs)("div", {
-							className: "settings-controls",
-							children: [/* @__PURE__ */ (0, p.jsx)(jt, {
-								value: o == null ? "Not set" : `${o.toLocaleString()} kW`,
-								onLower: () => s(-1),
-								onRaise: () => s(1)
-							}), o != null && /* @__PURE__ */ (0, p.jsx)("button", {
-								className: "ghost small",
-								onClick: () => t({ boiler_kw: null }),
-								children: "Clear"
-							})]
+							className: "muted small",
+							children: e.output_basis === "meter" ? "learned from the gas meter" : e.output_basis === "rated" ? "from the boiler rating" : "add a meter or a rating"
 						})
-					]
-				}),
-				/* @__PURE__ */ (0, p.jsxs)("div", {
-					className: "settings-row",
-					children: [
+					] }),
+					/* @__PURE__ */ (0, p.jsxs)("div", { children: [
 						/* @__PURE__ */ (0, p.jsx)("span", {
-							className: "device-icon",
-							children: /* @__PURE__ */ (0, p.jsx)(m, { name: "cash" })
+							className: "muted small",
+							children: "Gas price"
 						}),
-						/* @__PURE__ */ (0, p.jsxs)("div", {
-							className: "settings-text",
-							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Gas price" }), /* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: _
-							})]
-						}),
-						/* @__PURE__ */ (0, p.jsx)("div", {
-							className: "settings-controls",
-							children: /* @__PURE__ */ (0, p.jsxs)("select", {
-								"aria-label": "Gas price",
-								value: e.price_source ?? "",
-								onChange: (e) => f(e.target.value),
-								children: [
-									/* @__PURE__ */ (0, p.jsx)("option", {
-										value: "",
-										children: "None"
-									}),
-									/* @__PURE__ */ (0, p.jsx)("option", {
-										value: "energy",
-										children: "Energy dashboard"
-									}),
-									/* @__PURE__ */ (0, p.jsx)("option", {
-										value: "fixed",
-										children: "Unit rate"
-									}),
-									e.price_candidates.map((e) => /* @__PURE__ */ (0, p.jsxs)("option", {
-										value: e.entity_id,
-										children: [
-											e.name,
-											" (",
-											e.unit,
-											")"
-										]
-									}, e.entity_id))
-								]
-							})
-						})
-					]
-				}),
-				e.price_source === "fixed" && /* @__PURE__ */ (0, p.jsxs)("div", {
-					className: "settings-row",
-					children: [
+						/* @__PURE__ */ (0, p.jsx)("b", { children: e.price == null ? "Not set" : Fe(e.price, e.currency) }),
 						/* @__PURE__ */ (0, p.jsx)("span", {
-							className: "device-icon",
-							children: /* @__PURE__ */ (0, p.jsx)(m, { name: "tag-outline" })
-						}),
-						/* @__PURE__ */ (0, p.jsxs)("div", {
-							className: "settings-text",
-							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Unit rate" }), /* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: "From your bill or tariff: the gas price per kWh, without the standing charge."
-							})]
-						}),
-						/* @__PURE__ */ (0, p.jsx)("div", {
-							className: "settings-controls",
-							children: /* @__PURE__ */ (0, p.jsx)(jt, {
-								value: l == null ? "–" : c ? `${(l * 100).toFixed(2)}${c}` : Fe(l, e.currency),
-								onLower: (e) => u(-1, e),
-								onRaise: (e) => u(1, e),
-								hold: !0
-							})
+							className: "muted small",
+							children: e.price == null ? "pick a source below" : "per kWh"
 						})
-					]
-				})
-			]
-		})
+					] }),
+					/* @__PURE__ */ (0, p.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, p.jsx)("span", {
+							className: "muted small",
+							children: "While heating"
+						}),
+						/* @__PURE__ */ (0, p.jsx)("b", { children: e.output_kw != null && e.price != null ? `${Pe(e.output_kw * e.price, e.currency)} / h` : "–" }),
+						/* @__PURE__ */ (0, p.jsx)("span", {
+							className: "muted small",
+							children: "estimated, at today's price"
+						})
+					] })
+				]
+			}),
+			/* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "settings-row",
+				children: [
+					/* @__PURE__ */ (0, p.jsx)("span", {
+						className: "device-icon",
+						children: /* @__PURE__ */ (0, p.jsx)(m, { name: "meter-gas-outline" })
+					}),
+					/* @__PURE__ */ (0, p.jsxs)("div", {
+						className: "settings-text",
+						children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Gas meter" }), /* @__PURE__ */ (0, p.jsx)("span", {
+							className: "muted small",
+							children: g
+						})]
+					}),
+					/* @__PURE__ */ (0, p.jsxs)("select", {
+						"aria-label": "Gas meter",
+						value: e.gas_meter ?? "",
+						onChange: (e) => t({ gas_meter: e.target.value || null }),
+						children: [/* @__PURE__ */ (0, p.jsx)("option", {
+							value: "",
+							children: "None"
+						}), e.gas_meter_candidates.map((e) => /* @__PURE__ */ (0, p.jsxs)("option", {
+							value: e.entity_id,
+							children: [e.name, e.area ? ` · ${e.area}` : ""]
+						}, e.entity_id))]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "settings-row",
+				children: [
+					/* @__PURE__ */ (0, p.jsx)("span", {
+						className: "device-icon",
+						children: /* @__PURE__ */ (0, p.jsx)(m, { name: "fire" })
+					}),
+					/* @__PURE__ */ (0, p.jsxs)("div", {
+						className: "settings-text",
+						children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Boiler rating" }), /* @__PURE__ */ (0, p.jsx)("span", {
+							className: "muted small",
+							children: e.output_basis === "meter" ? "Not needed while the gas meter gives the output." : `Its heating output in kW, from the manual or label (often 24–35 kW for a combi). Counted at ${Math.round(e.modulation * 100)}% without a gas meter.`
+						})]
+					}),
+					/* @__PURE__ */ (0, p.jsxs)("div", {
+						className: "settings-controls",
+						children: [/* @__PURE__ */ (0, p.jsx)(Pt, {
+							value: o == null ? "Not set" : `${o.toLocaleString()} kW`,
+							onLower: () => s(-1),
+							onRaise: () => s(1)
+						}), o != null && /* @__PURE__ */ (0, p.jsx)("button", {
+							className: "ghost small",
+							onClick: () => t({ boiler_kw: null }),
+							children: "Clear"
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "settings-row",
+				children: [
+					/* @__PURE__ */ (0, p.jsx)("span", {
+						className: "device-icon",
+						children: /* @__PURE__ */ (0, p.jsx)(m, { name: "cash" })
+					}),
+					/* @__PURE__ */ (0, p.jsxs)("div", {
+						className: "settings-text",
+						children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Gas price" }), /* @__PURE__ */ (0, p.jsx)("span", {
+							className: "muted small",
+							children: _
+						})]
+					}),
+					/* @__PURE__ */ (0, p.jsx)("div", {
+						className: "settings-controls",
+						children: /* @__PURE__ */ (0, p.jsxs)("select", {
+							"aria-label": "Gas price",
+							value: e.price_source ?? "",
+							onChange: (e) => f(e.target.value),
+							children: [
+								/* @__PURE__ */ (0, p.jsx)("option", {
+									value: "",
+									children: "None"
+								}),
+								/* @__PURE__ */ (0, p.jsx)("option", {
+									value: "energy",
+									children: "Energy dashboard"
+								}),
+								/* @__PURE__ */ (0, p.jsx)("option", {
+									value: "fixed",
+									children: "Unit rate"
+								}),
+								e.price_candidates.map((e) => /* @__PURE__ */ (0, p.jsxs)("option", {
+									value: e.entity_id,
+									children: [
+										e.name,
+										" (",
+										e.unit,
+										")"
+									]
+								}, e.entity_id))
+							]
+						})
+					})
+				]
+			}),
+			e.price_source === "fixed" && /* @__PURE__ */ (0, p.jsxs)("div", {
+				className: "settings-row",
+				children: [
+					/* @__PURE__ */ (0, p.jsx)("span", {
+						className: "device-icon",
+						children: /* @__PURE__ */ (0, p.jsx)(m, { name: "tag-outline" })
+					}),
+					/* @__PURE__ */ (0, p.jsxs)("div", {
+						className: "settings-text",
+						children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Unit rate" }), /* @__PURE__ */ (0, p.jsx)("span", {
+							className: "muted small",
+							children: "From your bill or tariff: the gas price per kWh, without the standing charge."
+						})]
+					}),
+					/* @__PURE__ */ (0, p.jsx)("div", {
+						className: "settings-controls",
+						children: /* @__PURE__ */ (0, p.jsx)(Pt, {
+							value: l == null ? "–" : c ? `${(l * 100).toFixed(2)}${c}` : Fe(l, e.currency),
+							onLower: (e) => u(-1, e),
+							onRaise: (e) => u(1, e),
+							hold: !0
+						})
+					})
+				]
+			})
+		]
 	});
 }
-var wt = {
+var Dt = {
 	GBP: "p",
 	EUR: "c",
 	USD: "¢",
@@ -12587,99 +12713,84 @@ var wt = {
 	NZD: "c",
 	IEP: "p"
 };
-function Tt({ getHass: e }) {
-	let [t, n] = (0, d.useState)(null), [r, i] = (0, d.useState)([]), [a, o] = (0, d.useState)(null), [s, c] = (0, d.useState)(!1), [l, u] = (0, d.useState)(0);
-	(0, d.useEffect)(() => {
-		e().callWS({ type: "hive_local/rooms/suggest" }).then((e) => u(e.rooms.length)).catch(() => {});
-	}, [e, t]), (0, d.useEffect)(() => {
-		let t = e().connection.subscribeMessage((e) => {
-			n(e.rooms), i(e.receivers);
-		}, { type: "hive_local/rooms/subscribe" });
-		return () => {
-			t.then((e) => e()).catch(() => {});
-		};
-	}, [e]);
-	let f = r.length > 1;
-	return /* @__PURE__ */ (0, p.jsxs)(yt, {
-		title: "Rooms",
-		help: "Group your Hive radiator valves into rooms. Each room then has a card on the Overview.",
-		children: [
-			/* @__PURE__ */ (0, p.jsxs)("div", {
-				className: "settings-group",
-				children: [
-					(t ?? []).map((e) => /* @__PURE__ */ (0, p.jsxs)("button", {
-						className: "settings-row link",
-						onClick: () => o(e.id),
-						children: [
-							/* @__PURE__ */ (0, p.jsx)("span", {
-								className: "device-icon",
-								children: /* @__PURE__ */ (0, p.jsx)(m, { name: "home-thermometer-outline" })
-							}),
-							/* @__PURE__ */ (0, p.jsxs)("div", {
-								className: "settings-text",
-								children: [/* @__PURE__ */ (0, p.jsx)("span", { children: e.name }), /* @__PURE__ */ (0, p.jsx)("span", {
-									className: "muted small",
-									children: [
-										`${e.valves.length} valve${e.valves.length === 1 ? "" : "s"}`,
-										e.sensor_name ?? "temperature from the valves",
-										f ? `heated by ${e.receiver_name}` : null
-									].filter(Boolean).join(" · ")
-								})]
-							}),
-							/* @__PURE__ */ (0, p.jsx)(m, {
-								name: "chevron-right",
-								className: "settings-chevron"
-							})
-						]
-					}, e.id)),
-					l > 0 && /* @__PURE__ */ (0, p.jsxs)("button", {
-						className: "settings-row link add",
-						onClick: () => c(!0),
-						children: [/* @__PURE__ */ (0, p.jsx)("span", {
+function Ot({ getHass: e, rooms: t, receivers: n, suggested: r }) {
+	let [i, a] = (0, d.useState)(null), [o, s] = (0, d.useState)(!1), c = n.length > 1;
+	return /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
+		/* @__PURE__ */ (0, p.jsxs)("div", {
+			className: "settings-group",
+			children: [
+				(t ?? []).map((e) => /* @__PURE__ */ (0, p.jsxs)("button", {
+					className: "settings-row link",
+					onClick: () => a(e.id),
+					children: [
+						/* @__PURE__ */ (0, p.jsx)("span", {
 							className: "device-icon",
-							children: /* @__PURE__ */ (0, p.jsx)(m, { name: "auto-fix" })
-						}), /* @__PURE__ */ (0, p.jsxs)("div", {
+							children: /* @__PURE__ */ (0, p.jsx)(m, { name: "home-thermometer-outline" })
+						}),
+						/* @__PURE__ */ (0, p.jsxs)("div", {
 							className: "settings-text",
-							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: t?.length ? "Add rooms from your areas" : "Set up rooms from your areas" }), /* @__PURE__ */ (0, p.jsxs)("span", {
+							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: e.name }), /* @__PURE__ */ (0, p.jsx)("span", {
 								className: "muted small",
 								children: [
-									l,
-									" area",
-									l === 1 ? " has" : "s have",
-									" Hive valves that aren't in a room yet"
-								]
+									`${e.valves.length} valve${e.valves.length === 1 ? "" : "s"}`,
+									e.sensor_name ?? "temperature from the valves",
+									c ? `heated by ${e.receiver_name}` : null
+								].filter(Boolean).join(" · ")
 							})]
+						}),
+						/* @__PURE__ */ (0, p.jsx)(m, {
+							name: "chevron-right",
+							className: "settings-chevron"
+						})
+					]
+				}, e.id)),
+				r > 0 && /* @__PURE__ */ (0, p.jsxs)("button", {
+					className: "settings-row link add",
+					onClick: () => s(!0),
+					children: [/* @__PURE__ */ (0, p.jsx)("span", {
+						className: "device-icon",
+						children: /* @__PURE__ */ (0, p.jsx)(m, { name: "auto-fix" })
+					}), /* @__PURE__ */ (0, p.jsxs)("div", {
+						className: "settings-text",
+						children: [/* @__PURE__ */ (0, p.jsx)("span", { children: t?.length ? "Add rooms from your areas" : "Set up rooms from your areas" }), /* @__PURE__ */ (0, p.jsxs)("span", {
+							className: "muted small",
+							children: [
+								r,
+								" area",
+								r === 1 ? " has" : "s have",
+								" Hive valves that aren't in a room yet"
+							]
 						})]
-					}),
-					/* @__PURE__ */ (0, p.jsxs)("button", {
-						className: "settings-row link add",
-						onClick: () => o("new"),
-						children: [/* @__PURE__ */ (0, p.jsx)("span", {
-							className: "device-icon",
-							children: /* @__PURE__ */ (0, p.jsx)(m, { name: "plus" })
-						}), /* @__PURE__ */ (0, p.jsxs)("div", {
-							className: "settings-text",
-							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Add a room" }), /* @__PURE__ */ (0, p.jsx)("span", {
-								className: "muted small",
-								children: "Pick its valves, and a room sensor if you have one."
-							})]
+					})]
+				}),
+				/* @__PURE__ */ (0, p.jsxs)("button", {
+					className: "settings-row link add",
+					onClick: () => a("new"),
+					children: [/* @__PURE__ */ (0, p.jsx)("span", {
+						className: "device-icon",
+						children: /* @__PURE__ */ (0, p.jsx)(m, { name: "plus" })
+					}), /* @__PURE__ */ (0, p.jsxs)("div", {
+						className: "settings-text",
+						children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "Add a room" }), /* @__PURE__ */ (0, p.jsx)("span", {
+							className: "muted small",
+							children: "Pick its valves, and a room sensor if you have one."
 						})]
-					})
-				]
-			}),
-			s && /* @__PURE__ */ (0, p.jsx)(_t, {
-				getHass: e,
-				onDone: () => c(!1)
-			}),
-			a && /* @__PURE__ */ (0, p.jsx)(dt, {
-				getHass: e,
-				room: a === "new" ? void 0 : t?.find((e) => e.id === a),
-				onDone: () => o(null)
-			})
-		]
-	});
+					})]
+				})
+			]
+		}),
+		o && /* @__PURE__ */ (0, p.jsx)(_t, {
+			getHass: e,
+			onDone: () => s(!1)
+		}),
+		i && /* @__PURE__ */ (0, p.jsx)(dt, {
+			getHass: e,
+			room: i === "new" ? void 0 : t?.find((e) => e.id === i),
+			onDone: () => a(null)
+		})
+	] });
 }
-var Et = (e) => e < 60 ? `${e} min` : e % 60 ? `${Math.floor(e / 60)} h ${e % 60} min` : `${e / 60} h`, Dt = [
+var kt = (e) => e < 60 ? `${e} min` : e % 60 ? `${Math.floor(e / 60)} h ${e % 60} min` : `${e / 60} h`, At = [
 	15,
 	30,
 	45,
@@ -12690,7 +12801,7 @@ var Et = (e) => e < 60 ? `${e} min` : e % 60 ? `${Math.floor(e / 60)} h ${e % 60
 	240,
 	360
 ];
-function Ot({ getHass: e, device: t, channel: n, info: r }) {
+function jt({ getHass: e, device: t, channel: n, info: r }) {
 	let [i, a] = (0, d.useState)(null), o = (0, d.useRef)(void 0), s = i ?? r;
 	if (!s) return null;
 	let c = (r, i) => {
@@ -12707,8 +12818,8 @@ function Ot({ getHass: e, device: t, channel: n, info: r }) {
 			}).finally(() => a(null));
 		}, 800);
 	}, l = (e) => {
-		let t = Dt.findIndex((e) => e >= s.boost_minutes), n = t < 0 ? Dt.length - 1 : t;
-		return Dt[Math.min(Dt.length - 1, Math.max(0, n + e))];
+		let t = At.findIndex((e) => e >= s.boost_minutes), n = t < 0 ? At.length - 1 : t;
+		return At[Math.min(At.length - 1, Math.max(0, n + e))];
 	}, u = n === "water";
 	return /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [/* @__PURE__ */ (0, p.jsxs)("div", {
 		className: "settings-row",
@@ -12726,12 +12837,12 @@ function Ot({ getHass: e, device: t, channel: n, info: r }) {
 			}),
 			/* @__PURE__ */ (0, p.jsxs)("div", {
 				className: "settings-controls",
-				children: [/* @__PURE__ */ (0, p.jsx)(jt, {
+				children: [/* @__PURE__ */ (0, p.jsx)(Pt, {
 					label: "How long",
-					value: Et(s.boost_minutes),
+					value: kt(s.boost_minutes),
 					onLower: () => c("boost_minutes", l(-1)),
 					onRaise: () => c("boost_minutes", l(1))
-				}), !u && /* @__PURE__ */ (0, p.jsx)(jt, {
+				}), !u && /* @__PURE__ */ (0, p.jsx)(Pt, {
 					label: "Temperature",
 					value: `${s.boost_temperature.toFixed(1)}°`,
 					onLower: () => c("boost_temperature", Math.max(5, s.boost_temperature - .5)),
@@ -12755,7 +12866,7 @@ function Ot({ getHass: e, device: t, channel: n, info: r }) {
 			}),
 			/* @__PURE__ */ (0, p.jsx)("div", {
 				className: "settings-controls",
-				children: /* @__PURE__ */ (0, p.jsx)(jt, {
+				children: /* @__PURE__ */ (0, p.jsx)(Pt, {
 					value: `${s.frost_temperature.toFixed(1)}°`,
 					onLower: () => c("frost_temperature", Math.max(5, s.frost_temperature - .5)),
 					onRaise: () => c("frost_temperature", Math.min(16, s.frost_temperature + .5))
@@ -12764,7 +12875,7 @@ function Ot({ getHass: e, device: t, channel: n, info: r }) {
 		]
 	})] });
 }
-var kt = {
+var Mt = {
 	warm: "On. The rooms are warm.",
 	no_rooms: "On, but no room has recent valve readings.",
 	stopped: "Stopped for now: it starts again once the rooms are warm.",
@@ -12775,8 +12886,8 @@ var kt = {
 	preheat: "On. Pre-heating comes first.",
 	waiting: "On. The boiler rests a few minutes between requests."
 };
-function At({ getHass: e, device: t, info: n }) {
-	let { busy: r, result: i, send: a } = S(e, t.entry_id, "heat"), o = n.enabled ? n.active ? `On. Heating for ${D(n.rooms)} now.` : kt[n.reason ?? ""] ?? "On." : "When a room this receiver heats is cold, or one of its valves is heating, the heating comes on for it. Each request lasts 30 min at a time, so it stops by itself if Home Assistant does.", s = (e, t, n) => /* @__PURE__ */ (0, p.jsx)("div", {
+function Nt({ getHass: e, device: t, info: n }) {
+	let { busy: r, result: i, send: a } = S(e, t.entry_id, "heat"), o = n.enabled ? n.active ? `On. Heating for ${D(n.rooms)} now.` : Mt[n.reason ?? ""] ?? "On." : "When a room this receiver heats is cold, or one of its valves is heating, the heating comes on for it. Each request lasts 30 min at a time, so it stops by itself if Home Assistant does.", s = (e, t, n) => /* @__PURE__ */ (0, p.jsx)("div", {
 		className: "segmented",
 		role: "radiogroup",
 		"aria-label": n,
@@ -12839,8 +12950,8 @@ function At({ getHass: e, device: t, info: n }) {
 		})
 	] });
 }
-function jt({ label: e, value: t, onLower: n, onRaise: r, hold: i }) {
-	let a = Mt(n, i), o = Mt(r, i);
+function Pt({ label: e, value: t, onLower: n, onRaise: r, hold: i }) {
+	let a = Ft(n, i), o = Ft(r, i);
 	return /* @__PURE__ */ (0, p.jsxs)("div", {
 		className: "adjust",
 		children: [e && /* @__PURE__ */ (0, p.jsx)("span", {
@@ -12869,7 +12980,7 @@ function jt({ label: e, value: t, onLower: n, onRaise: r, hold: i }) {
 		})]
 	});
 }
-function Mt(e, t) {
+function Ft(e, t) {
 	let n = (0, d.useRef)(e);
 	n.current = e;
 	let r = (0, d.useRef)(void 0), i = () => window.clearTimeout(r.current);
@@ -12892,14 +13003,14 @@ function Mt(e, t) {
 	} : { onClick: () => e(0) };
 }
 // src/Onboarding.tsx
-var Nt = {
+var It = {
 	rooms: "Your rooms",
 	demand: "Rooms call for heat",
 	tidy: "Tidy up duplicate entities",
 	outside: "Outside temperature",
 	done: "You're all set"
 };
-function Pt({ getHass: e, devices: t, status: n, onDone: r }) {
+function Lt({ getHass: e, devices: t, status: n, onDone: r }) {
 	let i = t.filter((e) => e.channels.includes("heat")), a = [
 		"rooms",
 		...i.length ? ["demand"] : [],
@@ -12925,17 +13036,17 @@ function Pt({ getHass: e, devices: t, status: n, onDone: r }) {
 					"aria-hidden": "true",
 					children: a.map((e, t) => /* @__PURE__ */ (0, p.jsx)("i", { className: t === o ? "on" : t < o ? "past" : "" }, e))
 				}),
-				/* @__PURE__ */ (0, p.jsx)("h2", { children: Nt[c] }),
+				/* @__PURE__ */ (0, p.jsx)("h2", { children: It[c] }),
 				/* @__PURE__ */ (0, p.jsxs)("div", {
 					className: "onboarding-body",
 					children: [
-						c === "rooms" && /* @__PURE__ */ (0, p.jsx)(Ft, { getHass: e }),
+						c === "rooms" && /* @__PURE__ */ (0, p.jsx)(Rt, { getHass: e }),
 						c === "demand" && /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [/* @__PURE__ */ (0, p.jsx)("p", {
 							className: "muted",
 							children: "Lets a cold room bring the heating on even when the receiver's own thermostat is warm enough. Off unless you turn it on."
 						}), /* @__PURE__ */ (0, p.jsx)("div", {
 							className: "settings-group",
-							children: i.map((t) => n[t.entry_id]?.heat?.demand ? /* @__PURE__ */ (0, p.jsx)(At, {
+							children: i.map((t) => n[t.entry_id]?.heat?.demand ? /* @__PURE__ */ (0, p.jsx)(Nt, {
 								getHass: e,
 								device: t,
 								info: n[t.entry_id].heat.demand
@@ -12944,12 +13055,12 @@ function Pt({ getHass: e, devices: t, status: n, onDone: r }) {
 						c === "tidy" && /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [/* @__PURE__ */ (0, p.jsx)("p", {
 							className: "muted",
 							children: "ZHA or Zigbee2MQTT makes its own thermostat for the receiver and for each valve."
-						}), /* @__PURE__ */ (0, p.jsx)(xt, {
+						}), /* @__PURE__ */ (0, p.jsx)(wt, {
 							getHass: e,
 							bare: !0,
 							empty: "Nothing to tidy up: no duplicates found."
 						})] }),
-						c === "outside" && /* @__PURE__ */ (0, p.jsx)(It, { getHass: e }),
+						c === "outside" && /* @__PURE__ */ (0, p.jsx)(zt, { getHass: e }),
 						c === "done" && /* @__PURE__ */ (0, p.jsxs)("p", {
 							className: "muted",
 							children: [
@@ -12982,7 +13093,7 @@ function Pt({ getHass: e, devices: t, status: n, onDone: r }) {
 		})
 	});
 }
-function Ft({ getHass: e }) {
+function Rt({ getHass: e }) {
 	let [t, n] = (0, d.useState)(null), [r, i] = (0, d.useState)(0), [a, o] = (0, d.useState)(!1), [s, c] = (0, d.useState)(""), l = () => e().callWS({ type: "hive_local/rooms/suggest" }).then((e) => n(e.rooms.length)).catch((e) => c(x(e)));
 	return (0, d.useEffect)(() => {
 		l(), e().callWS({ type: "hive_local/rooms/valves" }).then((e) => i(new Set(e.valves.map((e) => e.room).filter(Boolean)).size)).catch(() => {});
@@ -13027,7 +13138,7 @@ function Ft({ getHass: e }) {
 		})
 	] });
 }
-function It({ getHass: e }) {
+function zt({ getHass: e }) {
 	let [t, n] = (0, d.useState)(null), [r, i] = (0, d.useState)("");
 	(0, d.useEffect)(() => {
 		e().callWS({ type: "hive_local/settings" }).then(n).catch((e) => i(x(e)));
@@ -13082,7 +13193,7 @@ function It({ getHass: e }) {
 	] });
 }
 // src/RoomSchedule.tsx
-var Lt = {
+var Bt = {
 	max_transitions: 6,
 	heat_min: 5,
 	heat_max: 32,
@@ -13090,14 +13201,14 @@ var Lt = {
 	boost_max_minutes: 360,
 	water_on: 22,
 	water_off: 1
-}, Rt = (e) => e[0].toUpperCase() + e.slice(1, 3);
-function zt(e) {
+}, Vt = (e) => e[0].toUpperCase() + e.slice(1, 3);
+function Ht(e) {
 	if (e == null) return "its clock isn't set";
 	let t = Math.abs(e);
 	return `its clock is ${t < 3600 ? `${Math.round(t / 60)} min` : t < 86400 ? `${Math.round(t / 360) / 10} hours` : t < 5184e3 ? `${Math.round(t / 86400)} days` : `${Math.round(t / 3155760) / 10} years`} ${e < 0 ? "behind" : "ahead"}`;
 }
-function Bt({ getHass: e, room: t, onClose: n, page: r }) {
-	let [i, a] = (0, d.useState)([]), [o, s] = (0, d.useState)([]), [c, l] = (0, d.useState)(Lt);
+function Ut({ getHass: e, room: t, onClose: n, page: r }) {
+	let [i, a] = (0, d.useState)([]), [o, s] = (0, d.useState)([]), [c, l] = (0, d.useState)(Bt);
 	(0, d.useEffect)(() => {
 		let e = (e) => !r && e.key === "Escape" && n?.();
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
@@ -13113,19 +13224,19 @@ function Bt({ getHass: e, room: t, onClose: n, page: r }) {
 				room_id: t.id
 			});
 			a(n.valves), s(n.differs), l({
-				...Lt,
+				...Bt,
 				...n.limits
 			});
 			let r = n.limits.frost;
 			if (r == null) return n;
-			let i = 0, o = Object.fromEntries(Object.entries(n.schedule).map(([e, t]) => [e, (t ?? []).map((e) => e.setpoint <= Lt.heat_min && e.setpoint !== r ? (i++, {
+			let i = 0, o = Object.fromEntries(Object.entries(n.schedule).map(([e, t]) => [e, (t ?? []).map((e) => e.setpoint <= Bt.heat_min && e.setpoint !== r ? (i++, {
 				...e,
 				setpoint: r
 			}) : e)]));
 			return i ? {
 				...n,
 				edited: o,
-				note: `Off used to keep the valves at ${Lt.heat_min}°; it's now frost protection, ${r}°. Save to write the change to the valves.`
+				note: `Off used to keep the valves at ${Bt.heat_min}°; it's now frost protection, ${r}°. Save to write the change to the valves.`
 			} : n;
 		},
 		write: async (n) => {
@@ -13133,7 +13244,7 @@ function Bt({ getHass: e, room: t, onClose: n, page: r }) {
 				type: "hive_local/rooms/schedule/set",
 				room_id: t.id,
 				schedule: n
-			}), i = _.filter((e) => e in r.schedule).map(Rt).join(", "), a = r.valves.filter((e) => e.clock?.set).map((e) => e.name), o = r.valves.filter((e) => e.error), s = [o.length ? `Wrote ${i} to ${r.valves.length - o.length} of ${r.valves.length} valves. ${o.map((e) => `${e.name}: ${e.error}`).join(" ")}` : `Wrote ${i} to ${r.valves.length === 1 ? "the valve" : `all ${r.valves.length} valves`}. Read back to confirm they kept it.`, a.length ? `Set the clock on ${a.join(", ")}.` : ""];
+			}), i = _.filter((e) => e in r.schedule).map(Vt).join(", "), a = r.valves.filter((e) => e.clock?.set).map((e) => e.name), o = r.valves.filter((e) => e.error), s = [o.length ? `Wrote ${i} to ${r.valves.length - o.length} of ${r.valves.length} valves. ${o.map((e) => `${e.name}: ${e.error}`).join(" ")}` : `Wrote ${i} to ${r.valves.length === 1 ? "the valve" : `all ${r.valves.length} valves`}. Read back to confirm they kept it.`, a.length ? `Set the clock on ${a.join(", ")}.` : ""];
 			return {
 				schedule: r.schedule,
 				note: s.filter(Boolean).join(" "),
@@ -13145,9 +13256,9 @@ function Bt({ getHass: e, room: t, onClose: n, page: r }) {
 		t.id,
 		t.mode
 	]), f = [];
-	for (let e of i) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${zt(e.clock.offset)}. It's set automatically, or when you save.`);
+	for (let e of i) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${Ht(e.clock.offset)}. It's set automatically, or when you save.`);
 	let h = t.mode === "schedule" ? i.filter((e) => e.schedule_mode === !1) : [];
-	h.length && f.push(`${h.map((e) => e.name).join(", ")} ${h.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`), o.length && i.length > 1 && f.push(`The valves have different times on ${o.map(Rt).join(", ")}. This shows ${i.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
+	h.length && f.push(`${h.map((e) => e.name).join(", ")} ${h.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`), o.length && i.length > 1 && f.push(`The valves have different times on ${o.map(Vt).join(", ")}. This shows ${i.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
 	let g = /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
 		r ? null : /* @__PURE__ */ (0, p.jsxs)("div", {
 			className: "room-schedule-head",
@@ -13203,7 +13314,7 @@ function Bt({ getHass: e, room: t, onClose: n, page: r }) {
 	});
 }
 // src/RoomPage.tsx
-var Vt = [
+var Wt = [
 	{
 		id: "control",
 		label: "Control"
@@ -13217,7 +13328,7 @@ var Vt = [
 		label: "History"
 	}
 ];
-function Ht({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, onTab: o, onBack: s }) {
+function Gt({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, onTab: o, onBack: s }) {
 	let [c, l] = (0, d.useState)(null), [u, f] = (0, d.useState)(!1);
 	(0, d.useEffect)(() => {
 		let n = e().connection.subscribeMessage((e) => {
@@ -13256,7 +13367,7 @@ function Ht({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 			/* @__PURE__ */ (0, p.jsx)("div", {
 				className: "page-tabs",
 				role: "tablist",
-				children: Vt.map((e) => /* @__PURE__ */ (0, p.jsx)("button", {
+				children: Wt.map((e) => /* @__PURE__ */ (0, p.jsx)("button", {
 					role: "tab",
 					"aria-selected": e.id === a,
 					className: e.id === a ? "on" : "",
@@ -13285,7 +13396,7 @@ function Ht({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 			] }),
 			h && /* @__PURE__ */ (0, p.jsx)("div", {
 				hidden: a !== "schedule",
-				children: /* @__PURE__ */ (0, p.jsx)(Bt, {
+				children: /* @__PURE__ */ (0, p.jsx)(Ut, {
 					getHass: e,
 					room: c,
 					page: !0
@@ -13300,7 +13411,7 @@ function Ht({ getHass: e, roomId: t, devices: n, status: r, limits: i, tab: a, o
 	});
 }
 // src/App.tsx
-var Ut = [
+var Kt = [
 	{
 		id: "overview",
 		label: "Overview",
@@ -13322,7 +13433,7 @@ var Ut = [
 		icon: "tune-variant"
 	}
 ];
-function Wt({ getHass: e, narrow: t, onToggleMenu: n }) {
+function qt({ getHass: e, narrow: t, onToggleMenu: n }) {
 	let [r, i] = (0, d.useState)([]), [a, o] = (0, d.useState)(null), [s, c] = (0, d.useState)({}), [l, u] = (0, d.useState)("overview"), [f, h] = (0, d.useState)(null), [_, v] = (0, d.useState)("control"), [y, b] = (0, d.useState)(null), [S, C] = (0, d.useState)(""), [w, T] = (0, d.useState)(!1);
 	(0, d.useEffect)(() => {
 		e().callWS({ type: "hive_local/devices" }).then((e) => {
@@ -13362,7 +13473,7 @@ function Wt({ getHass: e, narrow: t, onToggleMenu: n }) {
 					/* @__PURE__ */ (0, p.jsx)("nav", {
 						className: "tabs",
 						role: "tablist",
-						children: Ut.map((e) => /* @__PURE__ */ (0, p.jsxs)("button", {
+						children: Kt.map((e) => /* @__PURE__ */ (0, p.jsxs)("button", {
 							role: "tab",
 							"aria-selected": e.id === l,
 							className: e.id === l ? "on" : "",
@@ -13391,7 +13502,7 @@ function Wt({ getHass: e, narrow: t, onToggleMenu: n }) {
 					tab: _,
 					onTab: v,
 					onBack: () => h(null)
-				}, `${f.entry}-${f.channel}`) : y ? /* @__PURE__ */ (0, p.jsx)(Ht, {
+				}, `${f.entry}-${f.channel}`) : y ? /* @__PURE__ */ (0, p.jsx)(Gt, {
 					getHass: e,
 					roomId: y,
 					devices: r,
@@ -13428,7 +13539,7 @@ function Wt({ getHass: e, narrow: t, onToggleMenu: n }) {
 					})
 				] })
 			] }),
-			w && r.length > 0 && /* @__PURE__ */ (0, p.jsx)(Pt, {
+			w && r.length > 0 && /* @__PURE__ */ (0, p.jsx)(Lt, {
 				getHass: e,
 				devices: r,
 				status: s,
@@ -13443,7 +13554,7 @@ function Wt({ getHass: e, narrow: t, onToggleMenu: n }) {
 	});
 }
 // src/styles.ts
-var Gt = "\n:host {\n  /* One accent for everything that's on or active (heating, hot water, boosting, the selected tab):\n     HA's heating orange. Heating and hot water share it. */\n  --hl-brand: var(--state-climate-heat-color, #ff8100);\n  --hl-heat: var(--hl-brand);\n  /* Main buttons and selected chips use the accent too, not HA's blue. */\n  --hl-accent: var(--hl-brand);\n  --hl-water: var(--hl-brand);\n  --hl-idle: var(--secondary-text-color, #727272);\n  --hl-off: var(--disabled-text-color, #9e9e9e);\n  --hl-off-fill: color-mix(in srgb, var(--secondary-text-color, #888) 18%, transparent);\n  --hl-radius: 18px;\n  --hl-soft: color-mix(in srgb, var(--primary-text-color, #000) 6%, transparent);\n  display: block; height: 100%;\n  background: var(--primary-background-color);\n  color: var(--primary-text-color);\n  font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, sans-serif));\n  -webkit-font-smoothing: antialiased;\n}\n* { box-sizing: border-box; }\n.panel { min-height: 100%; background: var(--primary-background-color); }\n.icon-wrap { display: inline-flex; align-items: center; justify-content: center; line-height: 0; --mdc-icon-size: 20px; }\n.spacer { flex: 1; }\n.muted { color: var(--secondary-text-color); font-size: 14px; }\n.small { font-size: 12px; }\n\n/* Header: logo and title, with the tabs inline beside them (they wrap to a row of their own when there's no room) */\nheader { position: sticky; top: 0; z-index: 2; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); border-bottom: var(--app-header-border-bottom, none); }\n/* In the companion app HA already places the panel below the status bar / Dynamic Island,\n   leaving that strip in its own colour. Paint the header's colour up into it, as HA's own\n   top bars reach it. Nothing shows where there's no safe area (desktop, browsers). */\nheader::before { content: \"\"; position: absolute; left: 0; right: 0; bottom: 100%; height: env(safe-area-inset-top, 0px); background: inherit; pointer-events: none; }\n.toolbar-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: 20px; min-height: 56px; padding: 0 16px; }\n.brand { display: flex; align-items: center; gap: 10px; height: 56px; flex: none; }\n.toolbar-row h1 { font-size: 20px; font-weight: 400; margin: 0; white-space: nowrap; }\n.logo-mark { display: block; flex: none; }\n.empty-state .logo-mark { opacity: .9; }\n.toolbar-row .menu { background: transparent; border: 0; color: inherit; padding: 8px; margin-left: -8px; margin-right: -10px; border-radius: 50%; }\n.toolbar-row .menu:hover { background: rgba(255,255,255,.12); }\n/* Pills. flex-shrink 0: when they don't fit beside the logo, the tabs wrap onto their own row instead of squashing. */\n.tabs { display: flex; align-items: center; gap: 4px; flex: 1 0 auto; padding: 10px 0; margin: 0 -8px 0 -4px; overflow-x: auto; scrollbar-width: none; }\n.tabs::-webkit-scrollbar { display: none; }\n.tabs button { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: inherit; opacity: .75; padding: 0 14px; font-weight: 500; letter-spacing: .01em; }\n.tabs button:hover:not(:disabled) { opacity: .95; background: color-mix(in srgb, currentColor 7%, transparent); }\n.tabs button:active:not(:disabled) { transform: none; }\n.tabs button.on, .tabs button.on:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, currentColor 13%, transparent); }\n.tabs .icon-wrap { --mdc-icon-size: 18px; }\n\nmain { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }\n.stack { display: flex; flex-direction: column; gap: 16px; }\n\n/* Cards */\n.card { background: var(--card-background-color); border-radius: var(--hl-radius); border: 1px solid var(--divider-color); padding: 18px; display: flex; flex-direction: column; gap: 14px; }\n.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }\n.title { display: flex; align-items: center; gap: 12px; }\n.title-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; --mdc-icon-size: 22px; color: var(--secondary-text-color); background: var(--hl-soft); }\n.card.heat { --hl-accent: var(--hl-heat); }\n.card.water { --hl-accent: var(--hl-water); }\nh2 { font-size: 18px; font-weight: 500; margin: 0; }\nh3 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--secondary-text-color); margin: 6px 0 -4px; }\n\n/* Controls */\nbutton { font: inherit; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; transition: background .15s, border-color .15s, opacity .15s, transform .1s; }\nbutton:hover:not(:disabled) { background: var(--hl-soft); }\nbutton:active:not(:disabled) { transform: scale(.98); }\nbutton:disabled { opacity: .45; cursor: default; }\nbutton:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\nbutton.primary { background: var(--hl-accent, var(--primary-color)); color: var(--text-primary-color, #fff); border-color: transparent; }\nbutton.primary:hover:not(:disabled) { background: var(--hl-accent, var(--primary-color)); filter: brightness(1.08); }\nbutton.ghost { border-color: transparent; background: transparent; color: var(--secondary-text-color); padding-right: 6px; }\nbutton.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; }\nbutton.danger { color: var(--error-color); border-color: transparent; background: transparent; }\nselect, input[type=time], input[type=text] { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; }\n.toolbar, .actions, .inline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.inline-row { gap: 12px; }\n\n.segmented { display: inline-flex; padding: 3px; gap: 3px; border-radius: 12px; background: var(--hl-soft); }\n.segmented.full { display: flex; }\n.segmented.full button { flex: 1; }\n.segmented button { border: 0; border-radius: 9px; background: transparent; padding: 7px 12px; color: var(--secondary-text-color); }\n.segmented button.on { background: var(--card-background-color); color: var(--primary-text-color); font-weight: 500; }\n.segmented .raw { padding: 7px 10px; }\n\n.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); white-space: nowrap; }\n.chip .icon-wrap { --mdc-icon-size: 14px; }\n.chip.mode-boost { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.water .chip.mode-boost { background: color-mix(in srgb, var(--hl-water) 16%, transparent); color: var(--hl-water); }\n.chip.unsaved { background: color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent); color: var(--warning-color, #ffa600); }\n.channel-switch { align-self: flex-start; }\n.channel-switch .icon-wrap { --mdc-icon-size: 18px; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; }\n.chip-btn { border-radius: 999px; padding: 6px 14px; }\n.chip-btn.on { background: color-mix(in srgb, var(--hl-accent, var(--primary-color)) 16%, transparent); border-color: var(--hl-accent, var(--primary-color)); color: var(--hl-accent, var(--primary-color)); font-weight: 500; }\n\n.status { padding: 10px 14px; border-radius: 10px; font-size: 14px; background: var(--hl-soft); }\n.status.ok { background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }\n.status.error { background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); color: var(--error-color); }\n.status.busy { opacity: .8; }\n\n.empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 16px; color: var(--secondary-text-color); }\n.empty-state .icon-wrap { --mdc-icon-size: 48px; opacity: .5; }\n\n/* Overview: quick actions, filter pills and device cards */\n.home { display: flex; flex-direction: column; gap: 12px; }\n.home-section { font-size: 19px; font-weight: 700; letter-spacing: -.01em; text-transform: none; letter-spacing: 0; color: var(--primary-text-color); margin: 6px 0 0; }\n.quick { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }\n.quick::-webkit-scrollbar { display: none; }\n.quick-action { flex: none; padding: 0; gap: 0; border-radius: 14px; overflow: hidden; align-items: stretch; background: var(--card-background-color); }\n.quick-icon { padding-left: 14px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); }\n.quick-icon .icon-wrap { --mdc-icon-size: 22px; }\n.quick-label { padding: 14px 16px 14px 10px; white-space: nowrap; }\n.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }\n.pills::-webkit-scrollbar { display: none; }\n.pill { flex: none; border-radius: 999px; padding: 8px 16px; background: var(--card-background-color); }\n.pill .icon-wrap { --mdc-icon-size: 18px; }\n.pill.on, .pill.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; border-color: transparent; font-weight: 500; }\n/* Cards in a row share its height. */\n.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: stretch; }\n.card.device { padding: 0; gap: 0; overflow: hidden; height: 100%; }\n.device-head { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px; cursor: pointer; outline: none; transition: background .15s; }\n.device-head:hover { background: color-mix(in srgb, var(--primary-text-color) 3%, transparent); }\n.device-head:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }\n.device-row { display: flex; align-items: center; gap: 12px; }\n/* Our own icon tile: a rounded square with the logo's warm gradient (not a diamond). */\n/* Icons: grey, in a shaded rounded box. */\n.device-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); background: var(--hl-soft); }\n.device-icon .icon-wrap { --mdc-icon-size: 22px; }\n.device-name { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 17px; font-weight: 500; }\n.device-name .small { font-weight: 400; }\n.device-status { font-size: 14px; color: var(--secondary-text-color); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }\n.device-status b { color: var(--primary-text-color); font-weight: 600; }\n.status-icon { --mdc-icon-size: 18px; color: var(--hl-heat); }\n.water .status-icon { color: var(--hl-water); }\n.device-big { flex: 1; font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: auto 1fr; }\n.device-big span { font-size: 30px; line-height: 1.1; }\n.device-big small { grid-column: 1 / -1; font-size: 13px; letter-spacing: 0; color: var(--secondary-text-color); margin-top: 4px; font-weight: 400; }\n.device-action { min-width: 120px; height: 50px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 500; color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.device-action:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 20%, transparent); }\n.device-action.boosting, .device-action.boosting:hover:not(:disabled) { color: #fff; background: var(--hl-accent); }\n.status-icon.done { color: var(--success-color, #43a047); }\n.status-icon.away { color: var(--secondary-text-color); }\n.stop-square { width: 16px; height: 16px; border-radius: 3px; background: currentColor; }\n.device.heat { --hl-accent: var(--hl-heat); }\n.device.water { --hl-accent: var(--hl-water); }\n.device-name .warn { color: var(--warning-color, #ffa600); font-weight: 500; }\n\n\n.device-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 16px; border-top: 1px solid var(--divider-color); }\n.schedule-link { align-self: center; }\n\n/* Boost sheet: slides up from the bottom on phones, a centred dialog on wider screens */\n.sheet-backdrop { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); animation: hl-fade .15s ease-out; }\n.sheet { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; padding: 14px 20px 18px; border-radius: 24px; background: var(--card-background-color); color: var(--primary-text-color); }\n.sheet.heat { --hl-accent: var(--hl-heat); }\n.sheet.water { --hl-accent: var(--hl-water); }\n.sheet-handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--divider-color); }\n.sheet-title { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }\n.sheet-title h2 { font-size: 24px; }\n.sheet-field { display: flex; flex-direction: column; gap: 10px; }\n.sheet-label { font-size: 14px; color: var(--secondary-text-color); }\n.sheet-temp { display: flex; align-items: center; gap: 12px; }\n.sheet-step { width: 52px; height: 52px; flex: none; border-color: var(--divider-color); }\n.sheet-step .icon-wrap { --mdc-icon-size: 24px; }\n.sheet-temp-value { flex: 1; text-align: center; padding: 14px 0; border-radius: 18px; color: #fff; font-size: 44px; font-weight: 300; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #FF9F43, #F0532B); }\n.sheet-lengths { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }\n.sheet-lengths button { height: 46px; padding: 0 6px; border-radius: 12px; }\n.sheet-lengths button.on, .sheet-lengths button.on:hover:not(:disabled) { background: var(--hl-accent); border-color: transparent; color: #fff; font-weight: 500; }\n.sheet-live { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 8px 0; }\n.sheet-live .icon-wrap { --mdc-icon-size: 22px; color: var(--secondary-text-color); }\n.sheet-go { height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; color: #fff; background: var(--hl-accent); }\n.sheet-go:hover:not(:disabled) { background: var(--hl-accent); filter: brightness(1.06); }\n.sheet-go.stop { color: var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent); }\n.sheet-cancel { align-self: center; padding: 8px 16px; font-size: 15px; }\n@keyframes hl-fade { from { opacity: 0; } }\n@keyframes hl-rise { from { transform: translateY(40px); opacity: 0; } }\n\n/* Device controls (opened from a card) */\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }\n.channel { gap: 16px; }\n.holiday-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--hl-soft); }\n.holiday-row > .icon-wrap { --mdc-icon-size: 20px; color: var(--secondary-text-color); }\n.holiday-text { flex: 1; }\n.holiday-row > button { padding: 6px 12px; }\n.target-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; }\n.target-text { display: flex; flex-direction: column; gap: 2px; }\n.target-label { font-size: 16px; font-weight: 500; }\n.target-control { display: inline-flex; align-items: center; gap: 6px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.target-btn { width: 44px; height: 44px; background: var(--card-background-color); }\n.target-btn .icon-wrap { --mdc-icon-size: 22px; }\n.target-value { min-width: 76px; text-align: center; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }\n.target-value.pending { color: var(--hl-heat); }\n.card-actions { display: flex; align-items: center; gap: 8px; }\n\n.stepper { background: var(--card-background-color); }\n.stepper { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: 999px; background: var(--hl-soft); }\n.stepper button.round { border-color: transparent; background: transparent; width: 32px; height: 32px; }\n.stepper button.round:hover { background: var(--card-background-color); }\n.stepper-value { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }\n\n/* Schedule: a status line, a strip of day circles, and the day's time slots */\n.sched { display: flex; flex-direction: column; gap: 14px; position: relative; padding-bottom: 72px; }\n\n.sched-head { position: relative; display: flex; flex-direction: column; gap: 10px; }\n.sched-status { margin: 0; font-size: 14px; }\n/* Read, Earlier versions, Profiles and Copy: one row of labelled pills under the status line that scrolls sideways when it doesn't fit. */\n.sched-tools { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }\n.sched-tools::-webkit-scrollbar { display: none; }\n.sched-tool { flex: none; gap: 6px; padding: 8px 14px 8px 11px; border-radius: 999px; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); font-size: 14px; font-weight: 500; white-space: nowrap; }\n.sched-tool .icon-wrap { --mdc-icon-size: 18px; color: var(--secondary-text-color); }\n.sched-tool:hover:not(:disabled) { background: var(--hl-soft); }\n.sched-tool[aria-expanded=\"true\"] { background: var(--hl-soft); border-color: var(--secondary-text-color); }\n.sched-tools-wrap { position: relative; }\n/* On a phone the row runs to the screen's edges. */\n@media (max-width: 600px) { .sched-tools-wrap { margin: 0 -16px; } .sched-tools { padding: 0 16px; scroll-padding: 0 16px; } }\n/* On a phone the row fades out at an end with more to scroll to, and a grey chevron there scrolls it along. */\n.sched-tools.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); }\n.sched-tools.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); }\n.sched-tools.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); }\n.sched-more { position: absolute; top: 0; bottom: 0; z-index: 1; width: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--secondary-text-color); }\n.sched-more .icon-wrap { --mdc-icon-size: 26px; }\n.sched-more.right { right: 0; justify-content: flex-end; padding-right: 10px; }\n.sched-more.left { left: 0; justify-content: flex-start; padding-left: 10px; }\n.sched-more:hover:not(:disabled) { background: none; color: var(--primary-text-color); }\n/* The menu hangs off the head, not the pill, so the scrolling row doesn't clip it. */\n.sched-copy { display: contents; }\n.sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }\n.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }\n.sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }\n.sched-menu button:hover:not(:disabled) { background: var(--hl-soft); }\n.sched-days { display: flex; justify-content: space-between; gap: 4px; padding: 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.sched-day { position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: transparent; font-size: 18px; font-weight: 500; color: var(--primary-text-color); }\n.sched-day:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.sched-day.today { border-color: var(--hl-brand); color: var(--hl-brand); }\n.sched-day.on, .sched-day.on:hover:not(:disabled) { background: var(--hl-brand); border-color: var(--hl-brand); color: #fff; }\n.sched-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }\n.sched-list { display: flex; flex-direction: column; gap: 4px; }\n.sched-empty { margin: 8px 4px; }\n.slot { justify-content: flex-start; gap: 18px; padding: 10px 8px; border: 0; border-radius: 16px; background: transparent; text-align: left; }\n.slot:hover:not(:disabled) { background: var(--hl-soft); }\n.slot-badge { width: 58px; height: 58px; flex: none; border-radius: 50%; border: 3px solid var(--hl-brand); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }\n.slot-badge.off { border-color: var(--divider-color); color: var(--secondary-text-color); }\n.slot-badge.off .icon-wrap, .slot-badge.add .icon-wrap { --mdc-icon-size: 24px; }\n.slot-badge.add { border: 2px dashed var(--divider-color); color: var(--secondary-text-color); }\n.slot-time { flex: 1; font-size: 20px; font-variant-numeric: tabular-nums; }\n.slot-add .slot-time { font-size: 16px; color: var(--secondary-text-color); }\n.slot-chev { color: var(--secondary-text-color); }\n/* Unwritten changes: a dark bar across the bottom, above the tab bar on phones. */\n.sched-save { position: sticky; bottom: 16px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 16px; background: var(--primary-text-color); color: var(--card-background-color); }\n.sched-save-icon { --mdc-icon-size: 20px; opacity: .8; }\n.sched-undo { border: 0; background: transparent; color: inherit; opacity: .8; padding: 10px 12px; }\n.sched-undo:hover:not(:disabled) { background: color-mix(in srgb, var(--card-background-color) 12%, transparent); opacity: 1; }\n.sched-write { border: 0; border-radius: 12px; padding: 10px 20px; background: var(--hl-brand); color: #fff; font-weight: 600; }\n.sched-write:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.sched-changed { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }\n.fab-wrap { position: fixed; right: 24px; bottom: 24px; z-index: 4; }\n.fab { width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 0; background: var(--hl-brand); color: #fff; }\n.fab:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.fab .icon-wrap { --mdc-icon-size: 26px; }\n.sheet-time { font: inherit; font-size: 28px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; text-align: center; }\n.sheet-note { margin: -6px 0 0; text-align: center; }\n/* Schedule versions and profiles (ScheduleLibrary.tsx). */\n.lib-sheet { max-height: calc(100vh - 32px); overflow-y: auto; gap: 14px; }\n.lib-sheet .sheet-title .muted { max-width: 360px; }\n.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; }\n.lib-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }\n.lib-row + .lib-row { border-top: 1px solid var(--divider-color); }\n.lib-icon { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.lib-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }\n.lib-name { display: flex; align-items: center; gap: 8px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.lib-chip { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); }\n.lib-row > button { flex: none; }\n.lib-empty { margin: 0; text-align: center; }\n.lib-save { display: flex; flex-direction: column; gap: 8px; }\n.lib-save-row { display: flex; gap: 8px; }\n.lib-save-row input { flex: 1; min-width: 0; }\n.room-sheet { max-height: calc(100vh - 32px); overflow-y: auto; }\n.room-sheet .sheet-live .heating { color: var(--hl-heat); }\n.room-sheet-actions { display: flex; justify-content: space-between; align-items: center; }\n.room-sheet-actions .sheet-cancel { align-self: auto; }\n.room-sensor-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: -8px; text-align: center; --mdc-icon-size: 16px; }\n.room-sensor-note.warn { color: var(--warning-color, #ffa600); }\n.sensor-toggle { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }\n.sensor-toggle-main { justify-content: flex-start; gap: 12px; padding: 11px 14px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; text-align: left; }\n.sensor-toggle-main:hover:not(:disabled) { background: transparent; }\n.sensor-toggle .warn { color: var(--warning-color, #ffa600); }\n.room-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; text-align: left; justify-content: flex-start; }\n.room-sheet-row > span:nth-child(2) { flex: 1; }\n.room-sheet-row .icon-wrap { color: var(--secondary-text-color); }\n.room-schedule { max-width: 520px; gap: 14px; }\n.room-schedule-head { display: flex; align-items: center; gap: 10px; }\n.room-schedule-head .page-title { flex: 1; min-width: 0; }\n.room-schedule-head h2 { font-size: 20px; }\n.room-schedule-note { margin: 0; }\n.room-schedule-mode { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color); }\n.room-schedule-mode-text { flex: 1; }\n.room-schedule-mode .icon-wrap { color: var(--secondary-text-color); }\n.room-schedule-notes { margin: 0; padding: 10px 14px 10px 28px; border-radius: 10px; background: color-mix(in srgb, var(--warning-color, #ffa600) 12%, transparent); display: flex; flex-direction: column; gap: 4px; }\n/* In a dialog the save bar sticks to its bottom instead of the page's. */\n.sched.embedded { padding-bottom: 0; }\n.sched.embedded .sched-save { bottom: 0; }\n.valve-count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--hl-brand) 14%, transparent); color: var(--hl-brand); }\n.valve-picker { display: flex; flex-direction: column; gap: 8px; }\n.valve-search { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.valve-search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 0; border: 0; background: transparent; color: var(--primary-text-color); outline: none; }\n.valve-search input::-webkit-search-cancel-button { display: none; }\n.valve-search .round { width: 30px; height: 30px; }\n.valve-search:focus-within { outline: 2px solid var(--primary-color); outline-offset: 0; }\n.valve-list { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; overflow-y: auto; max-height: 300px; overscroll-behavior: contain; }\n.valve-pick { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 10px; }\n.valve-pick + .valve-pick { border-top: 1px solid var(--divider-color); }\n.valve-pick.on { background: color-mix(in srgb, var(--hl-brand) 7%, transparent); }\n.valve-pick-main { flex: 1; min-width: 0; justify-content: flex-start; gap: 12px; padding: 11px 6px 11px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; }\n.valve-pick-main:hover:not(:disabled) { background: transparent; }\n.valve-check { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--divider-color); display: flex; align-items: center; justify-content: center; --mdc-icon-size: 16px; color: #fff; }\n.valve-check.on { background: var(--hl-brand); border-color: var(--hl-brand); }\n.valve-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14.5px; }\n.valve-pick-read { color: var(--secondary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }\n.valve-pick .warn { color: var(--warning-color, #ffa600); }\n.valve-find { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; color: var(--secondary-text-color); --mdc-icon-size: 16px; }\n.valve-find.on, .valve-find.on:disabled { opacity: 1; border-color: var(--hl-brand); color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.setup-intro { text-align: center; margin: -6px 8px 0; line-height: 1.45; }\n.setup-list { display: flex; flex-direction: column; gap: 8px; }\n.setup-room { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--divider-color); border-radius: 14px; padding-bottom: 0; }\n.setup-room.on { border-color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 6%, transparent); }\n.setup-room.on select { margin: 0 14px 12px 48px; }\n.setup-room-main { justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 0; background: transparent; text-align: left; }\n.setup-room-main:hover:not(:disabled) { background: transparent; }\n.setup-room-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 500; }\n.setup-room-text .muted { font-weight: 400; }\n.room-sheet.room-editor h2 { text-align: center; font-size: 22px; }\n.danger-text { color: var(--error-color, #db4437); }\n\n/* Rooms */\n.dot-heating { width: 10px; height: 10px; border-radius: 50%; background: var(--hl-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hl-accent) 20%, transparent); flex: none; }\n.zone { display: flex; flex-direction: column; gap: 10px; }\n.zone h3 { margin: 4px 0 0; }\n/* Room for the + button under the last room / device. */\n.devices-page { padding-bottom: 72px; }\n.add-options { display: flex; flex-direction: column; gap: 8px; }\n.add-option { justify-content: flex-start; gap: 14px; padding: 14px; border-radius: 16px; text-align: left; }\n.add-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }\n.add-text b { font-size: 16px; font-weight: 500; }\n.room.heating { --hl-accent: var(--hl-heat); }\n.chip.heating { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.room-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }\n.room-temp { font-size: 44px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }\n.room-temp .unit { font-size: 18px; margin-left: 2px; color: var(--secondary-text-color); vertical-align: top; }\n.room-target { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }\n.valves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.valve { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider-color); font-size: 14px; }\n.valve.off { opacity: .6; }\n.valve-icon { color: var(--secondary-text-color); --mdc-icon-size: 18px; }\n.valve-icon.heating { color: var(--hl-heat); }\n.valve-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.valve-temps { font-variant-numeric: tabular-nums; white-space: nowrap; }\n.battery { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.battery .icon-wrap { --mdc-icon-size: 16px; }\n.battery.low { color: var(--warning-color, #ffa600); font-weight: 500; }\n.room-editor h2 { margin: 0; }\n.field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }\n.field > span, .field legend { font-size: 13px; font-weight: 500; color: var(--secondary-text-color); padding: 0; margin-bottom: 6px; }\n.field input[type=text], .field select { width: 100%; max-width: 420px; }\n.checklist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 0; }\n.checklist > .muted { width: 100%; }\n.pick { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }\n\n/* A device's own page (heating or hot water), opened from its Overview card */\n.device-page { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n.device-page .history { max-width: none; }\n.page-head { display: flex; align-items: center; gap: 6px; margin-left: -8px; }\n.page-head .round { width: 44px; height: 44px; }\n.page-head .round .icon-wrap { --mdc-icon-size: 26px; }\n.page-title { display: flex; flex-direction: column; }\n.page-title h2 { font-size: 24px; font-weight: 700; }\n.page-tabs { margin-top: -6px; }\n.card.device.page .device-head, .device-head.static { cursor: default; }\n.device-head.static:hover { background: transparent; }\n.room-device.off { opacity: .6; }\n/* Devices tab: about the hardware, not controlling it */\n.card.hw { gap: 12px; padding: 18px; }\n.card.hw.off .device-name, .card.hw.off .facts { opacity: .6; }\n.hw-head { display: flex; align-items: center; gap: 12px; }\n.online { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; }\n.online i { width: 8px; height: 8px; border-radius: 50%; background: var(--success-color, #43a047); }\n.online.no { color: var(--warning-color, #ffa600); }\n.online.no i { background: var(--warning-color, #ffa600); }\n.facts { display: flex; flex-wrap: wrap; gap: 6px; }\n.fact { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); }\n.fact .icon-wrap { --mdc-icon-size: 15px; }\n.fact.warn { color: var(--warning-color, #ffa600); background: color-mix(in srgb, var(--warning-color, #ffa600) 14%, transparent); font-weight: 500; }\n.hw-links { display: flex; gap: 8px; border-top: 1px solid var(--divider-color); margin: 0 -18px -18px; padding: 6px 8px; }\n.hw-link { flex: 1; justify-content: space-between; border: 0; background: transparent; padding: 10px; font-weight: 500; }\n.hw-link .icon-wrap { color: var(--secondary-text-color); }\n/* The page title already names it. */\n.card.device.page .device-icon, .card.device.page .device-name { display: none; }\n.history-title { font-size: 24px; font-weight: 700; margin: 4px 0 -4px; }\n.card.device.page .device-head:hover { background: transparent; }\n\n/* Stats: heating history, after the Hive app's */\n.history { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n/* Underlined tabs: receivers on Stats, Control · Schedule · History on a device page. */\n.history-tabs, .page-tabs { display: flex; border-bottom: 1px solid var(--divider-color); overflow-x: auto; scrollbar-width: none; }\n.history-tabs button, .page-tabs button { flex: 1 0 auto; border: 0; border-radius: 0; background: transparent; padding: 12px 16px; color: var(--secondary-text-color); border-bottom: 2px solid transparent; margin-bottom: -1px; }\n.history-tabs button.on, .page-tabs button.on { color: var(--hl-brand); border-bottom-color: var(--hl-brand); font-weight: 500; }\n.history-controls { display: flex; justify-content: space-between; gap: 12px; }\n.history-toggle { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.history-toggle button { min-width: 44px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; color: var(--primary-text-color); }\n.history-toggle button.wide { min-width: 60px; }\n.history-toggle button.on, .history-toggle button.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; }\n.history-toggle .icon-wrap { --mdc-icon-size: 22px; }\n.history-date { display: flex; align-items: center; justify-content: space-between; }\n.history-date .round { width: 40px; height: 40px; }\n.history-range { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--hl-brand) 10%, transparent); color: var(--hl-brand); font-weight: 500; }\n.history-range .icon-wrap { --mdc-icon-size: 18px; }\n.history-summary { display: flex; align-items: center; padding: 22px 12px; border-radius: 18px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.history-summary > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }\n.history-summary b { font-size: 30px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }\n.history-summary i { width: 1px; align-self: stretch; background: var(--divider-color); }\n.history-note { margin: -6px 0 0; text-align: center; }\n.history-empty { text-align: center; margin: 24px 0; }\n.history-rows { display: flex; flex-direction: column; gap: 6px; }\n.history-key { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; }\n.history-key .icon-wrap { --mdc-icon-size: 16px; }\n.history-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; min-height: 40px; }\n.history-day { font-size: 15px; color: var(--secondary-text-color); white-space: nowrap; }\n.history-day span { display: inline-block; min-width: 20px; margin-left: 4px; }\n.history-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.history-bar i { display: block; height: 14px; max-width: calc(100% - 64px); border-radius: 999px; background: var(--hl-brand); flex: none; }\n.history-value { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-temps { display: inline-flex; gap: 10px; padding: 4px 10px; border-radius: 10px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.history-temps span { color: var(--primary-text-color); }\n.history-row.with-outdoor { grid-template-columns: 64px 1fr auto auto; }\n.history-key.with-outdoor { display: flex; justify-content: flex-end; gap: 16px; align-self: stretch; }\n.history-key span { display: inline-flex; align-items: center; gap: 4px; }\n.history-outdoor { min-width: 52px; text-align: right; font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-hint { text-align: center; margin: 0; }\n\n/* Settings: grouped rows, like a phone's settings */\n.settings { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 640px; margin: 0 auto; }\n.settings-head { display: flex; flex-direction: column; gap: 4px; margin: 0 4px; }\n.settings-head p { margin: 0; line-height: 1.45; }\n.settings-section { display: flex; flex-direction: column; gap: 10px; }\n.settings-section-head { display: flex; flex-direction: column; gap: 3px; margin: 0 4px; }\n.settings-section h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary-text-color); }\n.settings-help { margin: 0; line-height: 1.45; }\n.settings-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: var(--hl-radius); background: var(--card-background-color); overflow: hidden; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-text-color) 4%, transparent); }\n.settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 68px; flex-wrap: wrap; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; transition: background .15s; }\n/* Dividers start after the icon tile, like a phone's settings. */\n.settings-group > * + * { position: relative; }\n.settings-group > * + *::before { content: \"\"; position: absolute; top: 0; left: 70px; right: 0; border-top: 1px solid var(--divider-color); }\n.settings-row.link:hover:not(:disabled) { background: var(--hl-soft); }\n.settings-row.link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary-color); }\n.settings-row.add .device-icon { color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.settings-row.add .settings-text > span:first-child { color: var(--hl-brand); font-weight: 500; }\n.settings-text { flex: 1 1 180px; display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 15px; }\n.settings-text > span:first-child { font-weight: 500; }\n.settings-text .muted { line-height: 1.4; }\n.settings-row select { max-width: 240px; min-height: 40px; }\n.settings-row select:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }\n.settings-chevron { color: var(--secondary-text-color); flex: none; }\n.settings-controls { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; align-items: flex-end; }\n.adjust { display: flex; flex-direction: column; align-items: center; gap: 4px; }\n.adjust .stepper-value { min-width: 72px; text-align: center; }\n/* Heating cost at a glance: output, price, and what an hour of heating costs. */\n.settings-summary { display: flex; padding: 16px; gap: 12px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); }\n.settings-summary > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0; }\n.settings-summary > div + div { border-left: 1px solid var(--divider-color); }\n.settings-summary b { font-size: 19px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }\n@media (max-width: 600px) {\n  .settings { gap: 24px; }\n  .settings-row { padding: 12px 14px; gap: 12px; }\n  .settings-group > * + *::before { left: 66px; }\n  .settings-controls { width: 100%; justify-content: flex-end; }\n  .settings-row select { flex: 1 1 100%; max-width: none; margin-left: 52px; }\n  .settings-summary { padding: 14px 8px; }\n  .settings-summary b { font-size: 16px; }\n  .valve-find-label { display: none; } .valve-find { width: 36px; height: 36px; padding: 0; }\n}\n.onboarding { max-width: 560px; gap: 14px; }\n.onboarding h2 { margin: 0; text-align: center; }\n.onboarding-body { display: flex; flex-direction: column; gap: 12px; }\n.onboarding-body p { margin: 0; line-height: 1.45; }\n.onboarding-dots { display: flex; justify-content: center; gap: 6px; }\n.onboarding-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--divider-color); }\n.onboarding-dots i.past { background: color-mix(in srgb, var(--hl-brand) 45%, transparent); }\n.onboarding-dots i.on { background: var(--hl-brand); width: 20px; border-radius: 4px; }\n.onboarding-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }\n.onboarding-actions .sheet-go { flex: 1; }\n.room-control { display: flex; flex-direction: column; gap: 14px; }\n.room-control .room-sensor-note { margin-top: 0; justify-content: flex-start; text-align: left; }\n.room-mode-note { margin: -4px 0 0; }\n.room-schedule-page { max-width: none; display: flex; flex-direction: column; gap: 12px; }\n.room-schedule-page .room-schedule-head { justify-content: flex-end; }\n.tidy-action { min-width: 0; height: 40px; padding: 0 18px; font-size: 15px; }\n.stepper .round { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }\ncode { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--hl-soft); }\n\n@media (max-width: 600px) {\n  /* Room at the bottom for the tab bar (and the phone's home indicator). */\n  main { padding: 12px 8px calc(88px + env(safe-area-inset-bottom)); gap: 12px; }\n  .card { padding: 14px; }\n  .grid { grid-template-columns: 1fr; }\n  .device-grid { grid-template-columns: 1fr; }\n    .device-big { font-size: 46px; }\n  .sheet-backdrop { align-items: flex-end; padding: 0; }\n  .fab-wrap { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); }\n  /* Above the bottom tab bar. */\n  .sched-save { bottom: calc(84px + env(safe-area-inset-bottom)); }\n  .sched.embedded .sched-save { bottom: 0; right: auto; }\n  .sheet { max-width: none; border-radius: 24px 24px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); animation: hl-rise .2s ease-out; }\n  /* Phones: the tabs become a bar along the bottom, in thumb reach. */\n  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; margin: 0; gap: 0; justify-content: space-around;\n    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); overflow: visible;\n    background: var(--card-background-color); color: var(--primary-text-color); border-top: 1px solid var(--divider-color); }\n  .tabs button { flex: 1 1 0; flex-direction: column; gap: 2px; height: 54px; padding: 0; border-radius: 14px; font-size: 11.5px; letter-spacing: 0; opacity: .7; }\n  .tabs button:hover:not(:disabled) { background: transparent; }\n  .tabs button.on, .tabs button.on:hover:not(:disabled) { background: transparent; color: var(--hl-heat); opacity: 1; }\n  .tabs .icon-wrap { --mdc-icon-size: 22px; padding: 3px 16px; border-radius: 999px; transition: background .15s; }\n  .tabs button.on .icon-wrap { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); }\n}\n", Kt = class extends HTMLElement {
+var Jt = "\n:host {\n  /* One accent for everything that's on or active (heating, hot water, boosting, the selected tab):\n     HA's heating orange. Heating and hot water share it. */\n  --hl-brand: var(--state-climate-heat-color, #ff8100);\n  --hl-heat: var(--hl-brand);\n  /* Main buttons and selected chips use the accent too, not HA's blue. */\n  --hl-accent: var(--hl-brand);\n  --hl-water: var(--hl-brand);\n  --hl-idle: var(--secondary-text-color, #727272);\n  --hl-off: var(--disabled-text-color, #9e9e9e);\n  --hl-off-fill: color-mix(in srgb, var(--secondary-text-color, #888) 18%, transparent);\n  --hl-radius: 18px;\n  --hl-soft: color-mix(in srgb, var(--primary-text-color, #000) 6%, transparent);\n  display: block; height: 100%;\n  background: var(--primary-background-color);\n  color: var(--primary-text-color);\n  font-family: var(--ha-font-family-body, var(--paper-font-body1_-_font-family, Roboto, sans-serif));\n  -webkit-font-smoothing: antialiased;\n}\n* { box-sizing: border-box; }\n.panel { min-height: 100%; background: var(--primary-background-color); }\n.icon-wrap { display: inline-flex; align-items: center; justify-content: center; line-height: 0; --mdc-icon-size: 20px; }\n.spacer { flex: 1; }\n.muted { color: var(--secondary-text-color); font-size: 14px; }\n.small { font-size: 12px; }\n\n/* Header: logo and title, with the tabs inline beside them (they wrap to a row of their own when there's no room) */\nheader { position: sticky; top: 0; z-index: 2; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); border-bottom: var(--app-header-border-bottom, none); }\n/* In the companion app HA already places the panel below the status bar / Dynamic Island,\n   leaving that strip in its own colour. Paint the header's colour up into it, as HA's own\n   top bars reach it. Nothing shows where there's no safe area (desktop, browsers). */\nheader::before { content: \"\"; position: absolute; left: 0; right: 0; bottom: 100%; height: env(safe-area-inset-top, 0px); background: inherit; pointer-events: none; }\n.toolbar-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: 20px; min-height: 56px; padding: 0 16px; }\n.brand { display: flex; align-items: center; gap: 10px; height: 56px; flex: none; }\n.toolbar-row h1 { font-size: 20px; font-weight: 400; margin: 0; white-space: nowrap; }\n.logo-mark { display: block; flex: none; }\n.empty-state .logo-mark { opacity: .9; }\n.toolbar-row .menu { background: transparent; border: 0; color: inherit; padding: 8px; margin-left: -8px; margin-right: -10px; border-radius: 50%; }\n.toolbar-row .menu:hover { background: rgba(255,255,255,.12); }\n/* Pills. flex-shrink 0: when they don't fit beside the logo, the tabs wrap onto their own row instead of squashing. */\n.tabs { display: flex; align-items: center; gap: 4px; flex: 1 0 auto; padding: 10px 0; margin: 0 -8px 0 -4px; overflow-x: auto; scrollbar-width: none; }\n.tabs::-webkit-scrollbar { display: none; }\n.tabs button { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: inherit; opacity: .75; padding: 0 14px; font-weight: 500; letter-spacing: .01em; }\n.tabs button:hover:not(:disabled) { opacity: .95; background: color-mix(in srgb, currentColor 7%, transparent); }\n.tabs button:active:not(:disabled) { transform: none; }\n.tabs button.on, .tabs button.on:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, currentColor 13%, transparent); }\n.tabs .icon-wrap { --mdc-icon-size: 18px; }\n\nmain { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }\n.stack { display: flex; flex-direction: column; gap: 16px; }\n\n/* Cards */\n.card { background: var(--card-background-color); border-radius: var(--hl-radius); border: 1px solid var(--divider-color); padding: 18px; display: flex; flex-direction: column; gap: 14px; }\n.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }\n.title { display: flex; align-items: center; gap: 12px; }\n.title-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; --mdc-icon-size: 22px; color: var(--secondary-text-color); background: var(--hl-soft); }\n.card.heat { --hl-accent: var(--hl-heat); }\n.card.water { --hl-accent: var(--hl-water); }\nh2 { font-size: 18px; font-weight: 500; margin: 0; }\nh3 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--secondary-text-color); margin: 6px 0 -4px; }\n\n/* Controls */\nbutton { font: inherit; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; transition: background .15s, border-color .15s, opacity .15s, transform .1s; }\nbutton:hover:not(:disabled) { background: var(--hl-soft); }\nbutton:active:not(:disabled) { transform: scale(.98); }\nbutton:disabled { opacity: .45; cursor: default; }\nbutton:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }\nbutton.primary { background: var(--hl-accent, var(--primary-color)); color: var(--text-primary-color, #fff); border-color: transparent; }\nbutton.primary:hover:not(:disabled) { background: var(--hl-accent, var(--primary-color)); filter: brightness(1.08); }\nbutton.ghost { border-color: transparent; background: transparent; color: var(--secondary-text-color); padding-right: 6px; }\nbutton.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; }\nbutton.danger { color: var(--error-color); border-color: transparent; background: transparent; }\nselect, input[type=time], input[type=text] { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; }\n.toolbar, .actions, .inline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.inline-row { gap: 12px; }\n\n.segmented { display: inline-flex; padding: 3px; gap: 3px; border-radius: 12px; background: var(--hl-soft); }\n.segmented.full { display: flex; }\n.segmented.full button { flex: 1; }\n.segmented button { border: 0; border-radius: 9px; background: transparent; padding: 7px 12px; color: var(--secondary-text-color); }\n.segmented button.on { background: var(--card-background-color); color: var(--primary-text-color); font-weight: 500; }\n.segmented .raw { padding: 7px 10px; }\n\n.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); white-space: nowrap; }\n.chip .icon-wrap { --mdc-icon-size: 14px; }\n.chip.mode-boost { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.water .chip.mode-boost { background: color-mix(in srgb, var(--hl-water) 16%, transparent); color: var(--hl-water); }\n.chip.unsaved { background: color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent); color: var(--warning-color, #ffa600); }\n.channel-switch { align-self: flex-start; }\n.channel-switch .icon-wrap { --mdc-icon-size: 18px; }\n.chips { display: flex; flex-wrap: wrap; gap: 8px; }\n.chip-btn { border-radius: 999px; padding: 6px 14px; }\n.chip-btn.on { background: color-mix(in srgb, var(--hl-accent, var(--primary-color)) 16%, transparent); border-color: var(--hl-accent, var(--primary-color)); color: var(--hl-accent, var(--primary-color)); font-weight: 500; }\n\n.status { padding: 10px 14px; border-radius: 10px; font-size: 14px; background: var(--hl-soft); }\n.status.ok { background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }\n.status.error { background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); color: var(--error-color); }\n.status.busy { opacity: .8; }\n\n.empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 16px; color: var(--secondary-text-color); }\n.empty-state .icon-wrap { --mdc-icon-size: 48px; opacity: .5; }\n\n/* Overview: quick actions, filter pills and device cards */\n.home { display: flex; flex-direction: column; gap: 12px; }\n.home-section { font-size: 19px; font-weight: 700; letter-spacing: -.01em; text-transform: none; letter-spacing: 0; color: var(--primary-text-color); margin: 6px 0 0; }\n.quick { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }\n.quick::-webkit-scrollbar { display: none; }\n.quick-action { flex: none; padding: 0; gap: 0; border-radius: 14px; overflow: hidden; align-items: stretch; background: var(--card-background-color); }\n.quick-icon { padding-left: 14px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); }\n.quick-icon .icon-wrap { --mdc-icon-size: 22px; }\n.quick-label { padding: 14px 16px 14px 10px; white-space: nowrap; }\n.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }\n.pills::-webkit-scrollbar { display: none; }\n.pill { flex: none; border-radius: 999px; padding: 8px 16px; background: var(--card-background-color); }\n.pill .icon-wrap { --mdc-icon-size: 18px; }\n.pill.on, .pill.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; border-color: transparent; font-weight: 500; }\n/* Cards in a row share its height. */\n.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: stretch; }\n.card.device { padding: 0; gap: 0; overflow: hidden; height: 100%; }\n.device-head { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px; cursor: pointer; outline: none; transition: background .15s; }\n.device-head:hover { background: color-mix(in srgb, var(--primary-text-color) 3%, transparent); }\n.device-head:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }\n.device-row { display: flex; align-items: center; gap: 12px; }\n/* Our own icon tile: a rounded square with the logo's warm gradient (not a diamond). */\n/* Icons: grey, in a shaded rounded box. */\n.device-icon { width: 40px; height: 40px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); background: var(--hl-soft); }\n.device-icon .icon-wrap { --mdc-icon-size: 22px; }\n.device-name { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 17px; font-weight: 500; }\n.device-name .small { font-weight: 400; }\n.device-status { font-size: 14px; color: var(--secondary-text-color); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }\n.device-status b { color: var(--primary-text-color); font-weight: 600; }\n.status-icon { --mdc-icon-size: 18px; color: var(--hl-heat); }\n.water .status-icon { color: var(--hl-water); }\n.device-big { flex: 1; font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: auto 1fr; }\n.device-big span { font-size: 30px; line-height: 1.1; }\n.device-big small { grid-column: 1 / -1; font-size: 13px; letter-spacing: 0; color: var(--secondary-text-color); margin-top: 4px; font-weight: 400; }\n.device-action { min-width: 120px; height: 50px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 500; color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.device-action:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 20%, transparent); }\n.device-action.boosting, .device-action.boosting:hover:not(:disabled) { color: #fff; background: var(--hl-accent); }\n.status-icon.done { color: var(--success-color, #43a047); }\n.status-icon.away { color: var(--secondary-text-color); }\n.stop-square { width: 16px; height: 16px; border-radius: 3px; background: currentColor; }\n.device.heat { --hl-accent: var(--hl-heat); }\n.device.water { --hl-accent: var(--hl-water); }\n.device-name .warn { color: var(--warning-color, #ffa600); font-weight: 500; }\n\n\n.device-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 16px; border-top: 1px solid var(--divider-color); }\n.schedule-link { align-self: center; }\n\n/* Boost sheet: slides up from the bottom on phones, a centred dialog on wider screens */\n.sheet-backdrop { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); animation: hl-fade .15s ease-out; }\n.sheet { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; padding: 14px 20px 18px; border-radius: 24px; background: var(--card-background-color); color: var(--primary-text-color); }\n.sheet.heat { --hl-accent: var(--hl-heat); }\n.sheet.water { --hl-accent: var(--hl-water); }\n.sheet-handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--divider-color); }\n.sheet-title { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }\n.sheet-title h2 { font-size: 24px; }\n.sheet-field { display: flex; flex-direction: column; gap: 10px; }\n.sheet-label { font-size: 14px; color: var(--secondary-text-color); }\n.sheet-temp { display: flex; align-items: center; gap: 12px; }\n.sheet-step { width: 52px; height: 52px; flex: none; border-color: var(--divider-color); }\n.sheet-step .icon-wrap { --mdc-icon-size: 24px; }\n.sheet-temp-value { flex: 1; text-align: center; padding: 14px 0; border-radius: 18px; color: #fff; font-size: 44px; font-weight: 300; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #FF9F43, #F0532B); }\n.sheet-lengths { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }\n.sheet-lengths button { height: 46px; padding: 0 6px; border-radius: 12px; }\n.sheet-lengths button.on, .sheet-lengths button.on:hover:not(:disabled) { background: var(--hl-accent); border-color: transparent; color: #fff; font-weight: 500; }\n.sheet-live { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 8px 0; }\n.sheet-live .icon-wrap { --mdc-icon-size: 22px; color: var(--secondary-text-color); }\n.sheet-go { height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; color: #fff; background: var(--hl-accent); }\n.sheet-go:hover:not(:disabled) { background: var(--hl-accent); filter: brightness(1.06); }\n.sheet-go.stop { color: var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent); }\n.sheet-cancel { align-self: center; padding: 8px 16px; font-size: 15px; }\n@keyframes hl-fade { from { opacity: 0; } }\n@keyframes hl-rise { from { transform: translateY(40px); opacity: 0; } }\n\n/* Device controls (opened from a card) */\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }\n.channel { gap: 16px; }\n.holiday-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--hl-soft); }\n.holiday-row > .icon-wrap { --mdc-icon-size: 20px; color: var(--secondary-text-color); }\n.holiday-text { flex: 1; }\n.holiday-row > button { padding: 6px 12px; }\n.target-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; }\n.target-text { display: flex; flex-direction: column; gap: 2px; }\n.target-label { font-size: 16px; font-weight: 500; }\n.target-control { display: inline-flex; align-items: center; gap: 6px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.target-btn { width: 44px; height: 44px; background: var(--card-background-color); }\n.target-btn .icon-wrap { --mdc-icon-size: 22px; }\n.target-value { min-width: 76px; text-align: center; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }\n.target-value.pending { color: var(--hl-heat); }\n.card-actions { display: flex; align-items: center; gap: 8px; }\n\n.stepper { background: var(--card-background-color); }\n.stepper { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: 999px; background: var(--hl-soft); }\n.stepper button.round { border-color: transparent; background: transparent; width: 32px; height: 32px; }\n.stepper button.round:hover { background: var(--card-background-color); }\n.stepper-value { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }\n\n/* Schedule: a status line, a strip of day circles, and the day's time slots */\n.sched { display: flex; flex-direction: column; gap: 14px; position: relative; padding-bottom: 72px; }\n\n.sched-head { position: relative; display: flex; flex-direction: column; gap: 10px; }\n.sched-status { margin: 0; font-size: 14px; }\n/* Read, Earlier versions, Profiles and Copy: one row of labelled pills under the status line that scrolls sideways when it doesn't fit. */\n.sched-tools { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }\n.sched-tools::-webkit-scrollbar { display: none; }\n.sched-tool { flex: none; gap: 6px; padding: 8px 14px 8px 11px; border-radius: 999px; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); font-size: 14px; font-weight: 500; white-space: nowrap; }\n.sched-tool .icon-wrap { --mdc-icon-size: 18px; color: var(--secondary-text-color); }\n.sched-tool:hover:not(:disabled) { background: var(--hl-soft); }\n.sched-tool[aria-expanded=\"true\"] { background: var(--hl-soft); border-color: var(--secondary-text-color); }\n.sched-tools-wrap { position: relative; }\n/* On a phone the row runs to the screen's edges. */\n@media (max-width: 600px) { .sched-tools-wrap { margin: 0 -16px; } .sched-tools { padding: 0 16px; scroll-padding: 0 16px; } }\n/* On a phone the row fades out at an end with more to scroll to, and a grey chevron there scrolls it along. */\n.sched-tools.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent calc(100% - 40px)); }\n.sched-tools.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to left, #000 calc(100% - 110px), transparent calc(100% - 40px)); }\n.sched-tools.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); mask-image: linear-gradient(to right, transparent 40px, #000 110px, #000 calc(100% - 110px), transparent calc(100% - 40px)); }\n.sched-more { position: absolute; top: 0; bottom: 0; z-index: 1; width: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--secondary-text-color); }\n.sched-more .icon-wrap { --mdc-icon-size: 26px; }\n.sched-more.right { right: 0; justify-content: flex-end; padding-right: 10px; }\n.sched-more.left { left: 0; justify-content: flex-start; padding-left: 10px; }\n.sched-more:hover:not(:disabled) { background: none; color: var(--primary-text-color); }\n/* The menu hangs off the head, not the pill, so the scrolling row doesn't clip it. */\n.sched-copy { display: contents; }\n.sched-menu-backdrop { position: fixed; inset: 0; z-index: 4; }\n.sched-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 240px; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--card-background-color); border: 1px solid var(--divider-color); }\n.sched-menu button { justify-content: flex-start; border: 0; border-radius: 10px; padding: 11px 12px; background: transparent; white-space: nowrap; }\n.sched-menu button:hover:not(:disabled) { background: var(--hl-soft); }\n.sched-days { display: flex; justify-content: space-between; gap: 4px; padding: 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.sched-day { position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: transparent; font-size: 18px; font-weight: 500; color: var(--primary-text-color); }\n.sched-day:hover:not(:disabled) { background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.sched-day.today { border-color: var(--hl-brand); color: var(--hl-brand); }\n.sched-day.on, .sched-day.on:hover:not(:disabled) { background: var(--hl-brand); border-color: var(--hl-brand); color: #fff; }\n.sched-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); border: 2px solid var(--card-background-color); }\n.sched-list { display: flex; flex-direction: column; gap: 4px; }\n.sched-empty { margin: 8px 4px; }\n.slot { justify-content: flex-start; gap: 18px; padding: 10px 8px; border: 0; border-radius: 16px; background: transparent; text-align: left; }\n.slot:hover:not(:disabled) { background: var(--hl-soft); }\n.slot-badge { width: 58px; height: 58px; flex: none; border-radius: 50%; border: 3px solid var(--hl-brand); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }\n.slot-badge.off { border-color: var(--divider-color); color: var(--secondary-text-color); }\n.slot-badge.off .icon-wrap, .slot-badge.add .icon-wrap { --mdc-icon-size: 24px; }\n.slot-badge.add { border: 2px dashed var(--divider-color); color: var(--secondary-text-color); }\n.slot-time { flex: 1; font-size: 20px; font-variant-numeric: tabular-nums; }\n.slot-add .slot-time { font-size: 16px; color: var(--secondary-text-color); }\n.slot-chev { color: var(--secondary-text-color); }\n/* Unwritten changes: a dark bar across the bottom, above the tab bar on phones. */\n.sched-save { position: sticky; bottom: 16px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 16px; background: var(--primary-text-color); color: var(--card-background-color); }\n.sched-save-icon { --mdc-icon-size: 20px; opacity: .8; }\n.sched-undo { border: 0; background: transparent; color: inherit; opacity: .8; padding: 10px 12px; }\n.sched-undo:hover:not(:disabled) { background: color-mix(in srgb, var(--card-background-color) 12%, transparent); opacity: 1; }\n.sched-write { border: 0; border-radius: 12px; padding: 10px 20px; background: var(--hl-brand); color: #fff; font-weight: 600; }\n.sched-write:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.sched-changed { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }\n.fab-wrap { position: fixed; right: 24px; bottom: 24px; z-index: 4; }\n.fab { width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 0; background: var(--hl-brand); color: #fff; }\n.fab:hover:not(:disabled) { background: var(--hl-brand); filter: brightness(1.06); }\n.fab .icon-wrap { --mdc-icon-size: 26px; }\n.sheet-time { font: inherit; font-size: 28px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; text-align: center; }\n.sheet-note { margin: -6px 0 0; text-align: center; }\n/* Schedule versions and profiles (ScheduleLibrary.tsx). */\n.lib-sheet { max-height: calc(100vh - 32px); overflow-y: auto; gap: 14px; }\n.lib-sheet .sheet-title .muted { max-width: 360px; }\n.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; }\n.lib-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }\n.lib-row + .lib-row { border-top: 1px solid var(--divider-color); }\n.lib-icon { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.lib-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }\n.lib-name { display: flex; align-items: center; gap: 8px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.lib-chip { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--hl-soft); color: var(--secondary-text-color); }\n.lib-row > button { flex: none; }\n.lib-empty { margin: 0; text-align: center; }\n.lib-save { display: flex; flex-direction: column; gap: 8px; }\n.lib-save-row { display: flex; gap: 8px; }\n.lib-save-row input { flex: 1; min-width: 0; }\n.room-sheet { max-height: calc(100vh - 32px); overflow-y: auto; }\n.room-sheet .sheet-live .heating { color: var(--hl-heat); }\n.room-sheet-actions { display: flex; justify-content: space-between; align-items: center; }\n.room-sheet-actions .sheet-cancel { align-self: auto; }\n.room-sensor-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: -8px; text-align: center; --mdc-icon-size: 16px; }\n.room-sensor-note.warn { color: var(--warning-color, #ffa600); }\n.sensor-toggle { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }\n.sensor-toggle-main { justify-content: flex-start; gap: 12px; padding: 11px 14px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; text-align: left; }\n.sensor-toggle-main:hover:not(:disabled) { background: transparent; }\n.sensor-toggle .warn { color: var(--warning-color, #ffa600); }\n.room-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; text-align: left; justify-content: flex-start; }\n.room-sheet-row > span:nth-child(2) { flex: 1; }\n.room-sheet-row .icon-wrap { color: var(--secondary-text-color); }\n.room-schedule { max-width: 520px; gap: 14px; }\n.room-schedule-head { display: flex; align-items: center; gap: 10px; }\n.room-schedule-head .page-title { flex: 1; min-width: 0; }\n.room-schedule-head h2 { font-size: 20px; }\n.room-schedule-note { margin: 0; }\n.room-schedule-mode { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--divider-color); }\n.room-schedule-mode-text { flex: 1; }\n.room-schedule-mode .icon-wrap { color: var(--secondary-text-color); }\n.room-schedule-notes { margin: 0; padding: 10px 14px 10px 28px; border-radius: 10px; background: color-mix(in srgb, var(--warning-color, #ffa600) 12%, transparent); display: flex; flex-direction: column; gap: 4px; }\n/* In a dialog the save bar sticks to its bottom instead of the page's. */\n.sched.embedded { padding-bottom: 0; }\n.sched.embedded .sched-save { bottom: 0; }\n.valve-count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--hl-brand) 14%, transparent); color: var(--hl-brand); }\n.valve-picker { display: flex; flex-direction: column; gap: 8px; }\n.valve-search { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--hl-soft); color: var(--secondary-text-color); --mdc-icon-size: 20px; }\n.valve-search input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 0; border: 0; background: transparent; color: var(--primary-text-color); outline: none; }\n.valve-search input::-webkit-search-cancel-button { display: none; }\n.valve-search .round { width: 30px; height: 30px; }\n.valve-search:focus-within { outline: 2px solid var(--primary-color); outline-offset: 0; }\n.valve-list { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: 14px; overflow-y: auto; max-height: 300px; overscroll-behavior: contain; }\n.valve-pick { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 10px; }\n.valve-pick + .valve-pick { border-top: 1px solid var(--divider-color); }\n.valve-pick.on { background: color-mix(in srgb, var(--hl-brand) 7%, transparent); }\n.valve-pick-main { flex: 1; min-width: 0; justify-content: flex-start; gap: 12px; padding: 11px 6px 11px 14px; border: 0; border-radius: 0; background: transparent; text-align: left; }\n.valve-pick-main:hover:not(:disabled) { background: transparent; }\n.valve-check { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--divider-color); display: flex; align-items: center; justify-content: center; --mdc-icon-size: 16px; color: #fff; }\n.valve-check.on { background: var(--hl-brand); border-color: var(--hl-brand); }\n.valve-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14.5px; }\n.valve-pick-read { color: var(--secondary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }\n.valve-pick .warn { color: var(--warning-color, #ffa600); }\n.valve-find { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; color: var(--secondary-text-color); --mdc-icon-size: 16px; }\n.valve-find.on, .valve-find.on:disabled { opacity: 1; border-color: var(--hl-brand); color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 10%, transparent); }\n.setup-intro { text-align: center; margin: -6px 8px 0; line-height: 1.45; }\n.setup-list { display: flex; flex-direction: column; gap: 8px; }\n.setup-room { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--divider-color); border-radius: 14px; padding-bottom: 0; }\n.setup-room.on { border-color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 6%, transparent); }\n.setup-room.on select { margin: 0 14px 12px 48px; }\n.setup-room-main { justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 0; background: transparent; text-align: left; }\n.setup-room-main:hover:not(:disabled) { background: transparent; }\n.setup-room-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 500; }\n.setup-room-text .muted { font-weight: 400; }\n.room-sheet.room-editor h2 { text-align: center; font-size: 22px; }\n.danger-text { color: var(--error-color, #db4437); }\n\n/* Rooms */\n.dot-heating { width: 10px; height: 10px; border-radius: 50%; background: var(--hl-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hl-accent) 20%, transparent); flex: none; }\n.zone { display: flex; flex-direction: column; gap: 10px; }\n.zone h3 { margin: 4px 0 0; }\n/* Room for the + button under the last room / device. */\n.devices-page { padding-bottom: 72px; }\n.add-options { display: flex; flex-direction: column; gap: 8px; }\n.add-option { justify-content: flex-start; gap: 14px; padding: 14px; border-radius: 16px; text-align: left; }\n.add-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }\n.add-text b { font-size: 16px; font-weight: 500; }\n.room.heating { --hl-accent: var(--hl-heat); }\n.chip.heating { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); color: var(--hl-heat); }\n.room-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }\n.room-temp { font-size: 44px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }\n.room-temp .unit { font-size: 18px; margin-left: 2px; color: var(--secondary-text-color); vertical-align: top; }\n.room-target { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }\n.valves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.valve { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider-color); font-size: 14px; }\n.valve.off { opacity: .6; }\n.valve-icon { color: var(--secondary-text-color); --mdc-icon-size: 18px; }\n.valve-icon.heating { color: var(--hl-heat); }\n.valve-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.valve-temps { font-variant-numeric: tabular-nums; white-space: nowrap; }\n.battery { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.battery .icon-wrap { --mdc-icon-size: 16px; }\n.battery.low { color: var(--warning-color, #ffa600); font-weight: 500; }\n.room-editor h2 { margin: 0; }\n.field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }\n.field > span, .field legend { font-size: 13px; font-weight: 500; color: var(--secondary-text-color); padding: 0; margin-bottom: 6px; }\n.field input[type=text], .field select { width: 100%; max-width: 420px; }\n.checklist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 0; }\n.checklist > .muted { width: 100%; }\n.pick { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }\n\n/* A device's own page (heating or hot water), opened from its Overview card */\n.device-page { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n.device-page .history { max-width: none; }\n.page-head { display: flex; align-items: center; gap: 6px; margin-left: -8px; }\n.page-head .round { width: 44px; height: 44px; }\n.page-head .round .icon-wrap { --mdc-icon-size: 26px; }\n.page-title { display: flex; flex-direction: column; }\n.page-title h2 { font-size: 24px; font-weight: 700; }\n.page-tabs { margin-top: -6px; }\n.card.device.page .device-head, .device-head.static { cursor: default; }\n.device-head.static:hover { background: transparent; }\n.room-device.off { opacity: .6; }\n/* Devices tab: about the hardware, not controlling it */\n.card.hw { gap: 12px; padding: 18px; }\n.card.hw.off .device-name, .card.hw.off .facts { opacity: .6; }\n.hw-head { display: flex; align-items: center; gap: 12px; }\n.online { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; }\n.online i { width: 8px; height: 8px; border-radius: 50%; background: var(--success-color, #43a047); }\n.online.no { color: var(--warning-color, #ffa600); }\n.online.no i { background: var(--warning-color, #ffa600); }\n.facts { display: flex; flex-wrap: wrap; gap: 6px; }\n.fact { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); }\n.fact .icon-wrap { --mdc-icon-size: 15px; }\n.fact.warn { color: var(--warning-color, #ffa600); background: color-mix(in srgb, var(--warning-color, #ffa600) 14%, transparent); font-weight: 500; }\n.hw-links { display: flex; gap: 8px; border-top: 1px solid var(--divider-color); margin: 0 -18px -18px; padding: 6px 8px; }\n.hw-link { flex: 1; justify-content: space-between; border: 0; background: transparent; padding: 10px; font-weight: 500; }\n.hw-link .icon-wrap { color: var(--secondary-text-color); }\n/* The page title already names it. */\n.card.device.page .device-icon, .card.device.page .device-name { display: none; }\n.history-title { font-size: 24px; font-weight: 700; margin: 4px 0 -4px; }\n.card.device.page .device-head:hover { background: transparent; }\n\n/* Stats: heating history, after the Hive app's */\n.history { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }\n/* Underlined tabs: receivers on Stats, Control · Schedule · History on a device page. */\n.history-tabs, .page-tabs { display: flex; border-bottom: 1px solid var(--divider-color); overflow-x: auto; scrollbar-width: none; }\n.history-tabs button, .page-tabs button { flex: 1 0 auto; border: 0; border-radius: 0; background: transparent; padding: 12px 16px; color: var(--secondary-text-color); border-bottom: 2px solid transparent; margin-bottom: -1px; }\n.history-tabs button.on, .page-tabs button.on { color: var(--hl-brand); border-bottom-color: var(--hl-brand); font-weight: 500; }\n.history-controls { display: flex; justify-content: space-between; gap: 12px; }\n.history-toggle { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--hl-soft); }\n.history-toggle button { min-width: 44px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; color: var(--primary-text-color); }\n.history-toggle button.wide { min-width: 60px; }\n.history-toggle button.on, .history-toggle button.on:hover:not(:disabled) { background: var(--hl-brand); color: #fff; }\n.history-toggle .icon-wrap { --mdc-icon-size: 22px; }\n.history-date { display: flex; align-items: center; justify-content: space-between; }\n.history-date .round { width: 40px; height: 40px; }\n.history-range { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--hl-brand) 10%, transparent); color: var(--hl-brand); font-weight: 500; }\n.history-range .icon-wrap { --mdc-icon-size: 18px; }\n.history-summary { display: flex; align-items: center; padding: 22px 12px; border-radius: 18px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); border: 1px solid var(--divider-color); }\n.history-summary > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }\n.history-summary b { font-size: 30px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }\n.history-summary i { width: 1px; align-self: stretch; background: var(--divider-color); }\n.history-note { margin: -6px 0 0; text-align: center; }\n.history-empty { text-align: center; margin: 24px 0; }\n.history-rows { display: flex; flex-direction: column; gap: 6px; }\n.history-key { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; }\n.history-key .icon-wrap { --mdc-icon-size: 16px; }\n.history-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; min-height: 40px; }\n.history-day { font-size: 15px; color: var(--secondary-text-color); white-space: nowrap; }\n.history-day span { display: inline-block; min-width: 20px; margin-left: 4px; }\n.history-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.history-bar i { display: block; height: 14px; max-width: calc(100% - 64px); border-radius: 999px; background: var(--hl-brand); flex: none; }\n.history-value { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-temps { display: inline-flex; gap: 10px; padding: 4px 10px; border-radius: 10px; background: var(--hl-soft); font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }\n.history-temps span { color: var(--primary-text-color); }\n.history-row.with-outdoor { grid-template-columns: 64px 1fr auto auto; }\n.history-key.with-outdoor { display: flex; justify-content: flex-end; gap: 16px; align-self: stretch; }\n.history-key span { display: inline-flex; align-items: center; gap: 4px; }\n.history-outdoor { min-width: 52px; text-align: right; font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.history-hint { text-align: center; margin: 0; }\n\n/* Settings: a menu of sub-menus, grouped rows like a phone's settings */\n.settings { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 640px; margin: 0 auto; }\n.settings-head { display: flex; flex-direction: column; gap: 4px; margin: 0 4px; }\n.settings-head p { margin: 0; line-height: 1.45; }\n.settings-subpage { display: flex; flex-direction: column; gap: 14px; }\n.settings-subpage .page-head { align-items: flex-start; }\n.settings-subpage .page-title { min-width: 0; padding-top: 6px; }\n.settings-help { margin: 0; line-height: 1.45; }\n.settings-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: var(--hl-radius); background: var(--card-background-color); overflow: hidden; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-text-color) 4%, transparent); }\n.settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 68px; flex-wrap: wrap; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; transition: background .15s; }\n/* Dividers start after the icon tile, like a phone's settings. */\n.settings-group > * + * { position: relative; }\n.settings-group > * + *::before { content: \"\"; position: absolute; top: 0; left: 70px; right: 0; border-top: 1px solid var(--divider-color); }\n.settings-row.link:hover:not(:disabled) { background: var(--hl-soft); }\n.settings-row.link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary-color); }\n.settings-row.add .device-icon { color: var(--hl-brand); background: color-mix(in srgb, var(--hl-brand) 12%, transparent); }\n.settings-row.add .settings-text > span:first-child { color: var(--hl-brand); font-weight: 500; }\n.settings-text { flex: 1 1 180px; display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 15px; }\n.settings-text > span:first-child { font-weight: 500; }\n.settings-text .muted { line-height: 1.4; }\n.settings-row select { max-width: 240px; min-height: 40px; }\n.settings-row select:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }\n.settings-chevron { color: var(--secondary-text-color); flex: none; }\n.settings-controls { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; align-items: flex-end; }\n.adjust { display: flex; flex-direction: column; align-items: center; gap: 4px; }\n.adjust .stepper-value { min-width: 72px; text-align: center; }\n/* Heating cost at a glance: output, price, and what an hour of heating costs. */\n.settings-summary { display: flex; padding: 16px; gap: 12px; background: color-mix(in srgb, var(--hl-brand) 7%, var(--card-background-color)); }\n.settings-summary > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0; }\n.settings-summary > div + div { border-left: 1px solid var(--divider-color); }\n.settings-summary b { font-size: 19px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }\n@media (max-width: 600px) {\n  .settings { gap: 16px; }\n  .settings-row { padding: 12px 14px; gap: 12px; }\n  .settings-group > * + *::before { left: 66px; }\n  .settings-controls { width: 100%; justify-content: flex-end; }\n  .settings-row select { flex: 1 1 100%; max-width: none; margin-left: 52px; }\n  .settings-summary { padding: 14px 8px; }\n  .settings-summary b { font-size: 16px; }\n  .valve-find-label { display: none; } .valve-find { width: 36px; height: 36px; padding: 0; }\n}\n.onboarding { max-width: 560px; gap: 14px; }\n.onboarding h2 { margin: 0; text-align: center; }\n.onboarding-body { display: flex; flex-direction: column; gap: 12px; }\n.onboarding-body p { margin: 0; line-height: 1.45; }\n.onboarding-dots { display: flex; justify-content: center; gap: 6px; }\n.onboarding-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--divider-color); }\n.onboarding-dots i.past { background: color-mix(in srgb, var(--hl-brand) 45%, transparent); }\n.onboarding-dots i.on { background: var(--hl-brand); width: 20px; border-radius: 4px; }\n.onboarding-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }\n.onboarding-actions .sheet-go { flex: 1; }\n.room-control { display: flex; flex-direction: column; gap: 14px; }\n.room-control .room-sensor-note { margin-top: 0; justify-content: flex-start; text-align: left; }\n.room-mode-note { margin: -4px 0 0; }\n.room-schedule-page { max-width: none; display: flex; flex-direction: column; gap: 12px; }\n.room-schedule-page .room-schedule-head { justify-content: flex-end; }\n.tidy-action { min-width: 0; height: 40px; padding: 0 18px; font-size: 15px; }\n.stepper .round { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }\ncode { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--hl-soft); }\n\n@media (max-width: 600px) {\n  /* Room at the bottom for the tab bar (and the phone's home indicator). */\n  main { padding: 12px 8px calc(88px + env(safe-area-inset-bottom)); gap: 12px; }\n  .card { padding: 14px; }\n  .grid { grid-template-columns: 1fr; }\n  .device-grid { grid-template-columns: 1fr; }\n    .device-big { font-size: 46px; }\n  .sheet-backdrop { align-items: flex-end; padding: 0; }\n  .fab-wrap { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); }\n  /* Above the bottom tab bar. */\n  .sched-save { bottom: calc(84px + env(safe-area-inset-bottom)); }\n  .sched.embedded .sched-save { bottom: 0; right: auto; }\n  .sheet { max-width: none; border-radius: 24px 24px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); animation: hl-rise .2s ease-out; }\n  /* Phones: the tabs become a bar along the bottom, in thumb reach. */\n  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; margin: 0; gap: 0; justify-content: space-around;\n    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); overflow: visible;\n    background: var(--card-background-color); color: var(--primary-text-color); border-top: 1px solid var(--divider-color); }\n  .tabs button { flex: 1 1 0; flex-direction: column; gap: 2px; height: 54px; padding: 0; border-radius: 14px; font-size: 11.5px; letter-spacing: 0; opacity: .7; }\n  .tabs button:hover:not(:disabled) { background: transparent; }\n  .tabs button.on, .tabs button.on:hover:not(:disabled) { background: transparent; color: var(--hl-heat); opacity: 1; }\n  .tabs .icon-wrap { --mdc-icon-size: 22px; padding: 3px 16px; border-radius: 999px; transition: background .15s; }\n  .tabs button.on .icon-wrap { background: color-mix(in srgb, var(--hl-heat) 16%, transparent); }\n}\n", Yt = class extends HTMLElement {
 	_hass;
 	_narrow = !1;
 	_root;
@@ -13457,7 +13568,7 @@ var Gt = "\n:host {\n  /* One accent for everything that's on or active (heating
 	connectedCallback() {
 		if (!this._root) {
 			let e = this.shadowRoot ?? this.attachShadow({ mode: "open" }), t = document.createElement("style");
-			t.textContent = Gt;
+			t.textContent = Jt;
 			let n = document.createElement("div");
 			e.append(t, n), this._root = (0, f.createRoot)(n);
 		}
@@ -13467,7 +13578,7 @@ var Gt = "\n:host {\n  /* One accent for everything that's on or active (heating
 		this._root?.unmount(), this._root = void 0, this.shadowRoot?.replaceChildren();
 	}
 	_render() {
-		this._root && this._hass && this._root.render(/* @__PURE__ */ (0, p.jsx)(Wt, {
+		this._root && this._hass && this._root.render(/* @__PURE__ */ (0, p.jsx)(qt, {
 			getHass: () => this._hass,
 			narrow: this._narrow,
 			onToggleMenu: () => this.dispatchEvent(new Event("hass-toggle-menu", {
@@ -13477,4 +13588,4 @@ var Gt = "\n:host {\n  /* One accent for everything that's on or active (heating
 		}));
 	}
 };
-customElements.get("hive-local-panel") || customElements.define("hive-local-panel", Kt);
+customElements.get("hive-local-panel") || customElements.define("hive-local-panel", Yt);

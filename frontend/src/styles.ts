@@ -437,13 +437,13 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .history-outdoor { min-width: 52px; text-align: right; font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .history-hint { text-align: center; margin: 0; }
 
-/* Settings: grouped rows, like a phone's settings */
-.settings { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 640px; margin: 0 auto; }
+/* Settings: a menu of sub-menus, grouped rows like a phone's settings */
+.settings { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 640px; margin: 0 auto; }
 .settings-head { display: flex; flex-direction: column; gap: 4px; margin: 0 4px; }
 .settings-head p { margin: 0; line-height: 1.45; }
-.settings-section { display: flex; flex-direction: column; gap: 10px; }
-.settings-section-head { display: flex; flex-direction: column; gap: 3px; margin: 0 4px; }
-.settings-section h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary-text-color); }
+.settings-subpage { display: flex; flex-direction: column; gap: 14px; }
+.settings-subpage .page-head { align-items: flex-start; }
+.settings-subpage .page-title { min-width: 0; padding-top: 6px; }
 .settings-help { margin: 0; line-height: 1.45; }
 .settings-group { display: flex; flex-direction: column; border: 1px solid var(--divider-color); border-radius: var(--hl-radius); background: var(--card-background-color); overflow: hidden; box-shadow: 0 1px 2px color-mix(in srgb, var(--primary-text-color) 4%, transparent); }
 .settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 68px; flex-wrap: wrap; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; transition: background .15s; }
@@ -469,7 +469,7 @@ select, input[type=time], input[type=text] { font: inherit; font-size: 14px; pad
 .settings-summary > div + div { border-left: 1px solid var(--divider-color); }
 .settings-summary b { font-size: 19px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 600px) {
-  .settings { gap: 24px; }
+  .settings { gap: 16px; }
   .settings-row { padding: 12px 14px; gap: 12px; }
   .settings-group > * + *::before { left: 66px; }
   .settings-controls { width: 100%; justify-content: flex-end; }

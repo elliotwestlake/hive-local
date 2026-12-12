@@ -6,8 +6,10 @@ import { roomsLabel, useSender } from "./api";
 import { errorText, type Candidate, type Channel, type DemandInfo, type Device, type Hass, type Receiver, type Room, type StatusMap } from "./types";
 
 /**
- * Settings: the outside temperature and heating cost (house-wide), rooms (setting them up; using them is on
- * the Overview), and each receiver's boost defaults and frost protection.
+ * Settings: a short menu, each row opening its own sub-menu page (Elliot, 2026-12-12: "everything
+ * should be in sub menus"): rooms (setting them up; using them is on the Overview), each receiver's
+ * boost defaults and frost protection, and the house-wide outside temperature, heating cost,
+ * entities and setup. Menu rows summarise the current values from data already loaded here.
  */
 
 interface SettingsData {
@@ -34,15 +36,53 @@ interface SettingsData {
   currency: string;
 }
 
+/** A settings sub-menu page: "rooms", "outside", "cost", "entities", "setup", or "receiver:<entry_id>". */
+type SettingsPage = string;
+
 export function Settings({ getHass, devices, status, onSetup }: { getHass: () => Hass; devices: Device[]; status: StatusMap; onSetup?: () => void }) {
   const [data, setData] = useState<SettingsData | null>(null);
   const [error, setError] = useState("");
+  // The sub-menu page open, or null for the menu itself. Like a device page, it's plain state:
+  // the back chevron returns to the menu (the panel has no history of its own).
+  const [page, setPage] = useState<SettingsPage | null>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) firstRender.current = false;
+    else topRef.current?.scrollIntoView({ block: "start" });
+  }, [page]);
+
+  // Rooms and tidy state live here so the menu rows can summarise them; the sub-pages use the same.
+  const [rooms, setRooms] = useState<Room[] | null>(null);
+  const [receivers, setReceivers] = useState<Receiver[]>([]);
+  const [suggested, setSuggested] = useState(0);
+  const tidy = useTidy(getHass);
 
   useEffect(() => {
     getHass()
       .callWS<SettingsData>({ type: "hive_local/settings" })
       .then(setData)
       .catch((e) => setError(errorText(e)));
+  }, [getHass]);
+
+  useEffect(() => {
+    getHass()
+      .callWS<{ rooms: unknown[] }>({ type: "hive_local/rooms/suggest" })
+      .then((r) => setSuggested(r.rooms.length))
+      .catch(() => {});
+  }, [getHass, rooms]);
+
+  useEffect(() => {
+    const unsub = getHass().connection.subscribeMessage<{ rooms: Room[]; receivers: Receiver[] }>(
+      (msg) => {
+        setRooms(msg.rooms);
+        setReceivers(msg.receivers);
+      },
+      { type: "hive_local/rooms/subscribe" },
+    );
+    return () => {
+      unsub.then((u) => u()).catch(() => {});
+    };
   }, [getHass]);
 
   const save = (change: Partial<SettingsData>) => {
@@ -57,54 +97,137 @@ export function Settings({ getHass, devices, status, onSetup }: { getHass: () =>
   };
   const setOutdoor = (entity: string) => save({ outdoor_entity: entity || null });
 
+  const back = () => setPage(null);
+  const receiverPage = page?.startsWith("receiver:") ? devices.find((d) => d.entry_id === page.slice("receiver:".length)) : undefined;
+
+  const roomsSummary =
+    rooms == null
+      ? "Group your Hive radiator valves into rooms"
+      : [
+          rooms.length ? plural(rooms.length, "room") : "No rooms yet",
+          suggested > 0 ? `${plural(suggested, "area")} to add` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+  const receiverSummary = (d: Device) => {
+    const heat = status[d.entry_id]?.heat;
+    const water = status[d.entry_id]?.water;
+    const parts = [
+      heat ? `Heating boost ${hours(heat.boost_minutes)} at ${heat.boost_temperature.toFixed(1)}°` : null,
+      !heat && water ? `Hot water boost ${hours(water.boost_minutes)}` : null,
+      heat?.demand ? `rooms call for heat ${heat.demand.enabled ? "on" : "off"}` : null,
+    ].filter(Boolean);
+    return parts.length ? parts.join(" · ") : "Boost defaults and frost protection";
+  };
+  const outsideName = data?.outdoor_candidates.find((c) => c.entity_id === data.outdoor_entity);
+  const outsideSummary = !data
+    ? "Shown in the heating history"
+    : data.outdoor_entity
+      ? (outsideName ? `${outsideName.name}${outsideName.area ? ` · ${outsideName.area}` : ""}` : data.outdoor_entity)
+      : "None chosen";
+  const costSummary =
+    data?.output_kw != null && data.price != null
+      ? `${money(data.output_kw * data.price, data.currency)} / h while heating, estimated`
+      : "Boiler output and gas price, not set up yet";
+  const entitiesSummary = tidy.data?.pending
+    ? `${plural(tidy.data.pending, "duplicate entity", "duplicate entities")} to tidy up`
+    : tidy.data && (tidy.data.receiver.length || tidy.data.valves.length)
+      ? "Duplicate entities tidied up"
+      : "The duplicates ZHA and Zigbee2MQTT make";
+
   return (
-    <div className="settings">
-      <div className="settings-head">
-        <h2 className="history-title">Settings</h2>
-        <p className="muted">Rooms, boost defaults, and the figures behind the heating history. Changes save as you make them.</p>
-      </div>
+    <div className="settings" ref={topRef}>
       {error && <div className="status error">{error}</div>}
 
-      <RoomSettings getHass={getHass} />
-
-      {devices.map((d) => (
-        <Section key={d.entry_id} title={devices.length > 1 ? d.name : "Receiver"} help="What Boost does by default, and whether rooms can call this receiver for heat.">
+      {page == null && (
+        <>
+          <div className="settings-head">
+            <h2 className="history-title">Settings</h2>
+            <p className="muted">Rooms, boost defaults, and the figures behind the heating history. Changes save as you make them.</p>
+          </div>
           <div className="settings-group">
-            {d.channels.map((ch) => (
-              <BoostRows key={ch} getHass={getHass} device={d} channel={ch} info={status[d.entry_id]?.[ch]} />
+            <MenuRow icon="home-thermometer-outline" title="Rooms" summary={roomsSummary} onClick={() => setPage("rooms")} />
+            {devices.map((d) => (
+              <MenuRow
+                key={d.entry_id}
+                icon="thermostat"
+                title={devices.length > 1 ? d.name : "Receiver"}
+                summary={receiverSummary(d)}
+                onClick={() => setPage(`receiver:${d.entry_id}`)}
+              />
             ))}
-            {status[d.entry_id]?.heat?.demand && <DemandRows getHass={getHass} device={d} info={status[d.entry_id]!.heat!.demand!} />}
+            <MenuRow icon="weather-partly-cloudy" title="Outside temperature" summary={outsideSummary} onClick={() => setPage("outside")} />
+            <MenuRow icon="cash" title="Heating cost" summary={costSummary} onClick={() => setPage("cost")} />
+            <MenuRow icon="broom" title="Entities" summary={entitiesSummary} onClick={() => setPage("entities")} />
+            {onSetup && <MenuRow icon="map-marker-path" title="Setup" summary="Run the setup walkthrough again" onClick={() => setPage("setup")} />}
           </div>
-        </Section>
-      ))}
+        </>
+      )}
 
-      <Section title="Outside temperature" help="Shown in the heating history, next to the boiler's time on.">
-        <div className="settings-group">
-          <div className="settings-row">
-            <span className="device-icon"><Icon name="weather-partly-cloudy" /></span>
-            <div className="settings-text">
-              <span>Weather or outdoor sensor</span>
-              <span className="muted small">{data?.outdoor_entity ? "Used for the Outside column in Stats." : "None chosen: Stats won't show the outside temperature."}</span>
+      {page === "rooms" && (
+        <SubPage title="Rooms" help="Group your Hive radiator valves into rooms. Each room then has a card on the Overview." onBack={back}>
+          <RoomSettings getHass={getHass} rooms={rooms} receivers={receivers} suggested={suggested} />
+        </SubPage>
+      )}
+
+      {receiverPage && (
+        <SubPage
+          title={devices.length > 1 ? receiverPage.name : "Receiver"}
+          help="What Boost does by default, and whether rooms can call this receiver for heat."
+          onBack={back}
+        >
+          <div className="settings-group">
+            {receiverPage.channels.map((ch) => (
+              <BoostRows key={ch} getHass={getHass} device={receiverPage} channel={ch} info={status[receiverPage.entry_id]?.[ch]} />
+            ))}
+            {status[receiverPage.entry_id]?.heat?.demand && (
+              <DemandRows getHass={getHass} device={receiverPage} info={status[receiverPage.entry_id]!.heat!.demand!} />
+            )}
+          </div>
+        </SubPage>
+      )}
+
+      {page === "outside" && (
+        <SubPage title="Outside temperature" help="Shown in the heating history, next to the boiler's time on." onBack={back}>
+          <div className="settings-group">
+            <div className="settings-row">
+              <span className="device-icon"><Icon name="weather-partly-cloudy" /></span>
+              <div className="settings-text">
+                <span>Weather or outdoor sensor</span>
+                <span className="muted small">{data?.outdoor_entity ? "Used for the Outside column in Stats." : "None chosen: Stats won't show the outside temperature."}</span>
+              </div>
+              <select aria-label="Outside temperature" value={data?.outdoor_entity ?? ""} onChange={(e) => setOutdoor(e.target.value)} disabled={!data}>
+                <option value="">None</option>
+                {(data?.outdoor_candidates ?? []).map((c) => (
+                  <option key={c.entity_id} value={c.entity_id}>
+                    {c.name}
+                    {c.area ? ` · ${c.area}` : ""}
+                  </option>
+                ))}
+              </select>
             </div>
-            <select aria-label="Outside temperature" value={data?.outdoor_entity ?? ""} onChange={(e) => setOutdoor(e.target.value)} disabled={!data}>
-              <option value="">None</option>
-              {(data?.outdoor_candidates ?? []).map((c) => (
-                <option key={c.entity_id} value={c.entity_id}>
-                  {c.name}
-                  {c.area ? ` · ${c.area}` : ""}
-                </option>
-              ))}
-            </select>
           </div>
-        </div>
-      </Section>
+        </SubPage>
+      )}
 
-      {data && <CostSettings data={data} save={save} />}
+      {page === "cost" && (
+        <SubPage
+          title="Heating cost"
+          help="An estimated cost in the heating history: the boiler's time on × its average output while on × the gas price. A modern boiler turns its flame down, so it averages well below its rating: a gas meter gives the real figure."
+          onBack={back}
+        >
+          {data ? <CostSettings data={data} save={save} /> : <p className="muted">Loading…</p>}
+        </SubPage>
+      )}
 
-      <TidySettings getHass={getHass} />
+      {page === "entities" && (
+        <SubPage title="Entities" help="Hive Local's own entities replace the duplicates ZHA and Zigbee2MQTT make." onBack={back}>
+          <TidyView tidy={tidy} empty="Nothing to tidy up: no duplicates found." />
+        </SubPage>
+      )}
 
-      {onSetup && (
-        <Section title="Setup">
+      {page === "setup" && onSetup && (
+        <SubPage title="Setup" help="The first-run walkthrough, again." onBack={back}>
           <div className="settings-group">
             <button className="settings-row link" onClick={onSetup}>
               <span className="device-icon"><Icon name="map-marker-path" /></span>
@@ -115,22 +238,41 @@ export function Settings({ getHass, devices, status, onSetup }: { getHass: () =>
               <Icon name="chevron-right" className="settings-chevron" />
             </button>
           </div>
-        </Section>
+        </SubPage>
       )}
     </div>
   );
 }
 
-/** A settings section: a heading, an optional line saying what it's for, and its grouped rows. */
-function Section({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
+/** One row of the Settings menu: icon, name, what's set now, and a chevron into its sub-menu. */
+function MenuRow({ icon, title, summary, onClick }: { icon: string; title: string; summary: string; onClick: () => void }) {
   return (
-    <section className="settings-section">
-      <div className="settings-section-head">
-        <h3>{title}</h3>
-        {help && <p className="muted small settings-help">{help}</p>}
+    <button className="settings-row link" onClick={onClick}>
+      <span className="device-icon"><Icon name={icon} /></span>
+      <div className="settings-text">
+        <span>{title}</span>
+        <span className="muted small">{summary}</span>
+      </div>
+      <Icon name="chevron-right" className="settings-chevron" />
+    </button>
+  );
+}
+
+/** A settings sub-menu page: back chevron and title like a device page, a line saying what it's for, then its rows. */
+function SubPage({ title, help, onBack, children }: { title: string; help?: string; onBack: () => void; children: React.ReactNode }) {
+  return (
+    <div className="settings-subpage">
+      <div className="page-head">
+        <button className="round ghost" onClick={onBack} aria-label="Back to Settings">
+          <Icon name="chevron-left" />
+        </button>
+        <div className="page-title">
+          <h2>{title}</h2>
+          {help && <span className="muted small settings-help">{help}</span>}
+        </div>
       </div>
       {children}
-    </section>
+    </div>
   );
 }
 
@@ -149,8 +291,8 @@ interface TidyData {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** Disable the receiver's own ZHA / Z2M thermostat and hide the room valves' entities (Hive Local's replace them). */
-export function TidySettings({ getHass, bare, empty }: { getHass: () => Hass; bare?: boolean; empty?: string }) {
+/** The tidy state and its actions, shared by the Settings menu summary and the Entities sub-page. */
+function useTidy(getHass: () => Hass) {
   const [data, setData] = useState<TidyData | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -166,6 +308,13 @@ export function TidySettings({ getHass, bare, empty }: { getHass: () => Hass; ba
       .finally(() => setBusy(false));
   };
   useEffect(() => run("hive_local/tidy"), [getHass]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { data, busy, error, run };
+}
+
+type Tidy = ReturnType<typeof useTidy>;
+
+/** Disable the receiver's own ZHA / Z2M thermostat and hide the room valves' entities (Hive Local's replace them). */
+function TidyView({ tidy: { data, busy, error, run }, empty }: { tidy: Tidy; empty?: string }) {
   if (!data || (!data.receiver.length && !data.valves.length)) return empty && data ? <p className="muted">{empty}</p> : null;
 
   const what = [
@@ -175,9 +324,11 @@ export function TidySettings({ getHass, bare, empty }: { getHass: () => Hass; ba
   const note = data.pending
     ? "Hive Local's heating and room entities replace them. Valves are only hidden: rooms still use them."
     : `Done: ${what.join(", and ")}. Switch any back in their entity settings, or Undo.`;
-  const row = (
-    <div className="settings-group">
-      <div className="settings-row">
+  return (
+    <>
+      {error && <div className="status error">{error}</div>}
+      <div className="settings-group">
+        <div className="settings-row">
           <span className="device-icon"><Icon name="broom" /></span>
           <div className="settings-text">
             <span>{data.pending ? "Tidy up duplicate entities" : "Duplicate entities tidied up"}</span>
@@ -193,16 +344,16 @@ export function TidySettings({ getHass, bare, empty }: { getHass: () => Hass; ba
               </button>
             )}
           </div>
+        </div>
       </div>
-    </div>
+    </>
   );
-  if (bare) return <>{error && <div className="status error">{error}</div>}{row}</>;
-  return (
-    <Section title="Entities" help="Hive Local's own entities replace the duplicates ZHA and Zigbee2MQTT make.">
-      {error && <div className="status error">{error}</div>}
-      {row}
-    </Section>
-  );
+}
+
+/** Tidy on its own, for the setup walkthrough. */
+export function TidySettings({ getHass, empty }: { getHass: () => Hass; bare?: boolean; empty?: string }) {
+  const tidy = useTidy(getHass);
+  return <TidyView tidy={tidy} empty={empty} />;
 }
 
 const KW_STEPS = [6, 9, 12, 15, 18, 20, 24, 25, 28, 30, 32, 35, 40, 45, 50];
@@ -256,10 +407,6 @@ function CostSettings({ data, save }: { data: SettingsData; save: (change: Parti
         ? "That entity has no price right now."
         : perKwh(data.price) ?? "Pick where the price comes from.";
   return (
-    <Section
-      title="Heating cost"
-      help="An estimated cost in the heating history: the boiler's time on × its average output while on × the gas price. A modern boiler turns its flame down, so it averages well below its rating: a gas meter gives the real figure."
-    >
       <div className="settings-group">
         <div className="settings-summary">
           <div>
@@ -350,91 +497,66 @@ function CostSettings({ data, save }: { data: SettingsData; save: (change: Parti
           </div>
         )}
       </div>
-    </Section>
   );
 }
 
 /** Currencies whose unit rates are quoted in hundredths: the symbol shown after the number. */
 const MINOR_UNITS: Record<string, string> = { GBP: "p", EUR: "c", USD: "¢", CAD: "¢", AUD: "c", NZD: "c", IEP: "p" };
 
-function RoomSettings({ getHass }: { getHass: () => Hass }) {
-  const [rooms, setRooms] = useState<Room[] | null>(null);
-  const [receivers, setReceivers] = useState<Receiver[]>([]);
+function RoomSettings({ getHass, rooms, receivers, suggested }: { getHass: () => Hass; rooms: Room[] | null; receivers: Receiver[]; suggested: number }) {
   // The room being edited (or "new"), in a dialog; and the set-up-from-areas dialog.
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [setup, setSetup] = useState(false);
-  // How many rooms the areas suggest (valves with an area that aren't in a room).
-  const [suggested, setSuggested] = useState(0);
-  useEffect(() => {
-    getHass()
-      .callWS<{ rooms: unknown[] }>({ type: "hive_local/rooms/suggest" })
-      .then((r) => setSuggested(r.rooms.length))
-      .catch(() => {});
-  }, [getHass, rooms]);
-
-  useEffect(() => {
-    const unsub = getHass().connection.subscribeMessage<{ rooms: Room[]; receivers: Receiver[] }>(
-      (msg) => {
-        setRooms(msg.rooms);
-        setReceivers(msg.receivers);
-      },
-      { type: "hive_local/rooms/subscribe" },
-    );
-    return () => {
-      unsub.then((u) => u()).catch(() => {});
-    };
-  }, [getHass]);
-
   const several = receivers.length > 1;
   return (
-    <Section title="Rooms" help="Group your Hive radiator valves into rooms. Each room then has a card on the Overview.">
-      <div className="settings-group">
-        {(rooms ?? []).map((r) => (
-            <button key={r.id} className="settings-row link" onClick={() => setEditing(r.id)}>
-              <span className="device-icon"><Icon name="home-thermometer-outline" /></span>
-              <div className="settings-text">
-                <span>{r.name}</span>
-                <span className="muted small">
-                  {[
-                    `${r.valves.length} valve${r.valves.length === 1 ? "" : "s"}`,
-                    r.sensor_name ?? "temperature from the valves",
-                    several ? `heated by ${r.receiver_name}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </div>
-              <Icon name="chevron-right" className="settings-chevron" />
-            </button>
-        ))}
-        {suggested > 0 && (
-          <button className="settings-row link add" onClick={() => setSetup(true)}>
-            <span className="device-icon"><Icon name="auto-fix" /></span>
+    <>
+    <div className="settings-group">
+      {(rooms ?? []).map((r) => (
+          <button key={r.id} className="settings-row link" onClick={() => setEditing(r.id)}>
+            <span className="device-icon"><Icon name="home-thermometer-outline" /></span>
             <div className="settings-text">
-              <span>{rooms?.length ? "Add rooms from your areas" : "Set up rooms from your areas"}</span>
+              <span>{r.name}</span>
               <span className="muted small">
-                {suggested} area{suggested === 1 ? " has" : "s have"} Hive valves that aren't in a room yet
+                {[
+                  `${r.valves.length} valve${r.valves.length === 1 ? "" : "s"}`,
+                  r.sensor_name ?? "temperature from the valves",
+                  several ? `heated by ${r.receiver_name}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </div>
+            <Icon name="chevron-right" className="settings-chevron" />
           </button>
-        )}
-        <button className="settings-row link add" onClick={() => setEditing("new")}>
-          <span className="device-icon"><Icon name="plus" /></span>
+      ))}
+      {suggested > 0 && (
+        <button className="settings-row link add" onClick={() => setSetup(true)}>
+          <span className="device-icon"><Icon name="auto-fix" /></span>
           <div className="settings-text">
-            <span>Add a room</span>
-            <span className="muted small">Pick its valves, and a room sensor if you have one.</span>
+            <span>{rooms?.length ? "Add rooms from your areas" : "Set up rooms from your areas"}</span>
+            <span className="muted small">
+              {suggested} area{suggested === 1 ? " has" : "s have"} Hive valves that aren't in a room yet
+            </span>
           </div>
         </button>
-      </div>
-      {setup && <RoomSetupDialog getHass={getHass} onDone={() => setSetup(false)} />}
-      {editing && (
-        <RoomEditorDialog
-          getHass={getHass}
-          room={editing === "new" ? undefined : rooms?.find((r) => r.id === editing)}
-          onDone={() => setEditing(null)}
-        />
       )}
-    </Section>
+      <button className="settings-row link add" onClick={() => setEditing("new")}>
+        <span className="device-icon"><Icon name="plus" /></span>
+        <div className="settings-text">
+          <span>Add a room</span>
+          <span className="muted small">Pick its valves, and a room sensor if you have one.</span>
+        </div>
+      </button>
+    </div>
+    {setup && <RoomSetupDialog getHass={getHass} onDone={() => setSetup(false)} />}
+    {editing && (
+      <RoomEditorDialog
+        getHass={getHass}
+        room={editing === "new" ? undefined : rooms?.find((r) => r.id === editing)}
+        onDone={() => setEditing(null)}
+      />
+    )}
+    </>
   );
 }
 
