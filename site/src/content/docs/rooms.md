@@ -30,6 +30,10 @@ Tap a room's card on the Overview to open it:
 
 The card's subtitle warns about a low battery (20% or less) or valves that aren't responding.
 
+## Valve clocks
+
+A Hive valve only knows the time if something sets it, and it forgets again when its batteries are changed. On Zigbee2MQTT, Zigbee2MQTT keeps the clocks set itself. On ZHA, Hive Local does: it checks each Hive valve's clock when Home Assistant starts, when a valve comes back after being unavailable (a battery change, say), and once a week after that, and sets it if it's wrong — whether the valve is in a room or not. A room's schedule also checks the clocks before saving, since a schedule on a valve with the wrong time would run at the wrong times.
+
 ## What rooms don't do yet
 
 Rooms set the valves' targets. They don't yet ask the boiler for heat when a room is cold, or send the room sensor's reading to the valves. Both are planned.

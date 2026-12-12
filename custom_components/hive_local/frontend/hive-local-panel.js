@@ -13011,7 +13011,9 @@ var It = {
 	water_off: 1
 }, Lt = (e) => e[0].toUpperCase() + e.slice(1, 3);
 function Rt(e) {
-	return e == null ? "its clock isn't set" : `its clock is ${Math.round(Math.abs(e) / 60)} min ${e < 0 ? "behind" : "ahead"}`;
+	if (e == null) return "its clock isn't set";
+	let t = Math.abs(e);
+	return `its clock is ${t < 3600 ? `${Math.round(t / 60)} min` : t < 86400 ? `${Math.round(t / 360) / 10} hours` : t < 5184e3 ? `${Math.round(t / 86400)} days` : `${Math.round(t / 3155760) / 10} years`} ${e < 0 ? "behind" : "ahead"}`;
 }
 function zt({ getHass: e, room: t, onClose: n, page: r }) {
 	let [i, a] = (0, d.useState)([]), [o, s] = (0, d.useState)([]), [c, l] = (0, d.useState)(It);
@@ -13062,7 +13064,7 @@ function zt({ getHass: e, room: t, onClose: n, page: r }) {
 		t.id,
 		t.mode
 	]), f = [];
-	for (let e of i) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${Rt(e.clock.offset)}. It's set when you save.`);
+	for (let e of i) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${Rt(e.clock.offset)}. It's set automatically, or when you save.`);
 	let h = t.mode === "schedule" ? i.filter((e) => e.schedule_mode === !1) : [];
 	h.length && f.push(`${h.map((e) => e.name).join(", ")} ${h.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`), o.length && i.length > 1 && f.push(`The valves have different times on ${o.map(Lt).join(", ")}. This shows ${i.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
 	let g = /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
@@ -13098,7 +13100,7 @@ function zt({ getHass: e, room: t, onClose: n, page: r }) {
 		}),
 		/* @__PURE__ */ (0, p.jsx)("p", {
 			className: "muted small room-schedule-note",
-			children: "The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times."
+			children: "The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, Hive Local keeps each valve's clock set, and checks it again before saving, or the schedule would run at the wrong times."
 		})
 	] });
 	return r ? /* @__PURE__ */ (0, p.jsx)("div", {
