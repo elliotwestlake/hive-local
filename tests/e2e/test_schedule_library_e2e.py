@@ -53,7 +53,10 @@ async def test_receiver_versions_and_profiles(hass: HomeAssistant, mqtt_mock, ha
     which = {"entry_id": entry.entry_id, "channel": "heat"}
 
     r = await _ws(client, type="hive_local/schedules", **which)
-    assert r["result"] == {"versions": [], "profiles": []}
+    assert r["result"]["versions"] == [] and r["result"]["profiles"] == []
+    [preset] = r["result"]["presets"]
+    assert preset["name"] == "Recommended"
+    assert preset["schedule"]["monday"][1] == {"time": "06:30", "setpoint": 20.0}
 
     with (
         patch.object(transport, "async_read", AsyncMock(return_value=(WEEK, True))),
@@ -70,6 +73,7 @@ async def test_receiver_versions_and_profiles(hass: HomeAssistant, mqtt_mock, ha
     # Hot water's are kept apart.
     water = await _ws(client, type="hive_local/schedules", entry_id=entry.entry_id, channel="water")
     assert water["result"]["versions"] == []
+    assert {t["setpoint"] for t in water["result"]["presets"][0]["schedule"]["monday"]} == {22.0, 1.0}
 
     # Profiles: saved, replaced by name, deleted.
     r = await _ws(client, type="hive_local/schedules/profile/save", name="Winter", schedule=WEEK, **which)
@@ -83,6 +87,10 @@ async def test_receiver_versions_and_profiles(hass: HomeAssistant, mqtt_mock, ha
     assert not r["success"] and r["error"]["code"] == "invalid"
     r = await _ws(client, type="hive_local/schedules/profile/delete", name="WINTER", **which)
     assert r["result"]["profiles"] == []
+    # A profile called Recommended is the user's own; deleting it leaves the preset.
+    await _ws(client, type="hive_local/schedules/profile/save", name="Recommended", schedule=WEEK, **which)
+    r = await _ws(client, type="hive_local/schedules/profile/delete", name="Recommended", **which)
+    assert r["result"]["profiles"] == [] and r["result"]["presets"][0]["name"] == "Recommended"
     r = await _ws(client, type="hive_local/schedules", entry_id="nope")
     assert r["error"]["code"] == "not_found"
 
@@ -118,6 +126,7 @@ async def test_room_versions(hass: HomeAssistant, hass_ws_client) -> None:
 
     r = await _ws(client, type="hive_local/schedules", room_id="lounge")
     assert [v["schedule"]["friday"] for v in r["result"]["versions"]] == [WARM, DAY]
+    assert r["result"]["presets"][0]["schedule"]["monday"][1] == {"time": "06:30", "setpoint": 19.0}
     assert (await _ws(client, type="hive_local/schedules", room_id="attic"))["error"]["code"] == "not_found"
 
     # Deleting the room forgets them.
