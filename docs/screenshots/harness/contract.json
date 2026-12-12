@@ -1738,6 +1738,231 @@
    "object"
   ],
   "keys": {
+   "presets": {
+    "type": [
+     "array"
+    ],
+    "items": {
+     "type": [
+      "object"
+     ],
+     "keys": {
+      "description": {
+       "type": [
+        "string"
+       ]
+      },
+      "name": {
+       "type": [
+        "string"
+       ]
+      },
+      "schedule": {
+       "type": [
+        "object"
+       ],
+       "keys": {
+        "friday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "monday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "saturday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "sunday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "thursday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "tuesday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        },
+        "wednesday": {
+         "type": [
+          "array"
+         ],
+         "items": {
+          "type": [
+           "object"
+          ],
+          "keys": {
+           "setpoint": {
+            "type": [
+             "number"
+            ]
+           },
+           "time": {
+            "type": [
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "setpoint",
+           "time"
+          ]
+         }
+        }
+       },
+       "required": [
+        "friday",
+        "monday",
+        "saturday",
+        "sunday",
+        "thursday",
+        "tuesday",
+        "wednesday"
+       ]
+      }
+     },
+     "required": [
+      "description",
+      "name",
+      "schedule"
+     ]
+    }
+   },
    "profiles": {
     "type": [
      "array"
@@ -2202,6 +2427,7 @@
    }
   },
   "required": [
+   "presets",
    "profiles",
    "versions"
   ]

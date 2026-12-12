@@ -10,6 +10,10 @@ again doesn't push the older ones out.
 **Profiles** are named weeks people save ("Winter", "Working from home"), per schedule.
 Applying either one only loads it into the editor; saving then goes through the usual
 diff, so only the days that differ are written.
+
+**Presets** are built-in recommended weeks, one per kind of schedule (heating, hot
+water, a room's valves), served alongside the profiles but never stored: they can't be
+deleted or saved over, and a profile of the same name sits beside them quite happily.
 """
 
 from __future__ import annotations
@@ -37,6 +41,59 @@ def receiver_key(entry_id: str, channel: str) -> str:
 
 def room_key(room_id: str) -> str:
     return f"room/{room_id}"
+
+
+def _day(*slots: tuple[str, float]) -> list[dict[str, Any]]:
+    return [{"time": time, "setpoint": setpoint} for time, setpoint in slots]
+
+
+def _week(weekday: list[dict[str, Any]], weekend: list[dict[str, Any]]) -> Schedule:
+    return {day: [dict(t) for t in (weekend if day in ("saturday", "sunday") else weekday)] for day in DAYS}
+
+
+def _warm_week(warm: float) -> Schedule:
+    """Mornings and evenings on weekdays, all day at weekends, 16 °C the rest of the time."""
+    return _week(
+        _day(("00:00", 16.0), ("06:30", warm), ("08:30", 16.0), ("17:00", warm), ("22:30", 16.0)),
+        _day(("00:00", 16.0), ("08:00", warm), ("23:00", 16.0)),
+    )
+
+
+# Hot water is on at 22 and off at 1 between the panel and the backend (schedule.WATER_ON /
+# WATER_OFF); the transports translate to the receiver's 99 / 0.
+_PRESETS: dict[str, dict[str, Any]] = {
+    "heat": {
+        "name": "Recommended",
+        "description": "20 °C mornings and evenings, 16 °C the rest of the time",
+        "schedule": _warm_week(20.0),
+    },
+    "water": {
+        "name": "Recommended",
+        "description": "On 06:00–07:30 and 17:30–19:00, every day",
+        "schedule": _week(
+            _day(("00:00", 1.0), ("06:00", 22.0), ("07:30", 1.0), ("17:30", 22.0), ("19:00", 1.0)),
+            _day(("00:00", 1.0), ("06:00", 22.0), ("07:30", 1.0), ("17:30", 22.0), ("19:00", 1.0)),
+        ),
+    },
+    "room": {
+        "name": "Recommended",
+        "description": "19 °C mornings and evenings, 16 °C the rest of the time",
+        "schedule": _warm_week(19.0),
+    },
+}
+
+
+def preset_kind(key: str) -> str:
+    """Which preset a library key gets: a room's valves, hot water, or heating."""
+    if key.startswith("room/"):
+        return "room"
+    return "water" if key.endswith("/water") else "heat"
+
+
+def presets(key: str) -> list[dict[str, Any]]:
+    """The built-in recommended week for this schedule, as a fresh copy."""
+    preset = _PRESETS[preset_kind(key)]
+    return [{**preset, "schedule": {day: [dict(t) for t in slots] for day, slots in preset["schedule"].items()}}]
 
 
 def _ordered(schedule: Schedule) -> Schedule:

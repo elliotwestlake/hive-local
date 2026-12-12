@@ -21,6 +21,7 @@ from .room_preheat_controller import DATA_ROOM_PREHEAT
 from .schedule_library_store import DATA_SCHEDULE_LIBRARY
 from .settings import DATA_SETTINGS
 from .tidy import DATA_TIDY
+from .valve_clock_controller import DATA_VALVE_CLOCKS
 from .valve_sensor_controller import DATA_VALVE_SENSORS
 
 TO_REDACT = {CONF_DEVICE_ID, "unique_id", "ieee", "identifiers", "connections", "serial_number"}
@@ -61,6 +62,8 @@ async def async_get_config_entry_diagnostics(
         "rooms": [r for r in rooms.rooms if r.get("receiver") in (None, entry.entry_id)] if rooms else None,
         # House-wide: what each room valve was given from its room's sensor (issue #3).
         "valve_sensors": vs.diagnostics() if (vs := hass.data.get(DATA_VALVE_SENSORS)) else None,
+        # House-wide: each Hive valve's clock on ZHA (Zigbee2MQTT manages its own).
+        "valve_clocks": vc.diagnostics() if (vc := hass.data.get(DATA_VALVE_CLOCKS)) else None,
         "room_boosts": rbs.diagnostics() if (rbs := hass.data.get(DATA_ROOM_BOOSTS)) else None,
         "room_preheat": rph.diagnostics() if (rph := hass.data.get(DATA_ROOM_PREHEAT)) else None,
         "house_settings": _settings(hass),

@@ -28,8 +28,18 @@ const short = (d: string) => d[0].toUpperCase() + d.slice(1, 3);
 
 function clockText(offset: number | null) {
   if (offset == null) return "its clock isn't set";
-  const minutes = Math.round(Math.abs(offset) / 60);
-  return `its clock is ${minutes} min ${offset < 0 ? "behind" : "ahead"}`;
+  // A valve that's never been set sits years out (its boot default is in 2017), so
+  // say so in years, not in millions of minutes.
+  const seconds = Math.abs(offset);
+  const amount =
+    seconds < 3600
+      ? `${Math.round(seconds / 60)} min`
+      : seconds < 86400
+        ? `${Math.round(seconds / 360) / 10} hours`
+        : seconds < 86400 * 60
+          ? `${Math.round(seconds / 86400)} days`
+          : `${Math.round(seconds / 3155760) / 10} years`;
+  return `its clock is ${amount} ${offset < 0 ? "behind" : "ahead"}`;
 }
 
 /**
@@ -107,7 +117,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
   for (const v of valves) {
     if (v.error) notes.push(`${v.name} didn't answer: ${v.error}`);
     else if (!v.complete) notes.push(`${v.name} sent ${v.days} of 7 days.`);
-    if (v.clock && !v.clock.ok && !v.error) notes.push(`${v.name}: ${clockText(v.clock.offset)}. It's set when you save.`);
+    if (v.clock && !v.clock.ok && !v.error) notes.push(`${v.name}: ${clockText(v.clock.offset)}. It's set automatically, or when you save.`);
   }
   // On Schedule, a valve that didn't take the mode (asleep at the time) still holds its target.
   const notFollowing = room.mode === "schedule" ? valves.filter((v) => v.schedule_mode === false) : [];
@@ -140,7 +150,7 @@ export function RoomScheduleDialog({ getHass, room, onClose, page }: { getHass: 
 
         <ScheduleEditor getHass={getHass} limits={limits} source={source} />
         <p className="muted small room-schedule-note">
-          The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times.
+          The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, Hive Local keeps each valve's clock set, and checks it again before saving, or the schedule would run at the wrong times.
         </p>
     </>
   );

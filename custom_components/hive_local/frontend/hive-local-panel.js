@@ -10109,7 +10109,7 @@ function xe({ getHass: e, which: t, noun: n, current: r, onRestore: i, onClose: 
 	});
 }
 function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
-	let { library: a, setLibrary: o, error: s, setError: c } = M(e, t), [l, u] = (0, d.useState)(""), [f, h] = (0, d.useState)(!1), [g, v] = (0, d.useState)(null), [y, b] = (0, d.useState)(null), S = a?.profiles ?? [], C = !_.some((e) => n[e]?.length), w = async (n) => {
+	let { library: a, setLibrary: o, error: s, setError: c } = M(e, t), [l, u] = (0, d.useState)(""), [f, h] = (0, d.useState)(!1), [g, v] = (0, d.useState)(null), [y, b] = (0, d.useState)(null), S = a?.profiles ?? [], C = a?.presets ?? [], w = !_.some((e) => n[e]?.length), T = async (n) => {
 		h(!0), c(null);
 		try {
 			let r = await e().callWS({
@@ -10122,8 +10122,8 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 		} finally {
 			h(!1);
 		}
-	}, T = async () => {
-		let e = await w({
+	}, E = async () => {
+		let e = await T({
 			type: "hive_local/schedules/profile/save",
 			name: l,
 			schedule: n
@@ -10132,13 +10132,13 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 	};
 	return /* @__PURE__ */ (0, p.jsxs)(be, {
 		title: "Profiles",
-		intro: "Weeks you switch between, like Winter or Working from home. Applying one shows it as unsaved changes; saving writes only the days that differ.",
+		intro: "Weeks you switch between, like Winter or Working from home, plus a recommended week to start from. Applying one shows it as unsaved changes; saving writes only the days that differ.",
 		onClose: i,
 		children: [
 			/* @__PURE__ */ (0, p.jsxs)("form", {
 				className: "lib-save",
 				onSubmit: (e) => {
-					e.preventDefault(), T();
+					e.preventDefault(), E();
 				},
 				children: [
 					/* @__PURE__ */ (0, p.jsx)("span", {
@@ -10159,7 +10159,7 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 						}), /* @__PURE__ */ (0, p.jsx)("button", {
 							type: "submit",
 							className: "primary",
-							disabled: f || C || !l.trim(),
+							disabled: f || w || !l.trim(),
 							children: "Save"
 						})]
 					}),
@@ -10177,13 +10177,46 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 				className: "status ok",
 				children: g
 			}),
-			a && !S.length && /* @__PURE__ */ (0, p.jsx)("p", {
+			a && !S.length && !C.length && /* @__PURE__ */ (0, p.jsx)("p", {
 				className: "muted lib-empty",
 				children: "No profiles yet."
 			}),
-			S.length > 0 && /* @__PURE__ */ (0, p.jsx)("ul", {
+			(C.length > 0 || S.length > 0) && /* @__PURE__ */ (0, p.jsxs)("ul", {
 				className: "lib-list",
-				children: S.map((e) => {
+				children: [C.map((e) => {
+					let t = ye(n, e.schedule);
+					return /* @__PURE__ */ (0, p.jsxs)("li", {
+						className: "lib-row",
+						children: [
+							/* @__PURE__ */ (0, p.jsx)("span", {
+								className: "lib-icon",
+								children: /* @__PURE__ */ (0, p.jsx)(m, { name: "bookmark-outline" })
+							}),
+							/* @__PURE__ */ (0, p.jsxs)("span", {
+								className: "lib-text",
+								children: [/* @__PURE__ */ (0, p.jsxs)("span", {
+									className: "lib-name",
+									children: [e.name, /* @__PURE__ */ (0, p.jsx)("span", {
+										className: "lib-chip",
+										children: "Recommended"
+									})]
+								}), /* @__PURE__ */ (0, p.jsxs)("span", {
+									className: "muted small",
+									children: [
+										e.description,
+										" · ",
+										j(t)
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, p.jsx)("button", {
+								onClick: () => r(e),
+								disabled: !t.length,
+								children: "Apply"
+							})
+						]
+					}, `preset:${e.name}`);
+				}), S.map((e) => {
 					let t = ye(n, e.schedule);
 					return /* @__PURE__ */ (0, p.jsxs)("li", {
 						className: "lib-row",
@@ -10205,7 +10238,7 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 							y === e.name ? /* @__PURE__ */ (0, p.jsx)("button", {
 								className: "danger",
 								onClick: () => {
-									b(null), w({
+									b(null), T({
 										type: "hive_local/schedules/profile/delete",
 										name: e.name
 									});
@@ -10225,7 +10258,7 @@ function Se({ getHass: e, which: t, current: n, onApply: r, onClose: i }) {
 							})] })
 						]
 					}, e.name);
-				})
+				})]
 			})
 		]
 	});
@@ -13011,7 +13044,9 @@ var It = {
 	water_off: 1
 }, Lt = (e) => e[0].toUpperCase() + e.slice(1, 3);
 function Rt(e) {
-	return e == null ? "its clock isn't set" : `its clock is ${Math.round(Math.abs(e) / 60)} min ${e < 0 ? "behind" : "ahead"}`;
+	if (e == null) return "its clock isn't set";
+	let t = Math.abs(e);
+	return `its clock is ${t < 3600 ? `${Math.round(t / 60)} min` : t < 86400 ? `${Math.round(t / 360) / 10} hours` : t < 5184e3 ? `${Math.round(t / 86400)} days` : `${Math.round(t / 3155760) / 10} years`} ${e < 0 ? "behind" : "ahead"}`;
 }
 function zt({ getHass: e, room: t, onClose: n, page: r }) {
 	let [i, a] = (0, d.useState)([]), [o, s] = (0, d.useState)([]), [c, l] = (0, d.useState)(It);
@@ -13062,7 +13097,7 @@ function zt({ getHass: e, room: t, onClose: n, page: r }) {
 		t.id,
 		t.mode
 	]), f = [];
-	for (let e of i) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${Rt(e.clock.offset)}. It's set when you save.`);
+	for (let e of i) e.error ? f.push(`${e.name} didn't answer: ${e.error}`) : e.complete || f.push(`${e.name} sent ${e.days} of 7 days.`), e.clock && !e.clock.ok && !e.error && f.push(`${e.name}: ${Rt(e.clock.offset)}. It's set automatically, or when you save.`);
 	let h = t.mode === "schedule" ? i.filter((e) => e.schedule_mode === !1) : [];
 	h.length && f.push(`${h.map((e) => e.name).join(", ")} ${h.length === 1 ? "isn't" : "aren't"} following the schedule yet: choose Manual and then Schedule again on the Control tab.`), o.length && i.length > 1 && f.push(`The valves have different times on ${o.map(Lt).join(", ")}. This shows ${i.find((e) => e.days)?.name ?? "the first valve"}'s; saving a day writes it to them all.`);
 	let g = /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
@@ -13098,7 +13133,7 @@ function zt({ getHass: e, room: t, onClose: n, page: r }) {
 		}),
 		/* @__PURE__ */ (0, p.jsx)("p", {
 			className: "muted small room-schedule-note",
-			children: "The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, each valve's clock is checked first and set if it's wrong, or the schedule would run at the wrong times."
+			children: "The valves sleep between check-ins, so reading or saving can take up to a couple of minutes; pressing a valve's dial wakes it. On ZHA, Hive Local keeps each valve's clock set, and checks it again before saving, or the schedule would run at the wrong times."
 		})
 	] });
 	return r ? /* @__PURE__ */ (0, p.jsx)("div", {

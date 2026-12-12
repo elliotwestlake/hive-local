@@ -17,9 +17,17 @@ export interface Profile {
   schedule: Schedule;
 }
 
+/** A built-in recommended week: applies like a profile, but can't be deleted or saved over. */
+export interface Preset {
+  name: string;
+  description: string;
+  schedule: Schedule;
+}
+
 interface Library {
   versions: Version[];
   profiles: Profile[];
+  presets?: Preset[];
   replaced?: boolean;
 }
 
@@ -143,7 +151,7 @@ export function ProfilesSheet({
   getHass: () => Hass;
   which: LibraryKey;
   current: Schedule;
-  onApply: (p: Profile) => void;
+  onApply: (p: Profile | Preset) => void;
   onClose: () => void;
 }) {
   const { library, setLibrary, error, setError } = useLibrary(getHass, which);
@@ -152,6 +160,7 @@ export function ProfilesSheet({
   const [saved, setSaved] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const profiles = library?.profiles ?? [];
+  const presets = library?.presets ?? [];
   const empty = !DAYS.some((d) => current[d]?.length);
 
   const call = async (msg: Record<string, unknown>) => {
@@ -177,7 +186,7 @@ export function ProfilesSheet({
   };
 
   return (
-    <Sheet title="Profiles" intro="Weeks you switch between, like Winter or Working from home. Applying one shows it as unsaved changes; saving writes only the days that differ." onClose={onClose}>
+    <Sheet title="Profiles" intro="Weeks you switch between, like Winter or Working from home, plus a recommended week to start from. Applying one shows it as unsaved changes; saving writes only the days that differ." onClose={onClose}>
       <form className="lib-save" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <span className="sheet-label">Save the schedule shown now as</span>
         <div className="lib-save-row">
@@ -190,9 +199,22 @@ export function ProfilesSheet({
       </form>
       {error && <div className="status error">{error}</div>}
       {saved && <div className="status ok">{saved}</div>}
-      {library && !profiles.length && <p className="muted lib-empty">No profiles yet.</p>}
-      {profiles.length > 0 && (
+      {library && !profiles.length && !presets.length && <p className="muted lib-empty">No profiles yet.</p>}
+      {(presets.length > 0 || profiles.length > 0) && (
         <ul className="lib-list">
+          {presets.map((p) => {
+            const days = changes(current, p.schedule);
+            return (
+              <li key={`preset:${p.name}`} className="lib-row">
+                <span className="lib-icon"><Icon name="bookmark-outline" /></span>
+                <span className="lib-text">
+                  <span className="lib-name">{p.name}<span className="lib-chip">Recommended</span></span>
+                  <span className="muted small">{p.description} · {changesText(days)}</span>
+                </span>
+                <button onClick={() => onApply(p)} disabled={!days.length}>Apply</button>
+              </li>
+            );
+          })}
           {profiles.map((p) => {
             const days = changes(current, p.schedule);
             return (

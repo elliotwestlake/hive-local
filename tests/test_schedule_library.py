@@ -100,3 +100,43 @@ def test_load_drops_junk():
 def test_keys():
     assert lib.receiver_key("abc", "water") == "receiver/abc/water"
     assert lib.room_key("r1") == "room/r1"
+
+
+def _schedule_module():
+    spec = importlib.util.spec_from_file_location(
+        "schedule", pathlib.Path(__file__).parents[1] / "custom_components/hive_local/schedule.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("key,kind,warm", [
+    ("receiver/a/heat", "heat", 20.0),
+    ("receiver/a/water", "water", 22.0),
+    ("room/lounge", "room", 19.0),
+])
+def test_recommended_preset(key, kind, warm):
+    schedule = _schedule_module()
+    assert lib.preset_kind(key) == kind
+    [preset] = lib.presets(key)
+    assert preset["name"] == "Recommended" and preset["description"]
+    week = preset["schedule"]
+    assert list(week) == list(lib.DAYS)
+    # Valid as written: within the receiver/valve transition limit and setpoint range.
+    assert schedule.validate(week, max_transitions=6, min_setpoint=1.0, max_setpoint=32.0) == week
+    assert max(t["setpoint"] for day in week.values() for t in day) == warm
+    if kind == "water":
+        assert {t["setpoint"] for day in week.values() for t in day} == {schedule.WATER_ON, schedule.WATER_OFF}
+        assert week["monday"] == week["sunday"]  # same every day
+    else:
+        assert week["monday"][1] == {"time": "06:30", "setpoint": warm}
+        assert week["saturday"][1] == {"time": "08:00", "setpoint": warm}
+        assert min(t["setpoint"] for day in week.values() for t in day) == 16.0
+
+
+def test_preset_is_a_fresh_copy_and_a_profile_of_the_same_name_is_separate():
+    preset = lib.presets("receiver/a/heat")[0]
+    preset["schedule"]["monday"][0]["setpoint"] = 5.0
+    assert lib.presets("receiver/a/heat")[0]["schedule"]["monday"][0]["setpoint"] == 16.0
+    profiles, _ = lib.save_profile([], "Recommended", WEEK, at=1.0)
+    assert lib.delete_profile(profiles, "Recommended") == []
+    assert lib.presets("receiver/a/heat")[0]["name"] == "Recommended"
