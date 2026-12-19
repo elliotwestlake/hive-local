@@ -3,7 +3,7 @@
 changelog:
   exclude:
     labels:
-      - autorelease: pending
-      - autorelease: tagged
+      - "autorelease: pending"
+      - "autorelease: tagged"
     authors:
       - github-actions
