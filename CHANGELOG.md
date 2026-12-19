@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.1 (2026-12-19)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+
+
+**Full Changelog**: https://github.com/elliotwestlake/hive-local/compare/v0.18.0...v0.18.1
+
 ## [0.18.0](https://github.com/elliotwestlake/hive-local/compare/v0.17.2...v0.18.0) (2026-12-19)
 
 
