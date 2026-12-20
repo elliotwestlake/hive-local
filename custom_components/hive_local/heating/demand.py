@@ -23,7 +23,7 @@ import math
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from .schedule import DAYS, HEAT_MAX, HEAT_MIN, hhmm_to_minutes
+from ..schedules.schedule import DAYS, HEAT_MAX, HEAT_MIN, hhmm_to_minutes
 
 MODE_SCHEDULE = "schedule"
 MODE_BOOST = "boost"

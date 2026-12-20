@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from statistics import median
 from typing import Any
 
-from .schedule import DAYS, HEAT_MIN, hhmm_to_minutes
-from .stats import Sample
+from ..schedules.schedule import DAYS, HEAT_MIN, hhmm_to_minutes
+from ..stats.stats import Sample
 
 # A warm-up counts if the boiler ran at least this long, starting at least this far
 # below the target, and the room rose at least this much.

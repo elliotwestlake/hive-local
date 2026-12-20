@@ -25,7 +25,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .valve_entities import matches as entity_matches
+from ..valves.valve_entities import matches as entity_matches
 
 OPEN_DELAY = 60  # s a window sensor must stay open before the room is turned down
 DROP = 1.5  # °C ...

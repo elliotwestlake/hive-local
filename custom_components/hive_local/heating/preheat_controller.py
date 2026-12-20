@@ -29,7 +29,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import (
+from ..const import (
     CHANNEL_HEAT,
     DEFAULT_PREHEAT_MAX_LEAD,
     DOMAIN,
@@ -37,11 +37,11 @@ from .const import (
     PREHEAT_LEARN_INTERVAL,
     SIGNAL_STATUS,
 )
-from .history import async_samples, channel_entity_id
+from ..protocol.z2m import BOOST_MAX_MINUTES, MODE_BOOST, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
+from ..schedules.schedule import DAYS
+from ..stats.history import async_samples, channel_entity_id
+from ..transports import Transport
 from .preheat import MIN_WARMUPS, Plan, Rate, learn_rate as _learn_rate, plan, still_wanted
-from .schedule import DAYS
-from .transports import Transport
-from .z2m import BOOST_MAX_MINUTES, MODE_BOOST, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
 
 _LOGGER = logging.getLogger(__name__)
 

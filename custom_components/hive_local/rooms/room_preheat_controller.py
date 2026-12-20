@@ -42,7 +42,7 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import (
+from ..const import (
     CHANNEL_HEAT,
     DEFAULT_PREHEAT_MAX_LEAD,
     DOMAIN,
@@ -50,12 +50,12 @@ from .const import (
     PREHEAT_LEARN_INTERVAL,
     SIGNAL_ROOMS,
 )
-from .helpers import rooms_changed
-from .history import async_samples, channel_entity_id
-from .preheat import MIN_WARMUPS, Plan, Rate, Schedule, learn_rate as _learn_rate, plan, still_wanted
+from ..heating.preheat import MIN_WARMUPS, Plan, Rate, Schedule, learn_rate as _learn_rate, plan, still_wanted
+from ..helpers import rooms_changed
+from ..schedules.schedule import DAYS
+from ..stats.history import async_samples, channel_entity_id
 from .room_preheat import judge, scheduled_now, with_boiler
 from .rooms import summarise
-from .schedule import DAYS
 
 if TYPE_CHECKING:
     from .room_manager import RoomManager
@@ -296,7 +296,7 @@ class RoomPreheat:
 
     async def async_refresh_schedule(self, room_id: str) -> None:
         """Read the room's schedule from its valves (they may be asleep: this can take a while)."""
-        from . import valve_schedule  # noqa: PLC0415 - avoid an import cycle
+        from ..valves import valve_schedule  # noqa: PLC0415 - avoid an import cycle
 
         st = self._room_state(room_id)
         if st.reading or not self._exists(room_id):

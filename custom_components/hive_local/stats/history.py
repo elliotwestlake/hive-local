@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_conversion import TemperatureConverter
 
-from .const import CHANNEL_HEAT, CHANNEL_WATER, DOMAIN
+from ..const import CHANNEL_HEAT, CHANNEL_WATER, DOMAIN
 from .cost import kwh_per_unit
 from .stats import Reading, Sample, outdoor_from_state, sample_from_state
 

@@ -28,11 +28,11 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from ..const import CHANNEL_HEAT, DOMAIN, SIGNAL_STATUS
+from ..protocol.z2m import MODE_BOOST, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
+from ..schedules.schedule import HEAT_MIN
+from ..transports import Transport
 from . import demand as d
-from .const import CHANNEL_HEAT, DOMAIN, SIGNAL_STATUS
-from .schedule import HEAT_MIN
-from .transports import Transport
-from .z2m import MODE_BOOST, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
 
 if TYPE_CHECKING:
     from .holiday_controller import Holiday
@@ -174,8 +174,8 @@ class Demand:
     def _boosted(self) -> list[str]:
         """The boosted or pre-heating rooms this receiver heats: they call for heat even with
         this turned off."""
-        from .room_boost_controller import DATA_ROOM_BOOSTS  # noqa: PLC0415 - avoid an import cycle
-        from .room_preheat_controller import DATA_ROOM_PREHEAT  # noqa: PLC0415
+        from ..rooms.room_boost_controller import DATA_ROOM_BOOSTS  # noqa: PLC0415 - avoid an import cycle
+        from ..rooms.room_preheat_controller import DATA_ROOM_PREHEAT  # noqa: PLC0415
 
         boosts = self.hass.data.get(DATA_ROOM_BOOSTS)
         preheat = self.hass.data.get(DATA_ROOM_PREHEAT)
@@ -191,7 +191,7 @@ class Demand:
     # -- reading the rooms --------------------------------------------------------
 
     def _rooms(self) -> list[dict[str, Any]]:
-        from .room_manager import DATA_ROOMS  # noqa: PLC0415 - avoid an import cycle
+        from ..rooms.room_manager import DATA_ROOMS  # noqa: PLC0415 - avoid an import cycle
 
         manager = self.hass.data.get(DATA_ROOMS)
         if manager is None:
@@ -204,7 +204,7 @@ class Demand:
 
     @callback
     def _read_needs(self) -> list[d.Need]:
-        from .window_controller import DATA_WINDOWS  # noqa: PLC0415 - avoid an import cycle
+        from ..rooms.window_controller import DATA_WINDOWS  # noqa: PLC0415 - avoid an import cycle
 
         now = dt_util.utcnow()
         needs = []

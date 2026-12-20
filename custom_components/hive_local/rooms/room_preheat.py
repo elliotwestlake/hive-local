@@ -15,10 +15,10 @@ from bisect import bisect_right
 from dataclasses import replace
 from typing import Any
 
-from .demand import scheduled_now as _scheduled
-from .preheat import Schedule
+from ..heating.demand import scheduled_now as _scheduled
+from ..heating.preheat import Schedule
+from ..stats.stats import Sample
 from .rooms import _number
-from .stats import Sample
 
 # A Hive valve's lowest setpoint: "off" slots written before frost protection was used.
 VALVE_OFF = 5.0

@@ -20,9 +20,9 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from ..const import DOMAIN
+from ..helpers import rooms_changed
 from . import room_boost as rb
-from .const import DOMAIN
-from .helpers import rooms_changed
 
 if TYPE_CHECKING:
     from .room_manager import RoomManager

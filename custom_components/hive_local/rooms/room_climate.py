@@ -33,8 +33,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
-from .const import CHANNEL_HEAT, DOMAIN
-from .data import HiveConfigEntry
+from ..const import CHANNEL_HEAT, DOMAIN
+from ..data import HiveConfigEntry
 from .room_boost import VALVE_MAX, VALVE_MIN, RoomBoostError
 from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
 from .room_manager import (

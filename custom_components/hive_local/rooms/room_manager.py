@@ -22,9 +22,10 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 
-from . import valve_sensor
-from .const import DOMAIN, SIGNAL_ROOMS
-from .helpers import area_name, poke_demand
+from ..const import DOMAIN, SIGNAL_ROOMS
+from ..helpers import area_name, poke_demand
+from ..valves import valve_sensor
+from ..valves.trv import valve_address
 from .rooms import (
     SONOFF_TRVZB,
     RoomError,
@@ -36,7 +37,6 @@ from .rooms import (
     valve_capabilities,
     valve_kind,
 )
-from .trv import valve_address
 from .window import WINDOW_CLASSES
 
 STORAGE_VERSION = 1
@@ -135,7 +135,7 @@ class RoomManager:
         on_schedule = any(entity_id in r["valves"] and r.get("mode") == ROOM_SCHEDULE for r in self.rooms)
         trvzb = self.valve_kind(entity_id) == SONOFF_TRVZB
         if trvzb and self._transport(entity_id) == "zha":
-            from . import valve_schedule  # noqa: PLC0415 - avoid an import cycle
+            from ..valves import valve_schedule  # noqa: PLC0415 - avoid an import cycle
 
             link = await valve_schedule.async_link(self.hass, entity_id)
             await link.async_set_setpoint(temperature, heat=not on_schedule)
@@ -355,7 +355,7 @@ class RoomManager:
             before = existing | {"valves": list(existing["valves"])}
             joined = [v for v in room["valves"] if v not in before["valves"]]
             if any(self.valve_kind(v) == SONOFF_TRVZB for v in joined):
-                from . import valve_schedule  # noqa: PLC0415 - avoid an import cycle
+                from ..valves import valve_schedule  # noqa: PLC0415 - avoid an import cycle
 
                 try:
                     valve_schedule.check_join(self.hass, room_id)
@@ -367,7 +367,7 @@ class RoomManager:
         # A Sonoff TRVZB joining a room gets the room's schedule (#62). If one couldn't be sent it,
         # the edit is undone, so the room doesn't claim a schedule it isn't running; saving retries.
         if trvzbs := [v for v in joined if self.valve_kind(v) == SONOFF_TRVZB]:
-            from . import valve_schedule  # noqa: PLC0415 - avoid an import cycle
+            from ..valves import valve_schedule  # noqa: PLC0415 - avoid an import cycle
 
             if not (failed := await valve_schedule.async_join(self.hass, self, room["id"], trvzbs)):
                 if room.get("mode") == ROOM_OFF:
@@ -409,7 +409,7 @@ class RoomManager:
         Off: a Hive valve can't switch off, so each goes to its lowest (5 °C) and its target
         is kept to go back to. Schedule turns on the valves' own weekly schedule (#5).
         """
-        from . import valve_schedule  # noqa: PLC0415 - avoid an import cycle
+        from ..valves import valve_schedule  # noqa: PLC0415 - avoid an import cycle
 
         if mode not in ROOM_MODES:
             raise RoomError(f"Unknown mode: {mode}")

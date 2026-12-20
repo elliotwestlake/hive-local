@@ -29,11 +29,11 @@ from homeassistant.helpers.event import async_call_later, async_track_point_in_u
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CHANNEL_HEAT, DOMAIN, HOLIDAY_MAX_DAYS, SIGNAL_STATUS
+from ..const import CHANNEL_HEAT, DOMAIN, HOLIDAY_MAX_DAYS, SIGNAL_STATUS
+from ..protocol.z2m import MODE_BOOST, MODE_OFF
+from ..schedules.schedule import ScheduleError
+from ..transports import Transport
 from .holiday import DROP, REASSERT, Away, is_our_boost, judge, lease_minutes, needs_renewal, overdue, restore_point
-from .schedule import ScheduleError
-from .transports import Transport
-from .z2m import MODE_BOOST, MODE_OFF
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -279,7 +279,7 @@ class Holiday:
     @callback
     def _rooms(self, away: bool) -> None:
         """The rooms this receiver heats follow its heating: frost protection while away, then back."""
-        from .room_manager import DATA_ROOMS  # noqa: PLC0415 - avoid an import cycle
+        from ..rooms.room_manager import DATA_ROOMS  # noqa: PLC0415 - avoid an import cycle
 
         if (rooms := self.hass.data.get(DATA_ROOMS)) is not None and (away is False or CHANNEL_HEAT in self.away):
             self.hass.async_create_task(rooms.async_away(self.entry_id, away))

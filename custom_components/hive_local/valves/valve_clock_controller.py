@@ -37,10 +37,10 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
+from ..const import DOMAIN, SIGNAL_ROOMS
+from ..rooms.room_manager import RoomManager
+from ..rooms.rooms import CLOCK
 from . import valve_clock as vc, valve_schedule
-from .const import DOMAIN, SIGNAL_ROOMS
-from .room_manager import RoomManager
-from .rooms import CLOCK
 from .trv import valve_address
 
 _LOGGER = logging.getLogger(__name__)

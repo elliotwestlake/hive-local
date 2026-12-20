@@ -59,7 +59,6 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
-from . import schedule_library, valve_schedule
 from .const import (
     BOOST_MIN_TEMP,
     CHANNEL_HEAT,
@@ -81,17 +80,19 @@ from .const import (
     WATER_ON,
 )
 from .data import HiveConfigEntry
-from .history import async_outdoor, async_samples, channel_entity_id
-from .room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
-from .room_manager import DATA_ROOMS, RoomManager
-from .room_preheat_controller import DATA_ROOM_PREHEAT, RoomPreheat
-from .schedule import ScheduleError, split_rewrite, validate
-from .schedule_library_store import DATA_SCHEDULE_LIBRARY, ScheduleLibrary
+from .protocol.z2m import BOOST_MAX_MINUTES, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
+from .rooms.room_boost_controller import DATA_ROOM_BOOSTS, RoomBoosts
+from .rooms.room_manager import DATA_ROOMS, RoomManager
+from .rooms.room_preheat_controller import DATA_ROOM_PREHEAT, RoomPreheat
+from .schedules import schedule_library
+from .schedules.schedule import ScheduleError, split_rewrite, validate
+from .schedules.schedule_library_store import DATA_SCHEDULE_LIBRARY, ScheduleLibrary
 from .settings import DATA_SETTINGS, HouseSettings, SettingsError
-from .stats import summarise
+from .stats.history import async_outdoor, async_samples, channel_entity_id
+from .stats.stats import summarise
 from .tidy import DATA_TIDY
-from .valve_sensor_controller import SIGNAL_VALVE_SENSORS
-from .z2m import BOOST_MAX_MINUTES, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
+from .valves import valve_schedule
+from .valves.valve_sensor_controller import SIGNAL_VALVE_SENSORS
 
 CHANNEL = {vol.Optional("channel", default=CHANNEL_HEAT): vol.In([CHANNEL_HEAT, CHANNEL_WATER])}
 ENTRY = {vol.Required("entry_id"): str}

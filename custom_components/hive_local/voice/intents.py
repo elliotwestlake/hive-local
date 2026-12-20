@@ -21,10 +21,10 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import intent
 from homeassistant.util import dt as dt_util
 
+from ..const import BOOST_MIN_TEMP, CHANNEL_HEAT, CHANNEL_WATER, DOMAIN, HEAT_MAX
+from ..protocol.z2m import BOOST_MAX_MINUTES, MODE_BOOST, MODE_SCHEDULE
+from ..schedules.schedule import ScheduleError
 from . import voice as v
-from .const import BOOST_MIN_TEMP, CHANNEL_HEAT, CHANNEL_WATER, DOMAIN, HEAT_MAX
-from .schedule import ScheduleError
-from .z2m import BOOST_MAX_MINUTES, MODE_BOOST, MODE_SCHEDULE
 
 try:  # HA 2026.x builds intent slot schemas with probatio; earlier versions with voluptuous.
     import probatio as schema
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from hassil.recognize import RecognizeResult
     from homeassistant.components.conversation import ConversationInput
 
-    from .data import HiveConfigEntry
+    from ..data import HiveConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 

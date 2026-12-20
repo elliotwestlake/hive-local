@@ -22,7 +22,9 @@ from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_BASE_TOPIC, CONF_DEVICE, CONF_TRANSPORT, DOMAIN, TRANSPORT_Z2M
+from ..const import CONF_BASE_TOPIC, CONF_DEVICE, CONF_TRANSPORT, DOMAIN, TRANSPORT_Z2M
+from ..rooms.room_manager import RoomManager
+from ..rooms.rooms import LOW_BATTERY
 from .problems import (
     RECEIVER_SILENT,
     THERMOSTAT_QUIET,
@@ -35,11 +37,9 @@ from .problems import (
     should_ping,
     valve_problems,
 )
-from .room_manager import RoomManager
-from .rooms import LOW_BATTERY
 
 if TYPE_CHECKING:
-    from .data import HiveConfigEntry
+    from ..data import HiveConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -20,7 +20,7 @@ import re
 from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Any
 
-from .schedule import DAYS, minutes_to_hhmm, tidy_transitions, valid_minutes
+from ..schedules.schedule import DAYS, minutes_to_hhmm, tidy_transitions, valid_minutes
 
 VALVE_ENDPOINT = 1
 # The Ally's setpoints run 5-35 °C; it has no "off", its lowest setpoint does that job.

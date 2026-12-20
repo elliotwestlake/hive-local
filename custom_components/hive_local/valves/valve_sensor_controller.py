@@ -33,10 +33,10 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import TemperatureConverter
 
+from ..const import DOMAIN, SIGNAL_ROOMS
+from ..rooms.room_manager import RoomManager
+from ..rooms.rooms import ROOM_SENSOR
 from . import valve_sensor as vs
-from .const import DOMAIN, SIGNAL_ROOMS
-from .room_manager import RoomManager
-from .rooms import ROOM_SENSOR
 
 _LOGGER = logging.getLogger(__name__)
 

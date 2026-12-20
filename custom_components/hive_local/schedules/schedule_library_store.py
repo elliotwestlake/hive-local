@@ -13,8 +13,8 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
+from ..const import DOMAIN
 from . import schedule_library as lib
-from .const import DOMAIN
 
 DATA_SCHEDULE_LIBRARY = f"{DOMAIN}_schedule_library"
 STORE_VERSION = 1

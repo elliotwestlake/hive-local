@@ -13,9 +13,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .schedule import DAYS, minutes_to_hhmm, tidy_transitions, valid_minutes
+from ..protocol.zcl import DAY_BITS, SEQ_MODE_COOL, SEQ_MODE_HEAT, TEMP_INVALID
+from ..schedules.schedule import DAYS, minutes_to_hhmm, tidy_transitions, valid_minutes
 from .trv import VALVE_MAX, VALVE_MIN
-from .zcl import DAY_BITS, SEQ_MODE_COOL, SEQ_MODE_HEAT, TEMP_INVALID
 
 MAX_CHANGES = 6
 TEMPERATURE_MIN = 4.0

@@ -38,7 +38,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import (
+from ..const import (
     CONF_BASE_TOPIC,
     CONF_TRANSPORT,
     DEFAULT_BASE_TOPIC,
@@ -47,9 +47,9 @@ from .const import (
     TRANSPORT_Z2M,
     VALVE_READ_TIMEOUT,
 )
-from .room_manager import RoomManager
-from .rooms import SONOFF_TRVZB, valve_kind
-from .schedule import DAYS, validate
+from ..rooms.room_manager import RoomManager
+from ..rooms.rooms import SONOFF_TRVZB, valve_kind
+from ..schedules.schedule import DAYS, validate
 from .trv import (
     VALVE_MAX,
     VALVE_MIN,
@@ -204,7 +204,7 @@ class TRVZBValve:
 
 async def _async_z2m_topic(hass: HomeAssistant, ieee: str) -> str:
     """<base>/<friendly name> for a valve, from Z2M's retained bridge/devices."""
-    from .config_flow import _async_fetch_z2m_devices  # noqa: PLC0415
+    from ..config_flow import _async_fetch_z2m_devices  # noqa: PLC0415
 
     bases = [
         e.data.get(CONF_BASE_TOPIC, DEFAULT_BASE_TOPIC)
@@ -227,7 +227,7 @@ async def async_link(hass: HomeAssistant, entity_id: str, week: Schedule | None 
         raise HomeAssistantError("It isn't a ZHA or Zigbee2MQTT device")
     kind, ieee = address
     if kind == "zha":
-        from .transports.zha_valve import ZHASonoffValve, ZHAValve  # noqa: PLC0415  (only with ZHA)
+        from ..transports.zha_valve import ZHASonoffValve, ZHAValve  # noqa: PLC0415  (only with ZHA)
 
         if valve_kind(device.model, device.model_id) == SONOFF_TRVZB:
             return ZHASonoffValve(hass, device.id, entity_id, week or {})
