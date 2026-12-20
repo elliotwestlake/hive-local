@@ -9404,7 +9404,7 @@ function fe({ getHass: e, devices: t, status: n, rooms: r }) {
 	}
 	let y = t.flatMap((e) => e.channels.filter((t) => {
 		let r = n[e.entry_id]?.[t], i = r?.status?.mode;
-		return i && i !== "schedule" && !r?.holiday && !r?.demand?.active && !r?.preheat?.active_for;
+		return i && i !== "schedule" && !r?.holiday && !(r?.demand?.active && !r.demand.on_manual) && !r?.preheat?.active_for;
 	}).map((t) => ({
 		d: e,
 		c: t
@@ -9598,7 +9598,7 @@ function me({ getHass: e, room: t, showReceiver: n, limits: r, defaultMinutes: i
 	});
 }
 function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits: a, onOpen: o, page: s = !1 }) {
-	let c = n === "water", l = r?.status ?? null, { busy: u, result: f, send: h } = C(e, t.entry_id, n), g = !!l && l.mode !== "off" && l.heating, _ = !l || l.mode === "off" ? "off" : g ? "heating" : "idle", y = !c && l?.setpoint != null && l.setpoint <= 1, b = c || l?.setpoint == null ? null : y ? r?.frost_temperature ?? null : l.setpoint, x = [
+	let c = n === "water", l = r?.status ?? null, { busy: u, result: f, send: h } = C(e, t.entry_id, n), g = !!l && l.mode !== "off" && l.heating, _ = !l || l.mode === "off" ? "off" : g ? "heating" : "idle", y = !c && l?.setpoint != null && l.setpoint <= 1, b = r?.demand?.on_manual ? r.demand.manual_setpoint : null, x = c || l?.setpoint == null ? null : b ?? (y ? r?.frost_temperature ?? null : l.setpoint), S = [
 		{
 			id: "schedule",
 			label: "Schedule"
@@ -9611,22 +9611,22 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			id: "off",
 			label: "Off"
 		}
-	], S = r?.boost_minutes ?? 30, w = r?.boost_temperature ?? 21, [T, E] = (0, d.useState)(!1), A = a?.boost_min_temp ?? 5, j = a?.heat_max ?? 32, ne = (e) => Math.min(j, Math.max(A, Math.round(e * 2) / 2)), re = [.../* @__PURE__ */ new Set([...ue, S])].filter((e) => e <= (a?.boost_max_minutes ?? 360)).sort((e, t) => e - t), [ie, ae] = (0, d.useState)(null), oe = (0, d.useRef)(void 0);
-	(0, d.useEffect)(() => () => window.clearTimeout(oe.current), []), (0, d.useEffect)(() => ae(null), [l?.setpoint, l?.mode]);
-	let se = !c && !!l && l.mode !== "off", ce = (e) => {
-		let t = ne((ie ?? b ?? 20) + e);
-		ae(t), window.clearTimeout(oe.current), oe.current = window.setTimeout(() => {
+	], w = r?.boost_minutes ?? 30, T = r?.boost_temperature ?? 21, [E, A] = (0, d.useState)(!1), j = a?.boost_min_temp ?? 5, ne = a?.heat_max ?? 32, re = (e) => Math.min(ne, Math.max(j, Math.round(e * 2) / 2)), ie = [.../* @__PURE__ */ new Set([...ue, w])].filter((e) => e <= (a?.boost_max_minutes ?? 360)).sort((e, t) => e - t), [ae, oe] = (0, d.useState)(null), se = (0, d.useRef)(void 0);
+	(0, d.useEffect)(() => () => window.clearTimeout(se.current), []), (0, d.useEffect)(() => oe(null), [l?.setpoint, l?.mode]);
+	let ce = !c && !!l && l.mode !== "off", le = (e) => {
+		let t = re((ae ?? x ?? 20) + e);
+		oe(t), window.clearTimeout(se.current), se.current = window.setTimeout(() => {
 			h({
 				type: "hive_local/target",
 				temperature: t
-			}, `Set to ${t}°`).then(() => window.setTimeout(() => ae(null), 8e3));
+			}, `Set to ${t}°`).then(() => window.setTimeout(() => oe(null), 8e3));
 		}, 1200);
-	}, le = ie ?? b, de = (e, t) => h({
+	}, de = ae ?? x, fe = (e, t) => h({
 		type: "hive_local/boost",
 		minutes: e,
 		...c ? {} : { temperature: t }
-	}, `Boosting for ${k(e)}`).then(() => E(!1)), fe = !!r?.holiday?.holding, pe = l ? fe ? "Away at" : l.mode === "boost" ? "Boost to" : y && ie == null ? "Frost" : l.mode === "manual" ? "Hold at" : "Target" : "", me = l?.mode === "boost" && !fe, he = me ? r?.preheat?.active_for ?? null : null, _e = he != null, ve = me && !_e && r?.demand?.active ? O(r.demand.rooms) : null, M = "Waiting for the receiver…";
-	l && (M = l.mode === "off" ? "Off" : me ? c ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Boosting ", /* @__PURE__ */ (0, p.jsx)(m, {
+	}, `Boosting for ${k(e)}`).then(() => A(!1)), pe = !!r?.holiday?.holding, me = l ? pe ? "Away at" : b == null ? l.mode === "boost" ? "Boost to" : y && ae == null ? "Frost" : l.mode === "manual" ? "Hold at" : "Target" : "Hold at" : "", he = l?.mode === "boost" && !pe, _e = he ? r?.preheat?.active_for ?? null : null, ve = _e != null, M = he && !ve && r?.demand?.active ? O(r.demand.rooms) : null, N = M != null && !!r?.demand?.on_manual, ye = "Waiting for the receiver…";
+	l && (ye = l.mode === "off" ? "Off" : he ? c ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Boosting ", /* @__PURE__ */ (0, p.jsx)(m, {
 		name: "rocket-launch",
 		className: "status-icon"
 	})] }) : /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
@@ -9642,21 +9642,21 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 		className: "status-icon"
 	})] }) : "Not heating now" : g ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
 		"Heating to ",
-		/* @__PURE__ */ (0, p.jsxs)("b", { children: [b, "°"] }),
+		/* @__PURE__ */ (0, p.jsxs)("b", { children: [x, "°"] }),
 		" ",
 		/* @__PURE__ */ (0, p.jsx)(m, {
 			name: "fire",
 			className: "status-icon"
 		})
-	] }) : y ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Frost protection ", /* @__PURE__ */ (0, p.jsxs)("b", { children: [b, "°"] })] }) : b == null ? "Idle" : /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
+	] }) : y ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Frost protection ", /* @__PURE__ */ (0, p.jsxs)("b", { children: [x, "°"] })] }) : x == null ? "Idle" : /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
 		"Target ",
-		/* @__PURE__ */ (0, p.jsxs)("b", { children: [b, "°"] }),
+		/* @__PURE__ */ (0, p.jsxs)("b", { children: [x, "°"] }),
 		" ",
 		/* @__PURE__ */ (0, p.jsx)(m, {
 			name: "check-circle-outline",
 			className: "status-icon done"
 		})
-	] })), l && _e && (M = /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
+	] })), l && ve && (ye = /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
 		"Pre-heating to ",
 		/* @__PURE__ */ (0, p.jsxs)("b", { children: [l.setpoint, "°"] }),
 		" ",
@@ -9664,12 +9664,12 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			name: "sun-clock",
 			className: "status-icon"
 		})
-	] })), l && ve && (M = /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Heating for rooms ", /* @__PURE__ */ (0, p.jsx)(m, {
+	] })), l && M && (ye = /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Heating for rooms ", /* @__PURE__ */ (0, p.jsx)(m, {
 		name: "home-thermometer-outline",
 		className: "status-icon"
 	})] }));
-	let N = r?.holiday ?? null, ye = N ? ee(N.until) : null;
-	l && N && !me && !g && (M = c ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Off while away ", /* @__PURE__ */ (0, p.jsx)(m, {
+	let be = r?.holiday ?? null, xe = be ? ee(be.until) : null;
+	l && be && !he && !g && (ye = c ? /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: ["Off while away ", /* @__PURE__ */ (0, p.jsx)(m, {
 		name: "bag-suitcase",
 		className: "status-icon away"
 	})] }) : /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [
@@ -9681,7 +9681,7 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 			className: "status-icon away"
 		})
 	] }));
-	let be = l ? ye && !me ? ye : _e ? `Pre-heating for ${r?.preheat?.active_for}` : ve ? `Heating for ${ve}` : l.mode === "boost" ? l.boost_remaining == null ? "Boost" : `Boost · ${k(l.boost_remaining)} left` : l.mode === "schedule" ? "On schedule" : x.find((e) => e.id === l.mode)?.label : "", xe = s;
+	let Se = l ? xe && !he ? xe : ve ? `Pre-heating for ${r?.preheat?.active_for}` : M ? `Heating for ${M}` : l.mode === "boost" ? l.boost_remaining == null ? "Boost" : `Boost · ${k(l.boost_remaining)} left` : l.mode === "schedule" ? "On schedule" : S.find((e) => e.id === l.mode)?.label : "", Ce = s;
 	return /* @__PURE__ */ (0, p.jsxs)("section", {
 		className: `card device ${n} ${_} ${s ? "page" : ""}`,
 		children: [
@@ -9704,12 +9704,12 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 							className: "device-name",
 							children: [/* @__PURE__ */ (0, p.jsx)("span", { children: v[n] }), /* @__PURE__ */ (0, p.jsx)("span", {
 								className: "muted small",
-								children: i ? `${t.name} · ${be}` : be
+								children: i ? `${t.name} · ${Se}` : Se
 							})]
 						}),
 						/* @__PURE__ */ (0, p.jsx)("span", {
 							className: "device-status",
-							children: M
+							children: ye
 						})
 					]
 				}), /* @__PURE__ */ (0, p.jsxs)("div", {
@@ -9722,20 +9722,20 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 							/* @__PURE__ */ (0, p.jsx)("small", { children: c ? "Now" : "Actual" })
 						]
 					}), /* @__PURE__ */ (0, p.jsxs)("button", {
-						className: `device-action ${me ? "boosting" : ""}`,
+						className: `device-action ${he ? "boosting" : ""}`,
 						disabled: u || !l,
 						onClick: (e) => {
-							e.stopPropagation(), E(!0);
+							e.stopPropagation(), A(!0);
 						},
 						children: [
-							/* @__PURE__ */ (0, p.jsx)(m, { name: _e ? "sun-clock" : ve ? "home-thermometer-outline" : "rocket-launch" }),
+							/* @__PURE__ */ (0, p.jsx)(m, { name: ve ? "sun-clock" : M ? "home-thermometer-outline" : "rocket-launch" }),
 							" ",
-							_e ? "Pre-heating" : ve ? "For rooms" : me ? "Boosting" : "Boost"
+							ve ? "Pre-heating" : M ? "For rooms" : he ? "Boosting" : "Boost"
 						]
 					})]
 				})]
 			}),
-			xe && /* @__PURE__ */ (0, p.jsxs)("div", {
+			Ce && /* @__PURE__ */ (0, p.jsxs)("div", {
 				className: "device-body",
 				children: [
 					!c && /* @__PURE__ */ (0, p.jsxs)("div", {
@@ -9744,45 +9744,45 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 							className: "target-text",
 							children: [/* @__PURE__ */ (0, p.jsx)("span", {
 								className: "target-label",
-								children: pe || "Target"
+								children: me || "Target"
 							}), /* @__PURE__ */ (0, p.jsx)("span", {
 								className: "muted small",
-								children: l ? fe && N ? N.until ? `While you're away, until ${D(N.until)}` : "While you're away" : l.mode === "off" ? "Turn the heating on to set a target" : l.mode === "schedule" ? "Until the next scheduled change" : l.mode === "boost" ? "Keeps the boost time left" : "Held until you change it" : ""
+								children: l ? pe && be ? be.until ? `While you're away, until ${D(be.until)}` : "While you're away" : l.mode === "off" ? "Turn the heating on to set a target" : l.mode === "schedule" ? "Until the next scheduled change" : b == null && l.mode === "boost" ? "Keeps the boost time left" : "Held until you change it" : ""
 							})]
 						}), /* @__PURE__ */ (0, p.jsxs)("div", {
 							className: "target-control",
 							children: [
 								/* @__PURE__ */ (0, p.jsx)("button", {
 									className: "round target-btn",
-									disabled: !se,
-									onClick: () => ce(-.5),
+									disabled: !ce,
+									onClick: () => le(-.5),
 									"aria-label": "Lower the target",
 									children: /* @__PURE__ */ (0, p.jsx)(m, { name: "minus" })
 								}),
 								/* @__PURE__ */ (0, p.jsx)("span", {
-									className: `target-value ${ie == null ? "" : "pending"}`,
-									children: le != null && l?.mode !== "off" ? `${le.toFixed(1)}°` : "–"
+									className: `target-value ${ae == null ? "" : "pending"}`,
+									children: de != null && l?.mode !== "off" ? `${de.toFixed(1)}°` : "–"
 								}),
 								/* @__PURE__ */ (0, p.jsx)("button", {
 									className: "round target-btn",
-									disabled: !se,
-									onClick: () => ce(.5),
+									disabled: !ce,
+									onClick: () => le(.5),
 									"aria-label": "Raise the target",
 									children: /* @__PURE__ */ (0, p.jsx)(m, { name: "plus" })
 								})
 							]
 						})]
 					}),
-					N && /* @__PURE__ */ (0, p.jsxs)("div", {
+					be && /* @__PURE__ */ (0, p.jsxs)("div", {
 						className: "holiday-row",
 						children: [
 							/* @__PURE__ */ (0, p.jsx)(m, { name: "bag-suitcase" }),
 							/* @__PURE__ */ (0, p.jsxs)("span", {
 								className: "holiday-text",
 								children: [
-									N.until ? ye : "Away until you're back",
+									be.until ? xe : "Away until you're back",
 									", then back to ",
-									N.restore_mode === "schedule" ? "the schedule" : x.find((e) => e.id === N.restore_mode)?.label.toLowerCase()
+									be.restore_mode === "schedule" ? "the schedule" : S.find((e) => e.id === be.restore_mode)?.label.toLowerCase()
 								]
 							}),
 							/* @__PURE__ */ (0, p.jsx)("button", {
@@ -9793,15 +9793,15 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 							})
 						]
 					}),
-					l && !N && !_e && !ve && l.mode !== "schedule" && /* @__PURE__ */ (0, p.jsx)(te, {
-						text: me ? "Boosting instead of your schedule" : "Your schedule isn't being used",
+					l && !be && !ve && (!M || N) && l.mode !== "schedule" && /* @__PURE__ */ (0, p.jsx)(te, {
+						text: he && !M ? "Boosting instead of your schedule" : "Your schedule isn't being used",
 						busy: u,
 						onClick: () => h({ type: "hive_local/back_to_schedule" }, "Following the schedule")
 					}),
 					/* @__PURE__ */ (0, p.jsx)("div", {
 						className: "segmented full",
-						children: x.map((e) => /* @__PURE__ */ (0, p.jsx)("button", {
-							className: l?.mode === e.id || (_e || ve) && e.id === "schedule" ? "on" : "",
+						children: S.map((e) => /* @__PURE__ */ (0, p.jsx)("button", {
+							className: l?.mode === e.id || (ve || M && !N) && e.id === "schedule" || N && e.id === "manual" ? "on" : "",
 							disabled: u || !l,
 							onClick: () => h({
 								type: "hive_local/mode",
@@ -9816,33 +9816,34 @@ function he({ getHass: e, device: t, channel: n, info: r, showDevice: i, limits:
 				className: "status error",
 				children: f.text
 			}),
-			T && /* @__PURE__ */ (0, p.jsx)(ge, {
-				title: _e ? "Pre-heating" : ve ? "Heating for rooms" : me ? "Boosting" : "Boost",
+			E && /* @__PURE__ */ (0, p.jsx)(ge, {
+				title: ve ? "Pre-heating" : M ? "Heating for rooms" : he ? "Boosting" : "Boost",
 				subtitle: i ? `${t.name} · ${v[n]}` : v[n],
 				water: c,
-				boosting: me,
-				preheatFor: he,
-				demandFor: ve,
+				boosting: he,
+				preheatFor: _e,
+				demandFor: M,
+				demandManual: N,
 				remaining: l?.boost_remaining ?? null,
-				boostTarget: me ? l?.setpoint ?? null : null,
-				defaultMinutes: S,
-				defaultTemp: w,
-				durations: re,
-				clampTemp: ne,
+				boostTarget: he ? l?.setpoint ?? null : null,
+				defaultMinutes: w,
+				defaultTemp: T,
+				durations: ie,
+				clampTemp: re,
 				busy: u,
-				onBoost: de,
-				onStop: () => h({ type: "hive_local/cancel_boost" }, ve ? "Back to the schedule" : "Boost cancelled").then(() => E(!1)),
-				onClose: () => E(!1)
+				onBoost: fe,
+				onStop: () => h({ type: "hive_local/cancel_boost" }, M ? N ? "Back to Manual" : "Back to the schedule" : "Boost cancelled").then(() => A(!1)),
+				onClose: () => A(!1)
 			})
 		]
 	});
 }
-function ge({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, demandFor: a, remaining: o, boostTarget: s, defaultMinutes: c, defaultTemp: l, durations: u, clampTemp: f, busy: h, onBoost: g, onStop: _, onClose: v }) {
-	let [y, b] = (0, d.useState)(c), [x, S] = (0, d.useState)(l);
-	return A(v), /* @__PURE__ */ (0, p.jsx)("div", {
+function ge({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, demandFor: a, demandManual: o, remaining: s, boostTarget: c, defaultMinutes: l, defaultTemp: u, durations: f, clampTemp: h, busy: g, onBoost: _, onStop: v, onClose: y }) {
+	let [b, x] = (0, d.useState)(l), [S, C] = (0, d.useState)(u);
+	return A(y), /* @__PURE__ */ (0, p.jsx)("div", {
 		className: "sheet-backdrop",
 		onClick: (e) => {
-			e.stopPropagation(), v();
+			e.stopPropagation(), y();
 		},
 		children: /* @__PURE__ */ (0, p.jsxs)("div", {
 			className: `sheet ${n ? "water" : "heat"}`,
@@ -9861,7 +9862,7 @@ function ge({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, deman
 				}),
 				r ? /* @__PURE__ */ (0, p.jsxs)("div", {
 					className: "sheet-live",
-					children: [/* @__PURE__ */ (0, p.jsx)(m, { name: "clock-outline" }), /* @__PURE__ */ (0, p.jsx)("span", { children: i ? `Warming up${s == null ? "" : ` to ${s}°`} for ${i}, when your schedule changes` : a ? `Heating for ${a} until warm, then back to your schedule` : /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [o == null ? "Boosting" : `${k(o)} left`, !n && s != null ? ` · to ${s}°` : ""] }) })]
+					children: [/* @__PURE__ */ (0, p.jsx)(m, { name: "clock-outline" }), /* @__PURE__ */ (0, p.jsx)("span", { children: i ? `Warming up${c == null ? "" : ` to ${c}°`} for ${i}, when your schedule changes` : a ? `Heating for ${a} until warm, then back to ${o ? "Manual" : "your schedule"}` : /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [s == null ? "Boosting" : `${k(s)} left`, !n && c != null ? ` · to ${c}°` : ""] }) })]
 				}) : /* @__PURE__ */ (0, p.jsxs)(p.Fragment, { children: [!n && /* @__PURE__ */ (0, p.jsxs)("div", {
 					className: "sheet-field",
 					children: [/* @__PURE__ */ (0, p.jsx)("span", {
@@ -9872,17 +9873,17 @@ function ge({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, deman
 						children: [
 							/* @__PURE__ */ (0, p.jsx)("button", {
 								className: "round sheet-step",
-								onClick: () => S(f(x - .5)),
+								onClick: () => C(h(S - .5)),
 								"aria-label": "Lower",
 								children: /* @__PURE__ */ (0, p.jsx)(m, { name: "minus" })
 							}),
 							/* @__PURE__ */ (0, p.jsxs)("span", {
 								className: "sheet-temp-value",
-								children: [x.toFixed(1), "°"]
+								children: [S.toFixed(1), "°"]
 							}),
 							/* @__PURE__ */ (0, p.jsx)("button", {
 								className: "round sheet-step",
-								onClick: () => S(f(x + .5)),
+								onClick: () => C(h(S + .5)),
 								"aria-label": "Raise",
 								children: /* @__PURE__ */ (0, p.jsx)(m, { name: "plus" })
 							})
@@ -9897,19 +9898,19 @@ function ge({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, deman
 						className: "sheet-lengths",
 						role: "radiogroup",
 						"aria-label": "How long",
-						children: u.map((e) => /* @__PURE__ */ (0, p.jsx)("button", {
+						children: f.map((e) => /* @__PURE__ */ (0, p.jsx)("button", {
 							role: "radio",
-							"aria-checked": e === y,
-							className: e === y ? "on" : "",
-							onClick: () => b(e),
+							"aria-checked": e === b,
+							className: e === b ? "on" : "",
+							onClick: () => x(e),
 							children: k(e)
 						}, e))
 					})]
 				})] }),
 				r ? /* @__PURE__ */ (0, p.jsxs)("button", {
 					className: "sheet-go stop",
-					disabled: h,
-					onClick: _,
+					disabled: g,
+					onClick: v,
 					children: [
 						/* @__PURE__ */ (0, p.jsx)("span", { className: "stop-square" }),
 						" ",
@@ -9917,13 +9918,13 @@ function ge({ title: e, subtitle: t, water: n, boosting: r, preheatFor: i, deman
 					]
 				}) : /* @__PURE__ */ (0, p.jsx)("button", {
 					className: "sheet-go",
-					disabled: h,
-					onClick: () => g(y, x),
-					children: n ? `Boost hot water for ${k(y)}` : `Boost to ${x.toFixed(1)}° for ${k(y)}`
+					disabled: g,
+					onClick: () => _(b, S),
+					children: n ? `Boost hot water for ${k(b)}` : `Boost to ${S.toFixed(1)}° for ${k(b)}`
 				}),
 				/* @__PURE__ */ (0, p.jsx)("button", {
 					className: "ghost sheet-cancel",
-					onClick: v,
+					onClick: y,
 					children: "Cancel"
 				})
 			]
@@ -11297,9 +11298,9 @@ function nt({ getHass: e, device: t, channel: n, info: r, limits: i, showDevice:
 					device: t,
 					channel: n,
 					limits: i,
-					mode: f?.mode ?? null,
+					mode: f?.mode === "boost" && r?.demand?.on_manual ? "manual" : f?.mode ?? null,
 					preheatFor: f?.mode === "boost" ? r?.preheat?.active_for ?? null : null,
-					demandFor: f?.mode === "boost" && r?.demand?.active ? O(r.demand.rooms) : null
+					demandFor: f?.mode === "boost" && r?.demand?.active && !r.demand.on_manual ? O(r.demand.rooms) : null
 				})
 			}),
 			o === "history" && /* @__PURE__ */ (0, p.jsx)(Xe, {
@@ -12796,7 +12797,7 @@ var It = {
 	warm: "On. The rooms are warm.",
 	no_rooms: "On, but no room has recent valve readings.",
 	stopped: "Stopped for now: it starts again once the rooms are warm.",
-	mode: "On. It only acts while the heating is on Schedule.",
+	mode: "On. It only acts while the heating is on Schedule (or Manual, if allowed below).",
 	schedule_off: "On. The schedule has the heating off now.",
 	heating: "On. The receiver is already heating.",
 	holiday: "On, but not while you're away.",
@@ -12858,6 +12859,26 @@ function Lt({ getHass: e, device: t, info: n }) {
 				/* @__PURE__ */ (0, p.jsx)("div", {
 					className: "settings-controls",
 					children: s(n.outside_schedule, "outside_schedule", "Outside the schedule")
+				})
+			]
+		}),
+		n.enabled && /* @__PURE__ */ (0, p.jsxs)("div", {
+			className: "settings-row",
+			children: [
+				/* @__PURE__ */ (0, p.jsx)("span", {
+					className: "device-icon",
+					children: /* @__PURE__ */ (0, p.jsx)(m, { name: "hand-back-right-outline" })
+				}),
+				/* @__PURE__ */ (0, p.jsxs)("div", {
+					className: "settings-text",
+					children: [/* @__PURE__ */ (0, p.jsx)("span", { children: "When on Manual" }), /* @__PURE__ */ (0, p.jsx)("span", {
+						className: "muted small",
+						children: "Rooms can heat while the heating is on Manual, and it goes back to Manual after. Never while the heating is Off."
+					})]
+				}),
+				/* @__PURE__ */ (0, p.jsx)("div", {
+					className: "settings-controls",
+					children: s(n.from_manual, "from_manual", "When on Manual")
 				})
 			]
 		}),
