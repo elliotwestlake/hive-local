@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.18.1 (2026-12-20)
+
+<!-- Release notes generated using configuration in .github/release.yml at v0.18.1 -->
+
+## What's Changed
+* fix(rooms): away turned off mid-way no longer leaves rooms off (#109) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/110
+* docs(readme): thank contributors and issue reporters by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/111
+* fix: use home assistant's native temperature api (#112) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/113
+
+
+**Full Changelog**: https://github.com/elliotwestlake/hive-local/compare/v0.18.0...v0.18.1
+
 ## [0.18.0](https://github.com/elliotwestlake/hive-local/compare/v0.17.2...v0.18.0) (2026-12-19)
 
 
