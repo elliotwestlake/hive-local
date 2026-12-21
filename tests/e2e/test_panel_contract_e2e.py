@@ -253,6 +253,17 @@ async def test_panel_contract(recorder_mock, hass: HomeAssistant, mqtt_mock, has
         for days in (1, 7):
             await call("hive_local/stats", entry_id=entry.entry_id, channel=channel, days=days)
     await call("hive_local/rooms/stats", room_id=lounge_room["id"], days=7)
+    # Room insights (#122), once learned (learning is tested in test_room_insights_e2e.py):
+    # short of its target or not, compared with another room.
+    from custom_components.hive_local.rooms.insights import Short
+    from custom_components.hive_local.rooms.insights_controller import DATA_ROOM_INSIGHTS
+
+    insights = hass.data[DATA_ROOM_INSIGHTS]
+    learned = {"cooling": 1.1, "cooling_k": None, "cooldowns": 5, "warming": 0.9, "warmups": 4}
+    insights.learned_at = dt_util.utcnow()
+    for short in (Short(19.0, 1.4, 3, 3), None):
+        insights.found = {lounge_room["id"]: {**learned, "short": short}, "other": {**learned, "short": None, "cooling": 0.5, "warming": 1.6}}
+        await call("hive_local/rooms/stats", room_id=lounge_room["id"], days=7)
     await read_room_schedule(lounge_room["id"])
 
     # Pre-heat and rooms calling for heat switched on.

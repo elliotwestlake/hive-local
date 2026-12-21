@@ -125,6 +125,19 @@ const sampleRoom = (fields) => ({
     outdoor: 2, rate_now: null, slope: null, outdoor_range: null, slope_warmups_needed: 6 },
   ...fields,
 });
+// Room insights (#122) on a room's History tab: the Bedroom can't reach its target and cools fast.
+const roomInsights = (roomId) => {
+  const bedroom = ROOMS.find((r) => r.name === "Bedroom")?.id === roomId;
+  return {
+    short: bedroom ? { target: 19, shortfall: 1.4, days: 3, of: 3 } : null,
+    cooling: bedroom ? 1.1 : 0.5,
+    warming: bedroom ? 0.9 : 1.6,
+    cools_fast: bedroom,
+    cooling_compare: { room: bedroom ? "Lounge" : "Bedroom", rate: bedroom ? 0.5 : 1.1, ratio: bedroom ? 2.2 : 0.45, rank: null },
+    warming_compare: { room: bedroom ? "Lounge" : "Bedroom", rate: bedroom ? 1.6 : 0.9, ratio: bedroom ? 0.56 : 1.78, rank: null },
+    learned_at: new Date().toISOString(),
+  };
+};
 // ?receivers=2 shows a house with two heating zones.
 const TWO = params.get("receivers") === "2";
 const RECEIVERS = TWO
@@ -356,6 +369,7 @@ const hass = {
           ].map((v) => ({ ...v, identify: true })),
         };
       case "hive_local/rooms/stats":
+        return { ...fakeStats(msg.entry_id, msg.channel, msg.days, msg.offset || 0), insights: roomInsights(msg.room_id) };
       case "hive_local/stats":
         return fakeStats(msg.entry_id, msg.channel, msg.days, msg.offset || 0);
       case "hive_local/rooms/suggest":
