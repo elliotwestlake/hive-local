@@ -29,6 +29,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_mqtt_message,
     async_fire_time_changed,
 )
+from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 from test_rooms_e2e import add_valve
 
 CONTRACT = Path(__file__).resolve().parents[2] / "docs/screenshots/harness/contract.json"
@@ -249,6 +250,9 @@ async def test_panel_contract(recorder_mock, hass: HomeAssistant, mqtt_mock, has
     await call("hive_local/rooms/valves")
     await call("hive_local/rooms/suggest")
     await call("hive_local/tidy")
+    # Stats read the recorder: wait until it has written the states so far, or a run can find
+    # no data at all for the days (null minutes and outside temperatures, a flaky contract).
+    await async_wait_recording_done(hass)
     for channel in ("heat", "water"):
         for days in (1, 7):
             await call("hive_local/stats", entry_id=entry.entry_id, channel=channel, days=days)
