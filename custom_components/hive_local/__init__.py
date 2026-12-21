@@ -128,6 +128,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HiveConfigEntry) -> bool
     await demand.async_start()
     # Pre-heat may start over the rooms' boost (it wins; the rooms step aside).
     preheat.overridable = demand.owns_boost
+    # No early stop while rooms call for heat (#121).
+    preheat.rooms_calling = lambda: demand.is_active
     entry.runtime_data = HiveData(transport, preheat, holiday, demand)
     entry.runtime_data.health = ReceiverHealth(hass, entry)
     entry.runtime_data.health.start()

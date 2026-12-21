@@ -93,6 +93,25 @@ export interface PreheatInfo {
   active_for: string | null; // "07:00" while pre-heating
   setpoint?: number | null; // rooms: the temperature it's pre-heating to
   next: { at: string; setpoint: number; start: string; skipped?: boolean } | null;
+  /** Weather-aware (#121): the outside temperature now (null without an outdoor entity), the
+   * rate for it, and the fit (°C an hour faster per degree warmer; null until there's enough). */
+  outdoor?: number | null;
+  rate_now?: number | null;
+  slope?: number | null;
+  outdoor_range?: [number, number] | null;
+  slope_warmups_needed?: number;
+  /** Early stop (heating only): turn down before a scheduled drop when the house will coast. */
+  early_stop?: EarlyStopInfo;
+}
+
+export interface EarlyStopInfo {
+  enabled: boolean;
+  max_lead: number; // minutes
+  cooling: number | null; // learned °C an hour, null until enough cool-downs
+  cooldowns: number;
+  cooldowns_needed: number;
+  stopping_for: string | null; // "22:30" while stopped early
+  next: { at: string; setpoint: number; start: string; skipped?: boolean } | null;
 }
 
 /** entry_id -> channel -> info, pushed by hive_local/subscribe. */

@@ -92,6 +92,8 @@ shot room-page-schedule-old-off 900,1100 "tab=Overview&room=Lounge&click=Schedul
 shot room-page-history 900,1100 "tab=Overview&room=Lounge&click=History"
 shot phone-room-page 390,770 "tab=Overview&narrow=1&room=Lounge"
 # Room pre-heat: warming the Lounge up early for its valves' schedule, and planned.
+# Weather-aware pre-heat and early stop (#121) on the heating page.
+shot early-stop 900,1100 "tab=Overview&open=1&earlystop=1"
 shot room-preheat 900,980 "tab=Overview&room=Lounge&roommode=schedule&roompreheat=1"
 shot room-preheat-next 900,980 "tab=Overview&room=Lounge&roommode=schedule&roompreheat=next"
 # Tidy up duplicate entities (Settings → Entities), before and after.

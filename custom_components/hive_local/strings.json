@@ -89,6 +89,9 @@
       "heat_preheat_max_lead": {
         "name": "Pre-heat starts at most"
       },
+      "heat_early_stop_max_lead": {
+        "name": "Early stop at most"
+      },
       "heat_room_demand_start": {
         "name": "Rooms call for heat below target by"
       },
@@ -135,6 +138,9 @@
     "switch": {
       "heat_preheat": {
         "name": "Pre-heat"
+      },
+      "heat_early_stop": {
+        "name": "Early stop"
       },
       "heat_room_demand": {
         "name": "Rooms call for heat"
