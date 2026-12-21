@@ -17,8 +17,8 @@ import pytest
 from homeassistant.auth.const import GROUP_ID_READ_ONLY, GROUP_ID_USER
 from homeassistant.auth.permissions import PolicyPermissions
 from homeassistant.components.websocket_api import DOMAIN as WEBSOCKET_DOMAIN
-from homeassistant.core import ServiceCall
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.core import Context, ServiceCall
+from homeassistant.helpers import device_registry as dr, entity_registry as er, intent
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     CLIENT_ID,
@@ -178,7 +178,7 @@ async def test_three_users(hass, mqtt_mock, hass_ws_client, hass_access_token) -
         patch("custom_components.hive_local.transports.z2m.asyncio.sleep"),  # between a schedule's days
     ):
         # --- read-only: every read works; every write is refused, and nothing is sent --------
-        _, read_only = await token(hass, GROUP_ID_READ_ONLY, "Tablet")
+        read_only_user, read_only = await token(hass, GROUP_ID_READ_ONLY, "Tablet")
         client = Client(await hass_ws_client(hass, read_only))
         for kind in READS:
             reply = await client.send(msg(kind, READS))
@@ -198,6 +198,17 @@ async def test_three_users(hass, mqtt_mock, hass_ws_client, hass_access_token) -
         assert hass.states.get(boost_minutes).state != "45"
         assert entry.runtime_data.holiday.away == {}
 
+        # Hive Local's actions and voice intents are refused too: they'd change the heating just the same.
+        for service, data in (("boost_heating", {"minutes": 30}), ("cancel_boost_heating", {}), ("set_away", {}), ("cancel_away", {})):
+            reply = await client.send({"type": "call_service", "domain": "hive_local", "service": service, "service_data": data})
+            # Core's call_service reports our Unauthorized as a home_assistant_error.
+            assert not reply["success"] and reply["error"]["message"] == "Unauthorized", (service, reply)
+        for intent_type in ("HiveLocalBoost", "HiveLocalCancelBoost", "HiveLocalSchedule"):
+            with pytest.raises(intent.IntentHandleError):
+                await intent.async_handle(hass, "test", intent_type, {}, context=Context(user_id=read_only_user.id))
+        await hass.async_block_till_done()
+        assert mqtt_mock.async_publish.call_count == 0
+
         # --- a normal user: controls work (as them), configuration doesn't ------------------
         user, normal = await token(hass, GROUP_ID_USER, "Family")
         client = Client(await hass_ws_client(hass, normal))
@@ -214,6 +225,9 @@ async def test_three_users(hass, mqtt_mock, hass_ws_client, hass_access_token) -
         # The services called on their behalf carry their context (core HA checks it; the logbook names them).
         assert calls and all(c.context.user_id == user.id for c in calls), [(c.service, c.context.user_id) for c in calls]
         assert hass.states.get(boost_minutes).state == "45"
+        reply = await client.send({"type": "call_service", "domain": "hive_local", "service": "cancel_boost_heating", "service_data": {}})
+        assert reply["success"], reply
+        await intent.async_handle(hass, "test", "HiveLocalSchedule", {}, context=Context(user_id=user.id))
 
         mqtt_mock.async_publish.reset_mock()
         for kind in ADMINS:

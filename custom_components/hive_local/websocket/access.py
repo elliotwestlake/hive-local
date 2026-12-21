@@ -24,13 +24,13 @@ from collections.abc import Callable, Iterable
 from functools import wraps
 from typing import Any
 
-from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from ..const import CHANNEL_HEAT, DOMAIN
 from ..helpers import USER_CONTEXT
+from ..permissions import may_control, receiver_entities
 from ..rooms.room_manager import DATA_ROOMS
 from ..stats.history import channel_entity_id
 from .common import loaded_entries
@@ -52,23 +52,6 @@ Entities = Callable[[HomeAssistant, dict[str, Any]], Iterable[str | None]]
 
 def access_of(handler: Any) -> str | None:
     return getattr(handler, ATTR_ACCESS, None)
-
-
-def may_control(user: Any, entity_ids: Iterable[str | None]) -> bool:
-    """True if `user` may control every one of `entity_ids` (admins always may).
-
-    An entity we couldn't find (missing or never created) needs control of every entity,
-    which a normal user has and a read-only one hasn't, so it can't be used to slip past.
-    """
-    if user is None:
-        return False
-    if user.is_admin:
-        return True
-    permissions = user.permissions
-    ids = list(entity_ids)
-    if (not ids or None in ids) and not permissions.access_all_entities(POLICY_CONTROL):
-        return False
-    return all(permissions.check_entity(e, POLICY_CONTROL) for e in ids if e is not None)
 
 
 def access(kind: str, entities: Entities | None = None):
@@ -134,13 +117,7 @@ def receiver_settings(*keys: tuple[str, str]) -> Entities:
 
 def receivers(hass: HomeAssistant, msg: dict[str, Any]) -> list[str | None]:
     """Every channel and the Away switch of msg's receiver, or of every receiver without one (holidays)."""
-    out: list[str | None] = []
-    for entry in loaded_entries(hass):
-        if msg.get("entry_id") not in (None, entry.entry_id):
-            continue
-        out += [channel_entity_id(hass, entry.entry_id, c) for c in entry.runtime_data.transport.channels]
-        out.append(_ours(hass, "switch", f"{entry.entry_id}_away"))
-    return out
+    return receiver_entities(hass, [e for e in loaded_entries(hass) if msg.get("entry_id") in (None, e.entry_id)])
 
 
 def room(hass: HomeAssistant, msg: dict[str, Any]) -> list[str | None]:
