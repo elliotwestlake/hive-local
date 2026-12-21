@@ -282,6 +282,10 @@
       "title": "{name}'s battery is low",
       "description": "The Hive radiator valve **{name}** (`{entity_id}`) reports {battery}% battery. Replace its batteries soon: when they run out it stops responding and the radiator stays as it is.\n\nThis goes away by itself once the battery reads higher."
     },
+    "room_short": {
+      "title": "{name} can't reach its target",
+      "description": "**{name}** has stayed about {shortfall}° below {target}° on {days} of the last {of} days, after two hours or more of its valves heating with the boiler firing.\n\nCheck that its radiator gets hot all over (bleed it if the top stays cold), that the valve's pin isn't stuck, and that nothing is blocking the radiator. If the room is simply too big for its radiator, a lower target or a longer pre-heat helps.\n\nThis goes away by itself once the room reaches its target again."
+    },
     "valve_unavailable": {
       "title": "{name} isn't responding",
       "description": "The Hive radiator valve **{name}** (`{entity_id}`) has been unavailable in Home Assistant for over 30 minutes. Check its batteries and that it's in range of a Zigbee router. Its room can't be controlled through it until it's back.\n\nThis goes away by itself once the valve responds again."

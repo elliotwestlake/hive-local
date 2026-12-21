@@ -32,6 +32,7 @@ hive_local/rooms/stats {room_id, days?, offset?}      -> like hive_local/stats, 
 hive_local/rooms/boost {room_id, minutes, temperature} -> {"failed": [...]} (the valves for a while, and the boiler)
 hive_local/rooms/cancel_boost {room_id}            -> {"ok": true} (the valves' own targets back)
 hive_local/rooms/back_to_schedule {room_id}        -> {"failed": [...]} (a boost ends, then the valves' own schedule)
+hive_local/rooms/stats also returns `insights` (#122): the room's learned cool-down / warm-up rates and whether it can't reach its target
 hive_local/rooms/preheat {room_id, enabled?, max_lead?, stop?} -> the room's pre-heat (warm it up early for its valves' schedule)
 Schedules on the room's valves (#5; valve_schedule.py):
 hive_local/rooms/schedule/get {room_id}            -> {"schedule", "complete", "differs": [days the valves disagree on], "valves": [per valve: days, error, clock, schedule_mode], "limits"}

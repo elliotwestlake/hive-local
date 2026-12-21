@@ -275,6 +275,24 @@ export interface StatsBucket {
 }
 
 /** hive_local/stats: one channel over a period, from HA's recorder. */
+/** Room insights (#122), with a room's stats: null until learned (a few minutes after start). */
+export interface RoomInsights {
+  short: { target: number; shortfall: number; days: number; of: number } | null;
+  cooling: number | null; // °C an hour with the boiler off
+  warming: number | null; // °C an hour with its valves open and the boiler firing
+  cools_fast: boolean;
+  cooling_compare: InsightCompare | null;
+  warming_compare: InsightCompare | null;
+  learned_at: string | null;
+}
+
+export interface InsightCompare {
+  room: string; // the room it's compared with: the slowest of the others
+  rate: number;
+  ratio: number;
+  rank: "fastest" | "slowest" | null; // among three or more rooms
+}
+
 export interface Stats {
   start: number;
   end: number;
@@ -292,6 +310,8 @@ export interface Stats {
   /** null when the receiver has no outdoor temperature set (its options). */
   outdoor: { avg: number | null; min: number | null; max: number | null } | null;
   outdoor_entity: string | null;
+  /** Rooms only. */
+  insights?: RoomInsights | null;
   /** Estimated cost, heating only; null until a boiler output and gas price are set (Settings). */
   cost: {
     /** The boiler's average output while on: learned from a gas meter, else 40% of its rated output. */

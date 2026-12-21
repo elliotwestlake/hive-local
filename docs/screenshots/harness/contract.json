@@ -926,6 +926,143 @@
      "number"
     ]
    },
+   "insights": {
+    "type": [
+     "null",
+     "object"
+    ],
+    "keys": {
+     "cooling": {
+      "type": [
+       "number"
+      ]
+     },
+     "cooling_compare": {
+      "type": [
+       "object"
+      ],
+      "keys": {
+       "rank": {
+        "type": [
+         "null"
+        ]
+       },
+       "rate": {
+        "type": [
+         "number"
+        ]
+       },
+       "ratio": {
+        "type": [
+         "number"
+        ]
+       },
+       "room": {
+        "type": [
+         "string"
+        ]
+       }
+      },
+      "required": [
+       "rank",
+       "rate",
+       "ratio",
+       "room"
+      ]
+     },
+     "cools_fast": {
+      "type": [
+       "boolean"
+      ]
+     },
+     "learned_at": {
+      "type": [
+       "string"
+      ]
+     },
+     "short": {
+      "type": [
+       "null",
+       "object"
+      ],
+      "keys": {
+       "days": {
+        "type": [
+         "number"
+        ]
+       },
+       "of": {
+        "type": [
+         "number"
+        ]
+       },
+       "shortfall": {
+        "type": [
+         "number"
+        ]
+       },
+       "target": {
+        "type": [
+         "number"
+        ]
+       }
+      },
+      "required": [
+       "days",
+       "of",
+       "shortfall",
+       "target"
+      ]
+     },
+     "warming": {
+      "type": [
+       "number"
+      ]
+     },
+     "warming_compare": {
+      "type": [
+       "object"
+      ],
+      "keys": {
+       "rank": {
+        "type": [
+         "null"
+        ]
+       },
+       "rate": {
+        "type": [
+         "number"
+        ]
+       },
+       "ratio": {
+        "type": [
+         "number"
+        ]
+       },
+       "room": {
+        "type": [
+         "string"
+        ]
+       }
+      },
+      "required": [
+       "rank",
+       "rate",
+       "ratio",
+       "room"
+      ]
+     }
+    },
+    "required": [
+     "cooling",
+     "cooling_compare",
+     "cools_fast",
+     "learned_at",
+     "short",
+     "warming",
+     "warming_compare"
+    ]
+   },
    "known_minutes": {
     "type": [
      "number"
@@ -1150,6 +1287,7 @@
    "entity_id",
    "has_data",
    "heating_minutes",
+   "insights",
    "known_minutes",
    "mode_minutes",
    "offset",
