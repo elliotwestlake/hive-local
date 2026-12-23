@@ -147,6 +147,42 @@ async def test_asleep_then_retried(hass: HomeAssistant, thermostat, caplog) -> N
     watcher.stop()
 
 
+async def test_late_report_sends_it_again(
+    hass: HomeAssistant, thermostat, freezer: FrozenDateTimeFactory
+) -> None:
+    """A thermostat back to reporting rarely has lost the setting: don't wait a day (#136)."""
+    cluster, radio = thermostat
+    watcher = zha_mod._ThermostatReporting(hass)
+    watcher.start()
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 1
+
+    # One missed report is nothing to act on.
+    freezer.tick(timedelta(seconds=240))
+    report(cluster, 2050)
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 1
+    assert watcher.diagnostics()["late_reports"] == {}
+
+    # Back on ZHA's 15 min: sent again, and on each report until it's accepted.
+    freezer.tick(timedelta(seconds=900))
+    radio.replies = [TimeoutError()]
+    report(cluster, 2060)
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 2
+    freezer.tick(timedelta(seconds=60))
+    report(cluster, 2070)
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 3
+    freezer.tick(timedelta(seconds=120))
+    report(cluster, 2080)
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 3
+    (late,) = watcher.diagnostics()["late_reports"].values()
+    assert (late["count"], late["longest_gap_s"]) == (1, 900)
+    watcher.stop()
+
+
 async def test_refused_warns_and_retries(hass: HomeAssistant, thermostat, caplog) -> None:
     cluster, radio = thermostat
     radio.replies = [foundation.Status.UNREPORTABLE_ATTRIBUTE]

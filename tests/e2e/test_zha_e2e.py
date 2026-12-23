@@ -355,6 +355,19 @@ async def test_read_and_write_schedule(hass: HomeAssistant, receiver, hass_ws_cl
     await hass.async_block_till_done()
 
 
+async def test_read_schedule_timeout(hass: HomeAssistant, receiver, hass_ws_client) -> None:
+    """The radio timing out is an error the panel can show, not an unhandled one (#136)."""
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    with patch.object(receiver.device, "request", side_effect=TimeoutError):
+        await client.send_json({"id": 1, "type": "hive_local/get", "entry_id": entry.entry_id, "channel": "heat"})
+        msg = await client.receive_json()
+    assert not msg["success"]
+    assert msg["error"]["message"] == "Couldn't send the request: no answer over Zigbee"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
 async def test_not_ready_without_zha(hass: HomeAssistant, receiver) -> None:
     entry = MockConfigEntry(
         domain="hive_local",

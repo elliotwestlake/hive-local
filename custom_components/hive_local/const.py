@@ -76,6 +76,9 @@ ZHA_REFRESH_DELAY = 3.0
 # How often to re-apply the Hive thermostat's temperature reporting (see zcl.py),
 # in case ZHA reconfigured it.
 THERMOSTAT_REPORTING_REFRESH = timedelta(hours=24)
+# Reports come at least every 2 min once it has: a gap this long means it may have lost the
+# setting (the receiver goes red after about 10 min), so send it again.
+THERMOSTAT_REPORT_LATE = timedelta(minutes=5)
 
 # While boosting, re-read the hold duration so the remaining time stays current.
 BOOST_POLL_INTERVAL = timedelta(seconds=60)

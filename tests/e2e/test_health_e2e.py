@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import zigpy.device
@@ -203,8 +203,10 @@ async def test_thermostat_quiet(hass: HomeAssistant, receiver, freezer) -> None:
 
     # It reports and has taken our reporting: cleared, then quiet after 15 minutes.
     watcher._done[ieee] = dt_util.utcnow()
-    watcher._on_report(ieee, None, None)
+    cluster = MagicMock(configure_reporting=AsyncMock(return_value={"measured_value": 0}))
+    watcher._on_report(ieee, cluster, None)
     await minutes(hass, freezer, 1)
+    cluster.configure_reporting.assert_awaited_once()  # it was 35 minutes late (#136)
     assert quiet not in issues(hass)
     await minutes(hass, freezer, 14)
     assert quiet in issues(hass)
