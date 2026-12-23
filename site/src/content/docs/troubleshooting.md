@@ -21,9 +21,9 @@ If the Devices tab says **Waiting** for a receiver, Hive Local hasn't heard from
 
 On ZHA, Hive thermostats (SLT) are set to report the temperature only every 15 minutes, and the receiver drops a thermostat it hasn't heard from in a few minutes. It shows a red light and "No signal", and turns the boiler off, about every six minutes.
 
-Hive Local fixes this automatically: when the thermostat next reports (it's battery powered, so it's asleep the rest of the time), Hive Local asks it to report at least every two minutes, and checks again every day. A thermostat paired after Home Assistant started is picked up within a minute.
+Hive Local fixes this automatically: when the thermostat next reports (it's battery powered, so it's asleep the rest of the time), Hive Local asks it to report at least every two minutes, and checks again every day. If the thermostat then goes quiet for five minutes or more, Hive Local sends the setting again as soon as it's back. A thermostat paired after Home Assistant started is picked up within a minute.
 
-To check it's working, download the diagnostics (Settings → Devices & services → Hive Local → ⋮ → Download diagnostics) and look under `transport` → `thermostats`: `watching` lists the thermostats Hive Local found (the end of each address), and `reporting_configured` says when each one accepted the change. If `watching` is empty, Hive Local didn't find a Hive SLT thermostat in ZHA; please [report it](#reporting-a-bug) with the diagnostics.
+To check it's working, download the diagnostics (Settings → Devices & services → Hive Local → ⋮ → Download diagnostics) and look under `transport` → `thermostats`: `watching` lists the thermostats Hive Local found (the end of each address), and `reporting_configured` says when each one accepted the change, `last_report` when it last reported, and `late_reports` how often it has gone quiet since Home Assistant started and for how long. If the setting was accepted but late reports keep adding up, the thermostat's Zigbee signal is the likely cause. If `watching` is empty, Hive Local didn't find a Hive SLT thermostat in ZHA; please [report it](#reporting-a-bug) with the diagnostics.
 
 Home Assistant only logs warnings and errors unless you ask for more, so the log line that confirms it is hidden by default. To see it, add this to `configuration.yaml` and restart:
 

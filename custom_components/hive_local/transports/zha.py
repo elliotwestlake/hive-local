@@ -32,6 +32,7 @@ from ..const import (
     CHANNEL_WATER,
     DOMAIN,
     READ_TIMEOUT,
+    THERMOSTAT_REPORT_LATE,
     THERMOSTAT_REPORTING_REFRESH,
     ZHA_REFRESH_DELAY,
     ZHA_REFRESH_INTERVAL,
@@ -163,8 +164,9 @@ async def read_weekly_schedule(
             await asyncio.wait_for(listener.all_days.wait(), timeout)
         except TimeoutError:
             pass
-    except ZigbeeException as err:
-        raise HomeAssistantError(f"Couldn't send the request: {err}") from err
+    except (TimeoutError, ZigbeeException) as err:
+        # A TimeoutError has no text of its own.
+        raise HomeAssistantError(f"Couldn't send the request: {str(err) or 'no answer over Zigbee'}") from err
     finally:
         cluster.remove_listener(listener)
     return {d: listener.collected[d] for d in DAYS if d in listener.collected}, listener.raw
@@ -238,7 +240,8 @@ class _ThermostatReporting:
 
     The thermostat sleeps, so we configure it right after it sends a report, when
     it's awake. Once it has accepted, we leave it alone for a day, then do it again in
-    case ZHA reconfigured it.
+    case ZHA reconfigured it. A report that comes late says it may have lost the setting
+    already (#136), so then we send it again at once.
     """
 
     def __init__(self, hass: HomeAssistant) -> None:
@@ -248,6 +251,10 @@ class _ThermostatReporting:
         self._mine: set[str] = set()
         self._done: dict[str, datetime] = {}
         self._busy: set[str] = set()
+        # Reported late since it last accepted: send the setting again until it does.
+        self._resend: set[str] = set()
+        # Late reports seen, for diagnostics: {ieee: {count, last, longest_gap_s}}.
+        self._late: dict[str, dict[str, Any]] = {}
         # Each watched thermostat's last temperature report (or when we started watching).
         self.last_report: dict[str, datetime] = {}
 
@@ -297,6 +304,7 @@ class _ThermostatReporting:
             # Only the end of each IEEE address, enough to tell thermostats apart.
             "watching": sorted(f"…{ieee[-5:]}" for ieee in self._mine),
             "reporting_configured": {f"…{ieee[-5:]}": at.isoformat() for ieee, at in self._done.items()},
+            "late_reports": {f"…{ieee[-5:]}": dict(late) for ieee, late in self._late.items()},
         }
 
     @callback
@@ -308,9 +316,19 @@ class _ThermostatReporting:
 
     @callback
     def _on_report(self, ieee: str, cluster: Cluster, event: Any) -> None:
-        self.last_report[ieee] = dt_util.utcnow()
+        now = dt_util.utcnow()
+        gap = now - self.last_report.get(ieee, now)
+        self.last_report[ieee] = now
         done = self._done.get(ieee)
-        if done is None or dt_util.utcnow() - done >= THERMOSTAT_REPORTING_REFRESH:
+        if done is not None and gap >= THERMOSTAT_REPORT_LATE:
+            seconds = round(gap.total_seconds())
+            _LOGGER.info("Hive thermostat %s was quiet for %s s; setting its reporting again", ieee, seconds)
+            late = self._late.setdefault(ieee, {"count": 0, "last": None, "longest_gap_s": 0})
+            late["count"] += 1
+            late["last"] = now.isoformat()
+            late["longest_gap_s"] = max(late["longest_gap_s"], seconds)
+            self._resend.add(ieee)
+        if done is None or ieee in self._resend or now - done >= THERMOSTAT_REPORTING_REFRESH:
             self._apply_soon(ieee, cluster)
 
     @callback
@@ -336,6 +354,7 @@ class _ThermostatReporting:
                     "Hive thermostat %s now reports temperature at least every %s s", ieee, max_s
                 )
             self._done[ieee] = dt_util.utcnow()
+            self._resend.discard(ieee)
         else:
             _LOGGER.warning("Hive thermostat %s refused the reporting change: %s", ieee, result)
 
