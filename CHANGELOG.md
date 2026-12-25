@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.0 (2026-12-25)
+
+<!-- Release notes generated using configuration in .github/release.yml at v0.21.0 -->
+
+## What's Changed
+* feat(panel)!: respect home assistant user permissions (#130) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/132
+* fix(zha): set a hive thermostat's reporting again when it goes quiet (#136) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/137
+* deps: bump vite from 8.4.4 to 8.4.5 in /frontend in the frontend group by @dependabot[bot] in https://github.com/elliotwestlake/hive-local/pull/138
+
+
+**Full Changelog**: https://github.com/elliotwestlake/hive-local/compare/v0.20.0...v0.21.0
+
 ## 0.20.0 (2026-12-21)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
