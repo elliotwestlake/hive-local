@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: No reply from the receiver, the ZHA "receiver goes red" problem, and how to report a bug.
+description: No reply from the receiver, the "receiver goes red" problem, and how to report a bug.
 section: Help
 order: 1
 ---
@@ -17,13 +17,15 @@ The receiver sent nothing back.
 
 If the Devices tab says **Waiting** for a receiver, Hive Local hasn't heard from it since Home Assistant started. Check it's online in Zigbee2MQTT or ZHA, and on Zigbee2MQTT check the friendly name and base topic as above.
 
-## The receiver goes red and says "No signal" (ZHA)
+## The receiver goes red and says "No signal"
 
-On ZHA, Hive thermostats (SLT) are set to report the temperature only every 15 minutes, and the receiver drops a thermostat it hasn't heard from in a few minutes. It shows a red light and "No signal", and turns the boiler off, about every six minutes.
+Hive thermostats (SLT) can be set to report the temperature too rarely: every 15 minutes on ZHA, and every hour for some models (SLT2, SLT6b) on Zigbee2MQTT. The receiver drops a thermostat it hasn't heard from in a few minutes. It shows a red light and "No signal", and turns the boiler off, about every six minutes.
 
-Hive Local fixes this automatically: when the thermostat next reports (it's battery powered, so it's asleep the rest of the time), Hive Local asks it to report at least every two minutes, and checks again every day. If the thermostat then goes quiet for five minutes or more, Hive Local sends the setting again as soon as it's back. A thermostat paired after Home Assistant started is picked up within a minute.
+Hive Local fixes this automatically: when the thermostat next reports (it's battery powered, so it's asleep the rest of the time), Hive Local asks it to report at least every two minutes, trying for a couple of minutes each time, and on ZHA checks again every day. If the thermostat then goes quiet for five minutes or more, Hive Local sends the setting again as soon as it's back. A thermostat paired, or removed and paired again, after Home Assistant started is picked up within a minute.
 
-To check it's working, download the diagnostics (Settings → Devices & services → Hive Local → ⋮ → Download diagnostics) and look under `transport` → `thermostats`: `watching` lists the thermostats Hive Local found (the end of each address), and `reporting_configured` says when each one accepted the change, `last_report` when it last reported, and `late_reports` how often it has gone quiet since Home Assistant started and for how long. If the setting was accepted but late reports keep adding up, the thermostat's Zigbee signal is the likely cause. If `watching` is empty, Hive Local didn't find a Hive SLT thermostat in ZHA; please [report it](#reporting-a-bug) with the diagnostics.
+On Zigbee2MQTT, Hive Local asks Zigbee2MQTT to change the setting, for the thermostats Zigbee2MQTT has set to report less often than every two minutes. It leaves the others as they are. In the diagnostics, `transport` → `thermostats` shows each one's `max_interval_s`: 120 once it's done.
+
+To check it's working on ZHA, download the diagnostics (Settings → Devices & services → Hive Local → ⋮ → Download diagnostics) and look under `transport` → `thermostats`: `watching` lists the thermostats Hive Local found (the end of each address), and `reporting_configured` says when each one accepted the change, `last_report` when it last reported, and `late_reports` how often it has gone quiet since Home Assistant started and for how long. If the setting was accepted but late reports keep adding up, the thermostat's Zigbee signal is the likely cause. If `watching` is empty, Hive Local didn't find a Hive SLT thermostat in ZHA; please [report it](#reporting-a-bug) with the diagnostics.
 
 Home Assistant only logs warnings and errors unless you ask for more, so the log line that confirms it is hidden by default. To see it, add this to `configuration.yaml` and restart:
 

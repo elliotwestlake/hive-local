@@ -79,6 +79,8 @@ THERMOSTAT_REPORTING_REFRESH = timedelta(hours=24)
 # Reports come at least every 2 min once it has: a gap this long means it may have lost the
 # setting (the receiver goes red after about 10 min), so send it again.
 THERMOSTAT_REPORT_LATE = timedelta(minutes=5)
+# How long to keep trying to give a sleeping thermostat the setting (s), each time it reports.
+THERMOSTAT_WAKE_WAIT = 120.0
 
 # While boosting, re-read the hold duration so the remaining time stays current.
 BOOST_POLL_INTERVAL = timedelta(seconds=60)

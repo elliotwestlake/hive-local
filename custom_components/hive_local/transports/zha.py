@@ -34,6 +34,7 @@ from ..const import (
     READ_TIMEOUT,
     THERMOSTAT_REPORT_LATE,
     THERMOSTAT_REPORTING_REFRESH,
+    THERMOSTAT_WAKE_WAIT,
     ZHA_REFRESH_DELAY,
     ZHA_REFRESH_INTERVAL,
 )
@@ -242,15 +243,21 @@ class _ThermostatReporting:
     it's awake. Once it has accepted, we leave it alone for a day, then do it again in
     case ZHA reconfigured it. A report that comes late says it may have lost the setting
     already (#136), so then we send it again at once.
+
+    A report doesn't mean it stays awake for our message, and the next one may be 15 min off,
+    so each time we keep trying for a couple of minutes (#141). Removing and pairing it again
+    gives it new clusters in ZHA: start() (every minute) moves over to those.
     """
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._unsubs: list[CALLBACK_TYPE] = []
         self._watched: set[str] = hass.data.setdefault(THERMOSTATS_WATCHED, set())
-        self._mine: set[str] = set()
+        # The temperature cluster we listen to for each thermostat we watch, and how to stop.
+        self._mine: dict[str, Cluster] = {}
+        self._unsubs: dict[str, list[CALLBACK_TYPE]] = {}
         self._done: dict[str, datetime] = {}
-        self._busy: set[str] = set()
+        # Setting it right now.
+        self._busy: dict[str, asyncio.Task[None]] = {}
         # Reported late since it last accepted: send the setting again until it does.
         self._resend: set[str] = set()
         # Late reports seen, for diagnostics: {ieee: {count, last, longest_gap_s}}.
@@ -264,9 +271,9 @@ class _ThermostatReporting:
             devices = list(get_zha_gateway(self.hass).devices.values())
         except ValueError:
             return
+        found: dict[str, tuple[Cluster, str]] = {}
         for device in devices:
-            ieee = str(device.ieee)
-            if ieee in self._watched or not is_hive_thermostat(device.manufacturer, device.model):
+            if not is_hive_thermostat(device.manufacturer, device.model):
                 continue
             cluster = next(
                 (
@@ -276,18 +283,37 @@ class _ThermostatReporting:
                 ),
                 None,
             )
-            if cluster is None:
+            if cluster is not None:
+                found[str(device.ieee)] = (cluster, device.model)
+        # Gone from ZHA, or paired again (new clusters): the ones we hold are dead.
+        for ieee, cluster in list(self._mine.items()):
+            if ieee not in found or found[ieee][0] is not cluster:
+                self._forget(ieee)
+        for ieee, (cluster, model) in found.items():
+            if ieee in self._watched:
                 continue
             self._watched.add(ieee)
-            self._mine.add(ieee)
-            _LOGGER.debug("Watching Hive thermostat %s (%s)", ieee, device.model)
-            self.last_report.setdefault(ieee, dt_util.utcnow())
-            for event in (AttributeReportedEvent, AttributeUpdatedEvent):
-                self._unsubs.append(
-                    cluster.on_event(event.event_type, partial(self._on_report, ieee, cluster))
-                )
+            self._mine[ieee] = cluster
+            _LOGGER.debug("Watching Hive thermostat %s (%s)", ieee, model)
+            self.last_report[ieee] = dt_util.utcnow()
+            self._unsubs[ieee] = [
+                cluster.on_event(event.event_type, partial(self._on_report, ieee, cluster))
+                for event in (AttributeReportedEvent, AttributeUpdatedEvent)
+            ]
             # It might be awake now (e.g. just paired); otherwise its next report will do.
             self._apply_soon(ieee, cluster)
+
+    @callback
+    def _forget(self, ieee: str) -> None:
+        for unsub in self._unsubs.pop(ieee, []):
+            unsub()
+        if task := self._busy.pop(ieee, None):
+            task.cancel()
+        self._mine.pop(ieee, None)
+        self._watched.discard(ieee)
+        self._done.pop(ieee, None)
+        self._resend.discard(ieee)
+        self.last_report.pop(ieee, None)
 
     @callback
     def quiet(self, now: datetime) -> list[str]:
@@ -309,10 +335,8 @@ class _ThermostatReporting:
 
     @callback
     def stop(self) -> None:
-        while self._unsubs:
-            self._unsubs.pop()()
-        self._watched.difference_update(self._mine)
-        self._mine.clear()
+        for ieee in list(self._mine):
+            self._forget(ieee)
 
     @callback
     def _on_report(self, ieee: str, cluster: Cluster, event: Any) -> None:
@@ -333,21 +357,32 @@ class _ThermostatReporting:
 
     @callback
     def _apply_soon(self, ieee: str, cluster: Cluster) -> None:
-        if ieee not in self._busy:
-            self._busy.add(ieee)
-            self.hass.async_create_background_task(
-                self._apply(ieee, cluster), f"hive_local thermostat reporting {ieee}"
-            )
+        if ieee in self._busy:
+            return
+        # Not eagerly: it must be in _busy before it can finish and take itself out.
+        self._busy[ieee] = self.hass.async_create_background_task(
+            self._apply(ieee, cluster), f"hive_local thermostat reporting {ieee}", eager_start=False
+        )
 
     async def _apply(self, ieee: str, cluster: Cluster) -> None:
         min_s, max_s, change = TEMPERATURE_REPORTING
         try:
-            result = await cluster.configure_reporting("measured_value", min_s, max_s, change)
+            result = await send_when_awake(
+                cluster.configure_reporting,
+                "measured_value",
+                min_s,
+                max_s,
+                change,
+                wake_wait=THERMOSTAT_WAKE_WAIT,
+                label=f"Thermostat {ieee}",
+            )
         except (TimeoutError, ZigbeeException) as err:
             _LOGGER.debug("Thermostat %s asleep, will retry on its next report: %s", ieee, err)
             return
         finally:
-            self._busy.discard(ieee)
+            # Unless we were cancelled and another has started since.
+            if self._busy.get(ieee) is asyncio.current_task():
+                del self._busy[ieee]
         if reporting_accepted(result):
             if ieee not in self._done:
                 _LOGGER.info(
