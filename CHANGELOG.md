@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.21.0 (2026-12-31)
+
+<!-- Release notes generated using configuration in .github/release.yml at v0.21.0 -->
+
+## What's Changed
+* feat(panel)!: respect home assistant user permissions (#130) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/132
+* fix(zha): set a hive thermostat's reporting again when it goes quiet (#136) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/137
+* deps: bump vite from 8.4.4 to 8.4.5 in /frontend in the frontend group by @dependabot[bot] in https://github.com/elliotwestlake/hive-local/pull/138
+* deps: bump @vitejs/plugin-react from 6.3.1 to 6.4.0 in /frontend in the frontend group by @dependabot[bot] in https://github.com/elliotwestlake/hive-local/pull/139
+* chore(deps): bump astro from 7.5.2 to 7.5.3 in /site in the site group by @dependabot[bot] in https://github.com/elliotwestlake/hive-local/pull/140
+* fix: keep hive thermostats reporting on zha and zigbee2mqtt (#141) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/144
+* chore(deps): bump @fontsource-variable/figtree from 5.3.1 to 6.0.0 in /site in the site group by @dependabot[bot] in https://github.com/elliotwestlake/hive-local/pull/143
+* deps: bump vite from 8.4.5 to 8.4.6 in /frontend in the frontend group by @dependabot[bot] in https://github.com/elliotwestlake/hive-local/pull/142
+* feat(rooms): let rooms call for heat while away (#145) by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/146
+* ci(release): list the latest merge in the release pr's notes by @elliotwestlake in https://github.com/elliotwestlake/hive-local/pull/147
+
+
+**Full Changelog**: https://github.com/elliotwestlake/hive-local/compare/v0.20.0...v0.21.0
+
 ## 0.20.0 (2026-12-21)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
