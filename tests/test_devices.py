@@ -29,3 +29,21 @@ def test_skips_non_receivers_and_junk():
         "nope",
     ]) == []
     assert d.hive_receivers(None) == []
+
+
+def test_thermostats_only_where_z2m_set_the_temperature_reporting():
+    def slt(name, reportings, vendor="Hive", model="SLT6b"):
+        return {"friendly_name": name, "ieee_address": f"0x{name}",
+                "definition": {"vendor": vendor, "model": model},
+                "endpoints": {"9": {"configured_reportings": reportings}}}
+    hourly = {"cluster": "msTemperatureMeasurement", "attribute": "measuredValue", "maximum_report_interval": 3600}
+    battery = {"cluster": "genPowerCfg", "attribute": "batteryVoltage", "maximum_report_interval": 3600}
+    assert d.hive_thermostats([
+        slt("a", [battery, hourly]),
+        slt("b", [battery], model="SLT6"),  # left as it came: fine
+        slt("c", [hourly], vendor="Aqara"),
+        slt("e", [hourly], model="SLR1d"),
+        {"friendly_name": "Coordinator"},
+        None,
+    ]) == [{"ieee": "0xa", "name": "a", "model": "SLT6b", "endpoint": 9, "max_interval": 3600}]
+    assert d.hive_thermostats(None) == []

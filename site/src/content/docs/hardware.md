@@ -19,7 +19,7 @@ Channels come from the model. A receiver Hive Local doesn't recognise is set up 
 
 Hive's wall thermostats (SLT) keep working alongside Hive Local. Pair them to the same Zigbee network.
 
-On ZHA, a Hive thermostat can stop reporting often enough for the receiver, which then shows a red light and "No signal" and turns the boiler off. Hive Local fixes the thermostat's reporting automatically. See [Troubleshooting](/docs/troubleshooting/).
+A Hive thermostat can stop reporting often enough for the receiver, which then shows a red light and "No signal" and turns the boiler off. Hive Local fixes the thermostat's reporting automatically. See [Troubleshooting](/docs/troubleshooting/).
 
 ## Radiator valves
 

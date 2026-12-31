@@ -24,6 +24,7 @@ from ..protocol.z2m import (
 )
 from ..schedules.schedule import DAYS, parse_z2m_reply, schedule_key, to_z2m_payloads
 from .base import Schedule, Transport
+from .z2m_thermostats import Z2MThermostats
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -47,6 +48,7 @@ class Z2MTransport(Transport):
         self._multi = multi_endpoint
         self._unsubs: list = []
         self._last_payload: Any = None
+        self._thermostats = Z2MThermostats(hass, base_topic)
 
     def _ep(self, channel: str) -> str | None:
         """SLR1 is single-endpoint (no suffix); SLR2 uses _heat/_water."""
@@ -67,8 +69,10 @@ class Z2MTransport(Transport):
         # Z2M doesn't retain device state by default, so ask for it.
         for channel in self.channels:
             await self._publish("get", refresh_payload(self._ep(channel)))
+        await self._thermostats.async_start()
 
     async def async_stop(self) -> None:
+        self._thermostats.async_stop()
         self._clear_deadlines()
         while self._unsubs:
             self._unsubs.pop()()
@@ -142,6 +146,7 @@ class Z2MTransport(Transport):
         return super().diagnostics() | {
             "multi_endpoint": self._multi,
             "last_state_message": self._last_payload,
+            "thermostats": self._thermostats.diagnostics(),
         }
 
     async def async_write(self, channel: str, schedule: Schedule) -> int:

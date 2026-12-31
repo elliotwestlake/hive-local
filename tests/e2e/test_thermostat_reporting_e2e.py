@@ -1,4 +1,4 @@
-"""Scratch e2e for issue #1: _ThermostatReporting against a real zigpy Cluster.
+"""Issues #1, #136 and #141: _ThermostatReporting against a real zigpy Cluster.
 
 The only fake is the radio (endpoint.request): it decodes each ZCL frame the cluster
 sends and answers like a Hive SLT6b. Temperature reports go in through the cluster's
@@ -7,6 +7,7 @@ real handle_message, so zigpy emits its own AttributeReportedEvent.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 from types import SimpleNamespace
@@ -57,6 +58,21 @@ class FakeRadio:
                 )
             ]
         return rsp_schema(status_records=records)
+
+
+@pytest.fixture(autouse=True)
+def no_waiting():
+    """One try per report unless a test asks for more, and no 5 s between tries."""
+    with patch.object(zha_mod, "WAKE_RETRY", 0), patch.object(zha_mod, "THERMOSTAT_WAKE_WAIT", -1):
+        yield
+
+
+async def until(condition) -> None:
+    for _ in range(200):
+        if condition():
+            return
+        await asyncio.sleep(0.01)
+    raise AssertionError("it never happened")
 
 
 @pytest.fixture
@@ -218,4 +234,47 @@ async def test_thermostat_added_later_is_picked_up(hass: HomeAssistant, thermost
     watcher.start()
     await hass.async_block_till_done()
     assert len(radio.sent) == 1
+    watcher.stop()
+
+
+async def test_keeps_trying_while_asleep(hass: HomeAssistant, thermostat) -> None:
+    """Asleep for the first few tries: don't wait for its next report, up to 15 min off (#141)."""
+    cluster, radio = thermostat
+    radio.replies = [TimeoutError()] * 4
+    watcher = zha_mod._ThermostatReporting(hass)
+    with patch.object(zha_mod, "THERMOSTAT_WAKE_WAIT", 60):
+        watcher.start()
+        await until(lambda: watcher.diagnostics()["reporting_configured"])
+    assert len(radio.sent) == 5
+    watcher.stop()
+
+
+async def test_paired_again_is_followed(hass: HomeAssistant, thermostat) -> None:
+    """Removed from ZHA and paired again: same address, new clusters, ZHA's 15 min again (#141)."""
+    cluster, radio = thermostat
+    device = zha_mod.get_zha_gateway(hass).devices[IEEE]
+    watcher = zha_mod._ThermostatReporting(hass)
+    watcher.start()
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 1
+
+    again = TemperatureMeasurement(cluster.endpoint)
+    device.device.endpoints[9].in_clusters[0x0402] = again
+    radio.replies = [TimeoutError()]
+    watcher.start()
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 2
+    report(cluster, 2050)  # the old one no longer counts
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 2
+    report(again, 2050)
+    await hass.async_block_till_done()
+    assert len(radio.sent) == 3
+    assert watcher.diagnostics()["reporting_configured"]
+
+    # Gone from ZHA for good: nothing left to go quiet.
+    zha_mod.get_zha_gateway(hass).devices.clear()
+    watcher.start()
+    assert watcher.diagnostics()["watching"] == []
+    assert watcher.last_report == {}
     watcher.stop()

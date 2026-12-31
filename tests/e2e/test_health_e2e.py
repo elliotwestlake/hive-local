@@ -187,7 +187,7 @@ async def test_thermostat_quiet(hass: HomeAssistant, receiver, freezer) -> None:
     watcher = entry.runtime_data.transport.thermostats
     ieee = "00:1e:5e:09:02:00:00:01"
     # As if _ThermostatReporting.start had found one (the fixture has no ZHA gateway).
-    watcher._mine.add(ieee)
+    watcher._mine[ieee] = MagicMock()
     watcher.last_report[ieee] = dt_util.utcnow()
     other = MockConfigEntry(domain="other")
     other.add_to_hass(hass)
@@ -211,7 +211,7 @@ async def test_thermostat_quiet(hass: HomeAssistant, receiver, freezer) -> None:
     await minutes(hass, freezer, 14)
     assert quiet in issues(hass)
 
-    watcher._mine.discard(ieee)
+    del watcher._mine[ieee]
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert issues(hass) == {}
