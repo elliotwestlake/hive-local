@@ -7,7 +7,8 @@ and cancel the boost (back to the schedule) once they're warm. If Home Assistant
 the receiver ends the boost by itself and carries on with its schedule.
 
 Priority: a holiday or a pre-heat wins (we don't start, and step aside if one takes
-over). If someone cancels our boost, changes the mode or boosts on top, we leave it:
+over). With "while away" allowed (#145), rooms may heat on top of a holiday too: they hold
+frost protection then, and when they're back up to it the holiday's own boost is put back. If someone cancels our boost, changes the mode or boosts on top, we leave it:
 a cancel or a mode change stops us until the rooms are warm again (or the heating is put
 back on the schedule from Manual or Off); someone's boost on top just ends this request.
 
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -34,6 +36,7 @@ from ..protocol.z2m import MODE_BOOST, MODE_MANUAL, MODE_OFF, MODE_SCHEDULE
 from ..schedules.schedule import HEAT_MIN
 from ..transports import Transport
 from . import demand as d
+from .holiday import lease_minutes as holiday_lease
 
 if TYPE_CHECKING:
     from .holiday_controller import Holiday
@@ -60,6 +63,7 @@ class Demand:
         self.enabled = False
         self.outside_schedule = False
         self.from_manual = False
+        self.while_away = False
         self.start_below = d.START_BELOW
         self.stop_within = d.STOP_WITHIN
         self.min_on = d.MIN_ON
@@ -138,6 +142,13 @@ class Demand:
         self.from_manual = allowed
         if not allowed and self.run is not None and self.transport.resume_mode(CHANNEL_HEAT) == MODE_MANUAL:
             await self._async_end("not allowed on Manual any more")  # back to Manual, seen yet or not
+        self._notify()
+        self._evaluate()
+
+    async def async_set_while_away(self, allowed: bool) -> None:
+        self.while_away = allowed
+        if not allowed and self.run is not None and self.run.holiday:
+            await self._async_end("not allowed while away any more")
         self._notify()
         self._evaluate()
 
@@ -255,7 +266,12 @@ class Demand:
     @property
     def on_manual(self) -> bool:
         """Our boost is running on top of Manual (cancelling it goes back to Manual)."""
-        return self.is_active and self.transport.resume_mode(CHANNEL_HEAT) == MODE_MANUAL
+        return self.is_active and not self.on_holiday and self.transport.resume_mode(CHANNEL_HEAT) == MODE_MANUAL
+
+    @property
+    def on_holiday(self) -> bool:
+        """Our boost is running on top of a holiday (ending it puts the holiday's back)."""
+        return self.is_active and self.run is not None and self.run.holiday
 
     def _until_off(self) -> int | None:
         now = dt_util.now()
@@ -264,11 +280,15 @@ class Demand:
     # -- who else is in charge ------------------------------------------------------
 
     def _blocked(self) -> str | None:
-        if CHANNEL_HEAT in self.holiday.away:
+        if CHANNEL_HEAT in self.holiday.away and not (self.enabled and self.while_away):
             return "holiday"
         if self.preheat.active_for is not None:
             return "preheat"
         return None
+
+    def _in_place(self) -> bool:
+        """Nothing took over since our request started: no pre-heat, and still (or still not) away."""
+        return self.run is not None and self.preheat.active_for is None and self.run.holiday == (CHANNEL_HEAT in self.holiday.away)
 
     def _ours(self, status: dict[str, Any] | None) -> bool:
         return bool(status) and self.run is not None and d.is_ours(self.run.setpoint, status.get("mode"), status.get("setpoint"))
@@ -276,7 +296,7 @@ class Demand:
     @property
     def is_active(self) -> bool:
         """Our boost is running on the receiver right now."""
-        return self._ours(self.transport.status(CHANNEL_HEAT)) and self._blocked() is None
+        return self._ours(self.transport.status(CHANNEL_HEAT)) and self._in_place()
 
     def owns_boost(self) -> bool:
         """For pre-heat: the boost running now is ours, so it may start over it (not on Manual,
@@ -285,10 +305,10 @@ class Demand:
 
     @callback
     def hand_over(self) -> None:
-        """The heating is being put on the schedule from under our boost on Manual: let it go
+        """The heating is being changed from under our boost on Manual or a holiday: let it go
         quietly, so the change isn't taken for someone stopping us."""
-        if self.on_manual:
-            self._release("back to the schedule")
+        if self.on_manual or self.on_holiday:
+            self._release("handed over")
 
     # -- watching ------------------------------------------------------------------
 
@@ -319,9 +339,12 @@ class Demand:
         if self.run is None:
             return
         now = dt_util.utcnow().timestamp()
-        if blocked := self._blocked():
-            # A holiday or pre-heat took over (its boost replaces ours): step aside, don't cancel.
-            self._release(blocked)
+        if self.run.holiday and self.holiday.is_ending(CHANNEL_HEAT):
+            return  # the holiday is ending: that isn't someone stopping us
+        if not self._in_place():
+            # A holiday or pre-heat took over (its boost replaces ours), or the holiday we were
+            # heating in ended: step aside, don't cancel.
+            self._release("something else took over")
             return
         if mode == MODE_BOOST:
             if self._ours(status):
@@ -408,7 +431,15 @@ class Demand:
             scheduled, schedule_off, lease = manual, False, d.LEASE_MINUTES
             if mode == MODE_MANUAL:
                 mode = MODE_SCHEDULE
-        if forced:
+        away = self.holiday.away.get(CHANNEL_HEAT)
+        if away is not None:
+            # Allowed while away: the holiday's temperature is what it aims for, whatever the
+            # schedule says, and our boost never outlasts the holiday.
+            scheduled, schedule_off = away.temperature, False
+            lease = min(d.LEASE_MINUTES, holiday_lease(now, away.until))
+            if self.holiday.is_holding(CHANNEL_HEAT):
+                mode = MODE_SCHEDULE  # the boost running is the holiday's own
+        elif forced:
             # A room boost is asked for: any time of day, from Manual as well, without the minimum off.
             lease = d.lease_minutes(self._until_off(), True)
             if mode == MODE_MANUAL:
@@ -435,7 +466,7 @@ class Demand:
         elif verdict == d.START:
             rooms = tuple(n.room for n in self.calling)
             _LOGGER.info("%s calling for heat: boosting the heating to %s °C for %s min", ", ".join(rooms), setpoint, lease)
-            self._claim(d.Run(started=now, lease_end=now + lease * 60, setpoint=setpoint, rooms=rooms), lease)
+            self._claim(d.Run(started=now, lease_end=now + lease * 60, setpoint=setpoint, rooms=rooms, holiday=away is not None), lease)
         elif verdict == d.KEEP and self.run is not None:
             if not self.calling:
                 # Only waiting out the minimum on time: keep the boost as it is.
@@ -443,7 +474,7 @@ class Demand:
             renew = d.needs_renewal(status.get("boost_remaining"), lease)
             if renew or abs(setpoint - self.run.setpoint) >= 0.5:
                 rooms = tuple(n.room for n in self.calling) or self.run.rooms
-                self._claim(d.Run(started=self.run.started, lease_end=now + lease * 60, setpoint=setpoint, rooms=rooms), lease)
+                self._claim(replace(self.run, lease_end=now + lease * 60, setpoint=setpoint, rooms=rooms), lease)
         elif verdict == d.STOP:
             why = "the schedule is off" if schedule_off else "the rooms are warm"
             self.hass.async_create_task(self._async_end(why))
@@ -481,6 +512,8 @@ class Demand:
     async def _async_boost(self, run: d.Run, minutes: int, previous: d.Run | None) -> None:
         try:
             await self.transport.async_boost(CHANNEL_HEAT, minutes, run.setpoint)
+            if run.holiday:
+                self.holiday.rooms_boosted(run.lease_end)
         except Exception:  # noqa: BLE001 - try again at the next check
             _LOGGER.warning("Rooms couldn't ask the receiver for heat", exc_info=True)
             if self.run == run:
@@ -491,14 +524,16 @@ class Demand:
         self._notify()
 
     async def _async_end(self, why: str) -> None:
-        """Hand back: cancel our boost, so the receiver goes back to its pre-boost mode."""
+        """Hand back: cancel our boost, so the receiver goes back to its pre-boost mode (or,
+        while away, to the holiday's own boost)."""
         if self.run is None:
             return
-        _LOGGER.info("Rooms' heat request over (%s): back to the schedule", why)
+        _LOGGER.info("Rooms' heat request over (%s): back to %s", why, "the holiday" if self.run.holiday else "the schedule")
         status = self.transport.status(CHANNEL_HEAT) or {}
         settling = dt_util.utcnow().timestamp() < self._settle_until
         # Ours, or just sent and not reported yet (not a holiday's or pre-heat's).
-        ours = self._blocked() is None and status.get("mode") == MODE_BOOST and (self._ours(status) or settling)
+        ours = self._in_place() and status.get("mode") == MODE_BOOST and (self._ours(status) or settling)
+        on_holiday = self.run.holiday
         self.run = None
         self.last_end = dt_util.utcnow().timestamp()
         self._settle()
@@ -508,7 +543,10 @@ class Demand:
             return
         self._busy = True
         try:
-            await self.transport.async_cancel_boost(CHANNEL_HEAT)
+            if on_holiday:
+                await self.holiday.async_hold_heating()
+            else:
+                await self.transport.async_cancel_boost(CHANNEL_HEAT)
         except Exception:  # noqa: BLE001 - the lease runs out by itself
             _LOGGER.warning("Rooms couldn't cancel their boost; it ends by itself", exc_info=True)
         finally:
@@ -545,6 +583,7 @@ class Demand:
             "enabled": self.enabled,
             "outside_schedule": self.outside_schedule,
             "from_manual": self.from_manual,
+            "while_away": self.while_away,
             "on_manual": self.on_manual,
             "manual_setpoint": self.transport.resume_state(CHANNEL_HEAT)[1] if self.on_manual else None,
             "active": self.is_active,

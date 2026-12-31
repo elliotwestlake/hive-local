@@ -151,6 +151,9 @@
       "heat_room_demand_from_manual": {
         "name": "Rooms can heat when on Manual"
       },
+      "heat_room_demand_while_away": {
+        "name": "Rooms can heat while away"
+      },
       "away": {
         "name": "Away"
       }

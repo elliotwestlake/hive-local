@@ -570,3 +570,174 @@ async def test_rooms_can_heat_when_on_manual(hass, mqtt_mock, freezer, hass_ws_c
     await client.close()
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+WHILE_AWAY = "switch.receiver_rooms_can_heat_while_away"
+
+
+async def away_and_cold(hass, mqtt_mock, freezer, t0, hass_ws_client=None):
+    """Away with the bedroom held at frost protection (12°) but down at 10°, and the rooms allowed
+    to heat: their boost is running on top of the holiday's from t0 + 1 min."""
+    entry = await setup(hass, freezer, t0)
+
+    async def set_temperature(call):
+        valve(hass, 15.0, target=call.data["temperature"])
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    assert hass.states.get(WHILE_AWAY).state == "off"
+    if hass_ws_client:
+        client = await hass_ws_client(hass)
+        await client.send_json({"id": 1, "type": "hive_local/demand", "entry_id": entry.entry_id, "while_away": True})
+        msg = await client.receive_json()
+        assert msg["success"] and msg["result"]["while_away"] is True
+        await client.close()
+    else:
+        await hass.services.async_call("switch", "turn_on", {"entity_id": WHILE_AWAY}, blocking=True)
+    await entry.runtime_data.async_set_holiday(None)
+    await hass.async_block_till_done()
+    await report(hass, boosting(temp=12, left=360, running_state="idle"))
+    await hass.services.async_call("switch", "turn_on", {"entity_id": SWITCH}, blocking=True)
+    assert hass.states.get(VALVE).attributes["temperature"] == 12.0
+    await tick(hass, freezer, t0 + timedelta(minutes=1))
+    assert sets(mqtt_mock) == [boost(360, 12.0)]  # above frost protection: nothing to do
+    mqtt_mock.async_publish.reset_mock()
+    valve(hass, 10.0, target=12.0)
+    await tick(hass, freezer, t0 + timedelta(minutes=2))
+    # Above the holiday's 12° and the receiver's own 17°, so it fires.
+    assert sets(mqtt_mock) == [boost(30, 18.0)]
+    await report(hass, boosting(temp=18))
+    assert entry.runtime_data.demand.on_holiday
+    mqtt_mock.async_publish.reset_mock()
+    return entry
+
+
+@pytest.mark.freeze_time("2026-11-30 23:00:00")  # the schedule has the heating off: that doesn't count while away
+async def test_rooms_can_heat_while_away(hass, mqtt_mock, freezer, hass_ws_client):
+    t0 = datetime(2026, 11, 30, 23, 0, 0)
+    entry = await away_and_cold(hass, mqtt_mock, freezer, t0, hass_ws_client)
+    data = entry.runtime_data
+    demand, holiday = data.demand, data.holiday
+
+    # Still Away, at the holiday's temperature.
+    climate = hass.states.get("climate.receiver_heating")
+    assert climate.attributes["preset_mode"] == "away" and climate.attributes["temperature"] == 12.0
+    assert climate.attributes["room_demand"] == ["Bedroom"]
+    assert holiday.as_dict("heat")["holding"] is True and not demand.on_manual
+
+    # The holiday leaves it alone, and it's renewed as usual.
+    await tick(hass, freezer, t0 + timedelta(minutes=12))
+    assert sets(mqtt_mock) == []
+    await report(hass, boosting(temp=18, left=19))
+    await tick(hass, freezer, t0 + timedelta(minutes=13))
+    assert sets(mqtt_mock) == [boost(30, 18.0)]
+    await report(hass, boosting(temp=18))
+
+    # Warm enough: straight back to the holiday's boost, not the schedule.
+    mqtt_mock.async_publish.reset_mock()
+    valve(hass, 11.9, target=12.0)
+    await tick(hass, freezer, t0 + timedelta(minutes=14))
+    assert sets(mqtt_mock) == [boost(360, 12.0)]
+    await report(hass, boosting(temp=12, left=360, running_state="idle"))
+    assert demand.run is None and "heat" in holiday.away
+
+    # Someone stopping it: the holiday comes back and the rooms wait until they're warm.
+    valve(hass, 10.0, target=12.0)
+    await tick(hass, freezer, t0 + timedelta(minutes=25))
+    await report(hass, boosting(temp=18))
+    mqtt_mock.async_publish.reset_mock()
+    await tick(hass, freezer, t0 + timedelta(minutes=27))
+    await data.async_cancel_boost("heat")
+    await report(hass, SCHEDULE)
+    assert sets(mqtt_mock) == [BACK_TO_SCHEDULE, boost(360, 12.0)]
+    await report(hass, boosting(temp=12, left=360, running_state="idle"))
+    assert demand.suppressed and "heat" in holiday.away
+    await tick(hass, freezer, t0 + timedelta(minutes=45))
+    assert len(sets(mqtt_mock)) == 2
+    valve(hass, 12.0, target=12.0)
+    await tick(hass, freezer, t0 + timedelta(minutes=46))
+    assert not demand.suppressed
+
+    # Not allowed any more, mid-way: back to the holiday.
+    valve(hass, 10.0, target=12.0)
+    await tick(hass, freezer, t0 + timedelta(minutes=47))
+    await report(hass, boosting(temp=18))
+    mqtt_mock.async_publish.reset_mock()
+    await hass.services.async_call("switch", "turn_off", {"entity_id": WHILE_AWAY}, blocking=True)
+    assert sets(mqtt_mock) == [boost(360, 12.0)]
+    await report(hass, boosting(temp=12, left=360, running_state="idle"))
+    await tick(hass, freezer, t0 + timedelta(minutes=70))
+    assert sets(mqtt_mock) == [boost(360, 12.0)]
+    assert demand.as_dict()["reason"] == "holiday"
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+@pytest.mark.parametrize("how", ["cancel", "schedule", "manual", "target"])
+async def test_ending_the_holiday_while_rooms_heat(hass, mqtt_mock, freezer, how):
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry = await away_and_cold(hass, mqtt_mock, freezer, t0)
+    data = entry.runtime_data
+    await tick(hass, freezer, t0 + timedelta(minutes=4))  # past the settle window
+    if how == "target":
+        # The dial changes the holiday's temperature, as without the rooms.
+        await data.async_set_target("heat", 15.0)
+        assert sets(mqtt_mock) == [boost(360, 15.0)]
+        await report(hass, boosting(temp=15, left=360))
+        assert data.holiday.is_holding("heat")
+    else:
+        if how == "cancel":
+            await data.holiday.async_cancel()
+        else:
+            await data.async_set_mode("heat", how)
+        sent = {**BACK_TO_MANUAL, "occupied_heating_setpoint": 12.0} if how == "manual" else BACK_TO_SCHEDULE
+        assert sets(mqtt_mock) == [sent]
+        await report(hass, {**SCHEDULE, **sent})
+        await tick(hass, freezer, t0 + timedelta(minutes=5))
+        assert sets(mqtt_mock) == [sent]  # nothing puts the holiday back
+        assert "heat" not in data.holiday.away
+    assert data.demand.run is None and not data.demand.suppressed
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+async def test_holiday_survives_home_assistant_down_while_rooms_heat(hass, mqtt_mock, freezer):
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry = await away_and_cold(hass, mqtt_mock, freezer, t0)
+    await tick(hass, freezer, t0 + timedelta(minutes=2, seconds=5))  # flush the stores
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # Down past the end of the rooms' 30 min: the receiver went back to its schedule by itself.
+    # That's a lapse, not someone ending the holiday.
+    freezer.move_to(t0 + timedelta(minutes=60))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    valve(hass, 12.0, target=12.0)
+    await report(hass, SCHEDULE)
+    await tick(hass, freezer, t0 + timedelta(minutes=61))
+    assert sets(mqtt_mock)[-1] == boost(360, 12.0)
+    assert "heat" in entry.runtime_data.holiday.away
+    assert entry.runtime_data.demand.run is None and not entry.runtime_data.demand.suppressed
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.freeze_time("2026-11-30 10:00:00")
+async def test_rooms_heat_never_outlasts_the_holiday(hass, mqtt_mock, freezer):
+    t0 = datetime(2026, 11, 30, 10, 0, 0)
+    entry = await away_and_cold(hass, mqtt_mock, freezer, t0)
+    await entry.runtime_data.async_set_holiday(dt_util.utcnow() + timedelta(minutes=30))
+    await report(hass, boosting(temp=12, left=30, running_state="idle"))
+    valve(hass, 10.0, target=12.0)
+    mqtt_mock.async_publish.reset_mock()
+    await tick(hass, freezer, t0 + timedelta(minutes=3))  # let go of the old request
+    await report(hass, boosting(temp=12, left=19, running_state="idle"))
+    await tick(hass, freezer, t0 + timedelta(minutes=14))
+    assert sets(mqtt_mock) == [boost(18, 18.0)]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()

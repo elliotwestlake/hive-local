@@ -3542,6 +3542,11 @@
             "type": [
              "number"
             ]
+           },
+           "while_away": {
+            "type": [
+             "boolean"
+            ]
            }
           },
           "required": [
@@ -3558,7 +3563,8 @@
            "rooms",
            "setpoint",
            "start_below",
-           "stop_within"
+           "stop_within",
+           "while_away"
           ]
          },
          "frost_temperature": {

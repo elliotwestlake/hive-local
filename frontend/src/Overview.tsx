@@ -353,7 +353,10 @@ export function ChannelCard({
   const frostPeriod = !water && s?.setpoint != null && s.setpoint <= 1;
   // Rooms heating from Manual: the hold underneath is what the target shows and changes.
   const manualHold = info?.demand?.on_manual ? info.demand.manual_setpoint : null;
-  const target = water || s?.setpoint == null ? null : manualHold ?? (frostPeriod ? info?.frost_temperature ?? null : s.setpoint);
+  // Rooms heating while away: still Away, at the holiday's temperature.
+  const awayRooms = info?.holiday?.holding && info.demand?.active ? roomsLabel(info.demand.rooms) : null;
+  const awayTarget = awayRooms ? info?.holiday?.temperature ?? null : null;
+  const target = water || s?.setpoint == null ? null : awayTarget ?? manualHold ?? (frostPeriod ? info?.frost_temperature ?? null : s.setpoint);
 
   const modes: { id: Exclude<Mode, "boost">; label: string }[] = [
     { id: "schedule", label: "Schedule" },
@@ -427,7 +430,8 @@ export function ChannelCard({
   const awayUntil = holiday ? awayText(holiday.until) : null;
   if (s && holiday && !boosting && !active)
     status = water ? <>Off while away <Icon name="bag-suitcase" className="status-icon away" /></> : <>Away <b>{s.setpoint}°</b> <Icon name="bag-suitcase" className="status-icon away" /></>;
-  const modeName = !s ? "" : awayUntil && !boosting ? awayUntil : preheating ? `Pre-heating for ${info?.preheat?.active_for}` : demandFor ? `Heating for ${demandFor}` : s.mode === "boost" ? (s.boost_remaining != null ? `Boost · ${formatMinutes(s.boost_remaining)} left` : "Boost") : s.mode === "schedule" ? "On schedule" : modes.find((m) => m.id === s.mode)?.label;
+  if (s && awayRooms) status = <>Heating for rooms <Icon name="home-thermometer-outline" className="status-icon" /></>;
+  const modeName = !s ? "" : awayRooms ? `Away · heating for ${awayRooms}` : awayUntil && !boosting ? awayUntil : preheating ? `Pre-heating for ${info?.preheat?.active_for}` : demandFor ? `Heating for ${demandFor}` : s.mode === "boost" ? (s.boost_remaining != null ? `Boost · ${formatMinutes(s.boost_remaining)} left` : "Boost") : s.mode === "schedule" ? "On schedule" : modes.find((m) => m.id === s.mode)?.label;
   const open = page;
 
   return (

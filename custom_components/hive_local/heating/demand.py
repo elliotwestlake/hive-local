@@ -9,8 +9,8 @@ to its schedule by itself within the lease. When the rooms are warm we cancel th
 
 Hysteresis: demand starts at `START_BELOW` under the target and ends once every room is
 within `STOP_WITHIN`; the boiler stays on at least `MIN_ON` minutes and off at least
-`MIN_OFF` minutes between our requests. Only from Schedule (never Off or Manual), and by
-default not during the schedule's "off" periods (1 °C) unless the user allows it.
+`MIN_OFF` minutes between our requests. Only from Schedule (never Off), and by default not
+on Manual, while away or during the schedule's "off" periods (1 °C) unless the user allows it.
 
 Readings: a valve that's unavailable, off, or hasn't reported for `STALE_MINUTES` is
 ignored. The room sensor is used whenever it has a reading (unavailable: the valves'
@@ -256,6 +256,7 @@ class Run:
     lease_end: float
     setpoint: float
     rooms: tuple[str, ...] = ()
+    holiday: bool = False  # started while away: it goes back to the holiday, not the schedule
 
     def as_store(self) -> dict[str, Any]:
         return asdict(self) | {"rooms": list(self.rooms)}
@@ -268,6 +269,7 @@ class Run:
                 lease_end=float(data["lease_end"]),
                 setpoint=float(data["setpoint"]),
                 rooms=tuple(str(r) for r in data.get("rooms") or ()),
+                holiday=data.get("holiday") is True,
             )
         except (KeyError, TypeError, ValueError, AttributeError):
             return None

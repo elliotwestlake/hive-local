@@ -59,9 +59,10 @@ That last one is the only insight that leaves the History tab: it also appears i
 
 ## Calling for heat
 
-With **Rooms call for heat** on (Settings → Receiver, off by default), a room that's below its target, or whose valve is heating, boosts its receiver's heating for 30 minutes at a time, renewed while the room is cold. Once the rooms are warm the boost is cancelled, so it stops by itself if Home Assistant does. It never acts while the heating is Off, and being away or pre-heating comes first.
+With **Rooms call for heat** on (Settings → Receiver, off by default), a room that's below its target, or whose valve is heating, boosts its receiver's heating for 30 minutes at a time, renewed while the room is cold. Once the rooms are warm the boost is cancelled, so it stops by itself if Home Assistant does. It never acts while the heating is Off, and pre-heating comes first.
 
 It only acts while the heating is on **Schedule**, unless you allow more under it:
 
 - **Outside the schedule**: rooms can heat while the schedule has the heating off.
 - **When on Manual**: rooms can heat while the heating is on Manual. The boost aims above the Manual temperature, and when the rooms are warm the heating goes back to Manual at the same temperature. Useful when the receiver's own thermostat is warm but a room on another floor isn't.
+- **While away**: rooms can heat during a [holiday](/docs/holiday/). They're held at frost protection then, so this only acts when a room drops below it and the receiver's own thermostat hasn't noticed. Afterwards the holiday carries on.

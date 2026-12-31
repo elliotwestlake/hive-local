@@ -94,7 +94,7 @@ const STATUS = {
 
 // Rooms call for heat (#4): off by default; ?demand=on turns it on (rooms warm), ?demand=1 heats for the Bedroom.
 const DEMAND = params.get("demand");
-STATUS.e1.heat.demand = { enabled: !!DEMAND, outside_schedule: false, from_manual: false, on_manual: false, manual_setpoint: null, start_below: 0.5, stop_within: 0.2, min_on: 10, min_off: 10,
+STATUS.e1.heat.demand = { enabled: !!DEMAND, outside_schedule: false, from_manual: false, while_away: false, on_manual: false, manual_setpoint: null, start_below: 0.5, stop_within: 0.2, min_on: 10, min_off: 10,
   active: DEMAND === "1", rooms: DEMAND === "1" ? ["Bedroom"] : [],
   calling: DEMAND === "1" ? ["Bedroom"] : [], setpoint: DEMAND === "1" ? 22.5 : null, reason: DEMAND === "1" ? null : DEMAND ? "warm" : "off" };
 if (DEMAND === "1") STATUS.e1.heat.status = { ...STATUS.e1.heat.status, mode: "boost", boost_remaining: 24, setpoint: 22.5, heating: true };
@@ -108,6 +108,11 @@ if (HOLIDAY === "1" || HOLIDAY === "open") {
   until.setHours(14, 0, 0, 0);
   const holiday = { until: HOLIDAY === "open" ? null : until.toISOString(), restore_mode: "schedule" };
   STATUS.e1.heat = { ...STATUS.e1.heat, status: { ...STATUS.e1.heat.status, mode: "boost", boost_remaining: 312, setpoint: 12, heating: false }, holiday: { ...holiday, temperature: 12, holding: true } };
+  // With ?demand=1 too: the Bedroom is below frost protection and heats while away (#145).
+  if (DEMAND === "1") {
+    STATUS.e1.heat.status = { ...STATUS.e1.heat.status, boost_remaining: 24, setpoint: 14, heating: true, current_temperature: 12.5 };
+    STATUS.e1.heat.demand = { ...STATUS.e1.heat.demand, while_away: true, setpoint: 14 };
+  }
   STATUS.e1.water = { ...STATUS.e1.water, status: { ...STATUS.e1.water.status, mode: "off", boost_remaining: null, heating: false }, holiday: { ...holiday, temperature: null, holding: false } };
 }
 
