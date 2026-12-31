@@ -39,11 +39,37 @@ jobs:
             gh release delete "$tag" --cleanup-tag --yes
             echo "::notice::Removed the $tag pre-release so the release can be published"
           fi
+      # GitHub writes the release notes, and when the version's tag already exists (the release
+      # PR's pre-release) it lists only what that tag holds, leaving out what was just merged.
+      # So point the tag at main while release-please runs, then put it back: prerelease.yml
+      # publishes the pre-release again from the updated PR.
+      - name: Point the pre-release's tag at main for the notes
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --limit 100 --json tagName,isPrerelease \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("^v[0-9]+[.][0-9]+[.][0-9]+$"))) | .tagName][0] // empty')
+          version=$(jq -r .version custom_components/hive_local/manifest.json)
+          # None, or one left over from an older version.
+          [ -n "$tag" ] && [ "$(printf '%s\n' "$tag" "v$version" | sort -V | tail -1)" = "$tag" ] || exit 0
+          ref="repos/$GITHUB_REPOSITORY/git/refs/tags/$tag"
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          gh api -X PATCH "$ref" -f sha="$GITHUB_SHA" -F force=true --silent
       - uses: googleapis/release-please-action@v5
         id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      - name: Put the pre-release's tag back
+        if: always() && steps.tag.outputs.ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ steps.tag.outputs.ref }}
+          SHA: ${{ steps.tag.outputs.sha }}
+        run: gh api -X PATCH "$REF" -f sha="$SHA" -F force=true --silent
       - name: Start the checks (and pre-release) on the release PR
         if: steps.release.outputs.pr
         env:
