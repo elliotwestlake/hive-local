@@ -28,6 +28,7 @@ Hot water has no such fail-safe: a hot water boost means on, so it's simply set 
 - **Changing the heating target** changes the holiday temperature.
 - **Boosting on top** (from the panel or the thermostat) is fine: when that boost ends, the holiday is put back.
 - **Changing the mode** (Schedule, Manual, Off) ends the holiday for that channel.
+- **Rooms** are held at frost protection. The receiver only goes by its own thermostat, so a room elsewhere can get colder than that. Turn on **Rooms call for heat** and its **While away** option (Settings → Receiver, off by default) to let a cold room bring the heating on. Each request is a boost of up to 30 minutes, so if Home Assistant stops during one, the receiver goes back to what it was doing before the holiday within 30 minutes instead of six hours.
 - If Home Assistant was off when the holiday should have ended, it ends on the receiver's first report after Home Assistant starts.
 
 With several receivers, the action covers all of them unless you name one.

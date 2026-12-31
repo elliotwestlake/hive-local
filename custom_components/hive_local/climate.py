@@ -111,6 +111,8 @@ class HiveClimate(HiveStatusEntity, ClimateEntity):
         if self._data.demand.on_manual:
             # Rooms heating from Manual: show the hold underneath, which a change here sets.
             setpoint = self._data.transport.resume_state(self._channel)[1]
+        elif self._data.demand.on_holiday:
+            setpoint = self._data.holiday.away[self._channel].temperature
         if not isinstance(setpoint, (int, float)):
             return None
         # Hive reports 1°C during a schedule "off" period, when the thermostat really
@@ -138,7 +140,7 @@ class HiveClimate(HiveStatusEntity, ClimateEntity):
             return
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is not None:
             if hvac_mode is None and self._data.holiday.is_holding(self._channel):
-                await self._run(self._data.holiday.async_set_temperature(temperature))
+                await self._run(self._data.async_set_target(self._channel, temperature))
             elif hvac_mode is None and self._data.demand.is_active:
                 # Rooms calling for heat (our boost): ends it, then acts on the schedule.
                 await self._run(self._data.async_set_target(self._channel, temperature))
@@ -149,7 +151,7 @@ class HiveClimate(HiveStatusEntity, ClimateEntity):
                     await self.async_set_hvac_mode(HVACMode.AUTO)
                 await self._run(self._data.transport.async_set_setpoint(self._channel, temperature))
             else:
-                await self._run(self._data.transport.async_set_mode(self._channel, MODE_MANUAL, temperature))
+                await self._run(self._data.async_set_mode(self._channel, MODE_MANUAL, temperature))
         elif hvac_mode is not None:
             await self.async_set_hvac_mode(hvac_mode)
 

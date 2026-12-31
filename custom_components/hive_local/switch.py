@@ -27,7 +27,7 @@ async def async_setup_entry(
     entities.append(AwaySwitch(entry, CHANNEL_HEAT if entry.runtime_data.preheat.available else entry.runtime_data.transport.channels[0]))
     if entry.runtime_data.demand.available:
         entities += [RoomDemandSwitch(entry, CHANNEL_HEAT), RoomDemandOutsideSwitch(entry, CHANNEL_HEAT),
-                     RoomDemandManualSwitch(entry, CHANNEL_HEAT)]
+                     RoomDemandManualSwitch(entry, CHANNEL_HEAT), RoomDemandAwaySwitch(entry, CHANNEL_HEAT)]
     async_add_entities(entities)
 
 
@@ -147,6 +147,20 @@ class RoomDemandManualSwitch(_RestoredSwitch):
 
     async def _async_set(self, on: bool) -> None:
         await self._data.demand.async_set_from_manual(on)
+
+
+class RoomDemandAwaySwitch(_RestoredSwitch):
+    """Let rooms call for heat while away too, to stay at frost protection. Off by default."""
+
+    def __init__(self, entry: HiveConfigEntry, channel: str) -> None:
+        super().__init__(entry, channel, "room_demand_while_away")
+
+    @property
+    def is_on(self) -> bool:
+        return self._data.demand.while_away
+
+    async def _async_set(self, on: bool) -> None:
+        await self._data.demand.async_set_while_away(on)
 
 
 class AwaySwitch(HiveEntity, SwitchEntity):

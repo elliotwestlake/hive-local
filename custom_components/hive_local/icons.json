@@ -25,7 +25,8 @@
       "heat_early_stop": { "default": "mdi:weather-night" },
       "heat_room_demand": { "default": "mdi:home-thermometer-outline" },
       "heat_room_demand_outside_schedule": { "default": "mdi:calendar-remove-outline" },
-      "heat_room_demand_from_manual": { "default": "mdi:hand-back-right-outline" }
+      "heat_room_demand_from_manual": { "default": "mdi:hand-back-right-outline" },
+      "heat_room_demand_while_away": { "default": "mdi:bag-suitcase-outline" }
     },
     "button": {
       "heat_boost": { "default": "mdi:fire" },

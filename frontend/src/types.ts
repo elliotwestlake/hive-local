@@ -63,6 +63,7 @@ export interface DemandInfo {
   enabled: boolean;
   outside_schedule: boolean; // may heat during the schedule's "off" periods
   from_manual: boolean; // may heat while the heating is on Manual too
+  while_away: boolean; // may heat while away too, on top of the holiday
   on_manual: boolean; // its boost is running on top of Manual (it goes back to Manual)
   manual_setpoint: number | null; // the Manual hold it goes back to, while on_manual
   active: boolean; // our boost is running now
@@ -78,7 +79,7 @@ export interface HolidayInfo {
   until: string | null; // ISO, HA's local time; null: until you're back (the Away toggle)
   temperature: number | null; // heating only
   restore_mode: Exclude<Mode, "boost">; // what it goes back to
-  holding: boolean; // heating is on the holiday's own boost (its fail-safe), not one started on top
+  holding: boolean; // heating is on the holiday's own boost (its fail-safe), or the rooms' while away; not one started on top
 }
 
 /** Pre-heat (heating): start early so it's warm at the scheduled time. */

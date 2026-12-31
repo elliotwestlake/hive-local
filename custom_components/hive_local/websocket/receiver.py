@@ -268,6 +268,7 @@ DEMAND_SWITCHES = {
     "enabled": "room_demand",
     "outside_schedule": "room_demand_outside_schedule",
     "from_manual": "room_demand_from_manual",
+    "while_away": "room_demand_while_away",
 }
 DEMAND_ENTITIES = receiver_settings(*(("switch", key) for key in DEMAND_SWITCHES.values()))
 
@@ -278,6 +279,7 @@ DEMAND_ENTITIES = receiver_settings(*(("switch", key) for key in DEMAND_SWITCHES
         vol.Optional("enabled"): bool,
         vol.Optional("outside_schedule"): bool,
         vol.Optional("from_manual"): bool,
+        vol.Optional("while_away"): bool,
     }
     | ENTRY
     | CHANNEL

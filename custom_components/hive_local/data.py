@@ -113,6 +113,13 @@ class HiveData:
         """Schedule | manual | off, from the panel, the climate entity or the mode select."""
         if channel == CHANNEL_HEAT and mode == MODE_SCHEDULE and self.preheat.is_active:
             return  # a pre-heat is the schedule starting early: ending it would skip that change
+        if channel == CHANNEL_HEAT and self.demand.on_holiday:
+            # Choosing a mode ends the holiday; with the rooms' boost on top the holiday can't
+            # tell that from the boost ending, so say so.
+            if mode == MODE_MANUAL and setpoint is None:
+                setpoint = self.holiday.away[channel].temperature  # not the rooms' boost temperature
+            self.demand.hand_over()
+            self.holiday.let_go(channel)
         if channel == CHANNEL_HEAT and mode == MODE_SCHEDULE and self.demand.is_active and not self.demand.on_manual:
             return  # rooms calling for heat is part of following the schedule (Stop ends it)
         if channel == CHANNEL_HEAT and mode == MODE_MANUAL and setpoint is None and self.demand.on_manual:
@@ -134,7 +141,8 @@ class HiveData:
             raise ScheduleError("The receiver hasn't reported yet")
         mode = status["mode"]
         if self.holiday.is_holding(channel):
-            # Away: change the holiday temperature (the boost underneath is ours).
+            # Away: change the holiday temperature (the boost underneath is ours, or the rooms').
+            self.demand.hand_over()
             await self.holiday.async_set_temperature(temperature)
             return
         if self.demand.is_active:

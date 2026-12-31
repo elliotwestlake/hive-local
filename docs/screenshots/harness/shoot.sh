@@ -70,6 +70,7 @@ shot holiday 900,640 "tab=Overview&holiday=1"
 shot holiday-sheet 900,700 "tab=Overview&click=Away"
 shot away-open 900,900 "tab=Overview&holiday=open"
 shot holiday-page 900,560 "tab=Overview&holiday=1&open=1"
+shot holiday-rooms 900,560 "tab=Overview&holiday=1&demand=1&open=1"
 # A 390×844 phone screen, less the status bar (50) and home indicator (24) drawn by compose.html.
 shot phone 390,770 "tab=Overview&narrow=1"
 shot overview-dark 900,760 "tab=Overview&theme=dark"
@@ -164,7 +165,7 @@ for src, dst in (("hero", "hero"), ("frame-schedule", "schedule"), ("frame-contr
 # Only for a PR, unquantized: 256 colours lose the light grey boxes.
 for pr in ("settings-rooms", "settings-fixed-price", "holiday", "holiday-sheet", "holiday-page",
            "room-sensor", "room-sensor-partly", "room-sensor-lost", "room-editor-sensor", "room-setup-sensors",
-           "demand", "demand-sheet", "demand-page", "demand-settings",
+           "demand", "demand-sheet", "demand-page", "demand-settings", "holiday-rooms",
            "room-boost", "room-boost-sheet", "phone-room-boost", "tidy", "tidy-done", "room-page", "room-page-schedule", "room-page-schedule-old-off", "room-page-history", "phone-room-page", "away-open",
            "onboarding-rooms", "onboarding-demand", "onboarding-tidy", "onboarding-outside", "onboarding-done", "phone-onboarding",
            "schedule-tools", "schedule-copy", "phone-schedule-tools", "schedule-versions", "schedule-profiles", "schedule-restored", "phone-schedule-profiles",

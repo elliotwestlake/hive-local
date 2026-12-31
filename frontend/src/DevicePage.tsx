@@ -44,7 +44,7 @@ export function DevicePage({
   const s = info?.status;
   const subtitle = [
     showDevice ? device.name : null,
-    !s ? "Waiting for the receiver" : info?.holiday && (s.mode !== "boost" || info.holiday.holding) ? awayText(info.holiday.until) : s.mode === "schedule" ? "On schedule" : s.mode === "boost" ? (info?.preheat?.active_for ? `Pre-heating for ${info.preheat.active_for}` : info?.demand?.active ? `Heating for ${roomsLabel(info.demand.rooms)}` : "Boosting") : s.mode === "off" ? "Off" : channel === "water" ? "Always on" : "Manual",
+    !s ? "Waiting for the receiver" : info?.holiday?.holding && info.demand?.active ? `Away · heating for ${roomsLabel(info.demand.rooms)}` : info?.holiday && (s.mode !== "boost" || info.holiday.holding) ? awayText(info.holiday.until) : s.mode === "schedule" ? "On schedule" : s.mode === "boost" ? (info?.preheat?.active_for ? `Pre-heating for ${info.preheat.active_for}` : info?.demand?.active ? `Heating for ${roomsLabel(info.demand.rooms)}` : "Boosting") : s.mode === "off" ? "Off" : channel === "water" ? "Always on" : "Manual",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -63,7 +63,7 @@ export function DevicePage({
       )}
       {scheduleOpened && (
         <div hidden={tab !== "schedule"}>
-          <ScheduleEditor getHass={getHass} device={device} channel={channel} limits={limits} mode={s?.mode === "boost" && info?.demand?.on_manual ? "manual" : s?.mode ?? null} preheatFor={s?.mode === "boost" ? info?.preheat?.active_for ?? null : null} demandFor={s?.mode === "boost" && info?.demand?.active && !info.demand.on_manual ? roomsLabel(info.demand.rooms) : null} />
+          <ScheduleEditor getHass={getHass} device={device} channel={channel} limits={limits} mode={s?.mode === "boost" && info?.demand?.on_manual ? "manual" : s?.mode ?? null} preheatFor={s?.mode === "boost" ? info?.preheat?.active_for ?? null : null} demandFor={s?.mode === "boost" && info?.demand?.active && !info.demand.on_manual && !info.holiday ? roomsLabel(info.demand.rooms) : null} />
         </div>
       )}
       {tab === "history" && <Stats getHass={getHass} devices={[device]} channel={channel} />}

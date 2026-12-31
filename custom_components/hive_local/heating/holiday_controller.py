@@ -55,10 +55,13 @@ class Holiday:
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.holiday.{self.entry_id}")
         self._settling: dict[str, float] = {}
         self._busy: set[str] = set()  # sending to (or ending) this channel right now
+        self._ending: set[str] = set()
         self._on_top: set[str] = set()  # the boost running now is someone else's
         self._timer: Callable[[], None] | None = None
         self._recheck: Callable[[], None] | None = None
         self._unsubs: list[Callable[[], None]] = []
+        # The boost running now is the rooms calling for heat while away (#145), set by __init__.py.
+        self.rooms_heating: Callable[[], bool] = lambda: False
 
     # -- lifecycle -------------------------------------------------------------
 
@@ -137,6 +140,29 @@ class Holiday:
         for channel in list(self.away):
             await self._async_end(channel)
 
+    async def async_hold_heating(self) -> None:
+        """The rooms are done calling for heat: put the holiday's own boost back."""
+        if CHANNEL_HEAT in self.away:
+            self._on_top.discard(CHANNEL_HEAT)
+            await self._async_hold(CHANNEL_HEAT)
+
+    @callback
+    def rooms_boosted(self, lease_end: float) -> None:
+        """The rooms' boost replaced ours and runs out at `lease_end`: if Home Assistant is down
+        then, that's a lapse to put right, not someone ending the holiday."""
+        if away := self.away.get(CHANNEL_HEAT):
+            self.away[CHANNEL_HEAT] = replace(away, lease_end=lease_end)
+            self._save()
+
+    @callback
+    def let_go(self, channel: str) -> None:
+        """Someone chose a mode for this channel: the holiday is over for it."""
+        self._drop(channel)
+
+    def is_ending(self, channel: str) -> bool:
+        """Going back to the mode from before right now (still in `away` until that's sent)."""
+        return channel in self._ending
+
     # -- talking to the receiver ---------------------------------------------------
 
     async def _async_hold(self, channel: str) -> None:
@@ -170,6 +196,7 @@ class Holiday:
         if away is None:
             return
         self._busy.add(channel)
+        self._ending.add(channel)
         try:
             _LOGGER.info("Holiday over: %s back to %s", channel, away.restore_mode)
             await self.transport.async_set_mode(channel, away.restore_mode, away.restore_setpoint)
@@ -181,6 +208,7 @@ class Holiday:
             raise
         finally:
             self._busy.discard(channel)
+            self._ending.discard(channel)
         self._drop(channel)
 
     # -- watching ------------------------------------------------------------------
@@ -298,7 +326,8 @@ class Holiday:
     # -- reporting -------------------------------------------------------------------
 
     def is_holding(self, channel: str) -> bool:
-        """The heating is on our holiday boost right now (not one someone started on top)."""
+        """The heating is on our holiday boost right now, or the rooms' while away (not one
+        someone started on top)."""
         away = self.away.get(channel)
         status = self.transport.status(channel)
         return (
@@ -306,7 +335,7 @@ class Holiday:
             and channel == CHANNEL_HEAT
             and bool(status)
             and status["mode"] == MODE_BOOST
-            and is_our_boost(away, status.get("setpoint"))
+            and (is_our_boost(away, status.get("setpoint")) or self.rooms_heating())
         )
 
     def until(self, channel: str) -> datetime | None:
